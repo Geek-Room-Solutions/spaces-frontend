@@ -7,8 +7,9 @@ import { ConsoleHeader, EmptyState } from "@/components/console/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { consolePath, orgPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import type { OrgEvents } from "@/lib/api/console/orgs";
+import { consoleGet, orgApiPath } from "@/lib/api/console/read";
 import { atLeast, requireOrgAccess } from "@/server/access";
-import { listOrgHackathons } from "@/server/console/organizations";
 
 export const metadata: Metadata = { title: "Events" };
 
@@ -39,7 +40,9 @@ export default async function OrgHackathonsPage({
   const { org: orgId } = await params;
   const { status } = await searchParams;
   const { org, role } = await requireOrgAccess(orgId);
-  const hackathons = await listOrgHackathons(org.id);
+  const { hackathons } = await consoleGet<OrgEvents>(orgApiPath(org.id, "/events"), {
+    signIn: orgPath(org.id, "events"),
+  });
   const now = new Date();
   const current = TABS.find((t) => t.value === status)?.value ?? "all";
   const count = (tab: Tab) =>

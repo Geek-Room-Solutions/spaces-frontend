@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import { ArrowUpRight } from "lucide-react";
 
 import { ItemRow } from "@/components/console/item-row";
@@ -14,11 +13,10 @@ import {
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { sideEvent } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
+import type { SideEventRow } from "@/lib/api/console/types";
 import { formatStamp } from "@/lib/dates";
 import { toLocalInput } from "@/lib/utils";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addEventAction,
   removeEventAction,
@@ -26,7 +24,7 @@ import {
 } from "@/server/console/actions/collections";
 import { DateCheck } from "@/components/console/date-check";
 
-type SideEvent = typeof sideEvent.$inferSelect;
+type SideEvent = SideEventRow;
 
 function EventFields({
   idPrefix,
@@ -101,12 +99,8 @@ export default async function OtherEventsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const { hackathon: h, items } = await getContentPage(org, id, "/events");
   const within = { start: h.startDate.toISOString(), end: h.endDate.toISOString() };
-  const items = await db.query.sideEvent.findMany({
-    where: eq(sideEvent.hackathonId, h.id),
-    orderBy: [asc(sideEvent.startsAt)],
-  });
   const now = new Date();
   const isOver = (e: SideEvent) => (e.endsAt ?? e.startsAt) < now;
   const groups = [

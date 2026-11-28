@@ -1,21 +1,18 @@
-import { and, eq } from "drizzle-orm";
 import { ArrowUpRight, Mail } from "lucide-react";
 import Link from "next/link";
 
 import { Checkbox, ConsoleHeader, Field, Input, Panel, StatCard } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { registration } from "@/db/schema";
 import { formatStamp } from "@/lib/dates";
 import { formatNumber } from "@/lib/utils";
-import { requireHackathonAccess } from "@/server/access";
-import { certificateRecipients } from "@/server/certificates";
+import type { CertificatesPage as CertificatesData } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
+import { consolePath } from "@/lib/routes";
 import {
   emailCertificatesAction,
   saveCertificateSettingsAction,
 } from "@/server/console/actions/certificates";
-import { winnerRecipients } from "@/server/console/results";
 
 export default async function CertificatesPage({
   params,
@@ -23,16 +20,15 @@ export default async function CertificatesPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const {
+    hackathon: h,
+    recipients,
+    winners,
+    sample,
+  } = await consoleGet<CertificatesData>(eventPagePath(org, id, "/certificates"), {
+    signIn: consolePath(org, id, "certificates"),
+  });
   const s = h.certificates;
-  const [recipients, winners, sample] = await Promise.all([
-    certificateRecipients(h.id),
-    h.resultsPublishedAt ? winnerRecipients(h.id) : Promise.resolve([]),
-    db.query.registration.findFirst({
-      where: and(eq(registration.hackathonId, h.id), eq(registration.status, "registered")),
-      columns: { id: true },
-    }),
-  ]);
   const ended = h.endDate < new Date();
   const state = !s.enabled
     ? { tone: "neutral", label: "Off", text: "Participants don't see a certificate." }

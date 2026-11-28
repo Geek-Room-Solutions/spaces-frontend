@@ -22,9 +22,9 @@ import { CountryList, WorldMap } from "@/components/console/world-map";
 import { ButtonLink } from "@/components/ui/button";
 import { consolePath, orgPath } from "@/lib/routes";
 import { formatNumber } from "@/lib/utils";
+import type { OrgOverview } from "@/lib/api/console/orgs";
+import { consoleGet, orgApiPath } from "@/lib/api/console/read";
 import { atLeast, getOrgAccess, requireOrgAccess } from "@/server/access";
-import { getOrgStats, listOrgHackathons } from "@/server/console/organizations";
-import { getOrgCountries } from "@/server/console/stats";
 
 type Params = { org: string };
 
@@ -43,11 +43,10 @@ export default async function OrganizationOverview({
   const { org: orgId } = await params;
   const { denied } = await searchParams;
   const { org, role } = await requireOrgAccess(orgId);
-  const [stats, hackathons, reach] = await Promise.all([
-    getOrgStats(org.id),
-    listOrgHackathons(org.id),
-    getOrgCountries(org.id),
-  ]);
+  const { stats, hackathons, reach } = await consoleGet<OrgOverview>(
+    orgApiPath(org.id, "/overview"),
+    { signIn: orgPath(org.id) },
+  );
   const reachKnown = reach.countries.filter((c) => c.code);
   const reachTotal = reachKnown.reduce((n, c) => n + c.value, 0);
   const canAdmin = atLeast(role, "admin");

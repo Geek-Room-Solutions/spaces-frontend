@@ -11,8 +11,7 @@ import {
   type FormState,
 } from "@/components/forms/action-form";
 import { Button } from "@/components/ui/button";
-import type { ComposerPreview } from "@/lib/server/email-composer";
-import { confirmationBlockReason } from "@/lib/server/event-email-settings";
+import { confirmationBlockReason, type ComposerPreview } from "@/lib/console/email-composer";
 import { cn } from "@/lib/utils";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;

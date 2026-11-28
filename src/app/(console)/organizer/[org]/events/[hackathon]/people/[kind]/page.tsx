@@ -1,4 +1,3 @@
-import { and, asc, eq } from "drizzle-orm";
 import { ArrowUpRight, Download } from "lucide-react";
 import { EmailComposer } from "@/components/console/email-composer";
 import Link from "next/link";
@@ -21,8 +20,9 @@ import {
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
-import { db } from "@/db";
-import { hackathonPerson } from "@/db/schema";
+import type { PeopleData } from "@/lib/api/console/dashboard";
+import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
+import type { HackathonPersonRow } from "@/lib/api/console/types";
 import { consolePath } from "@/lib/routes";
 import { can, requireHackathonAccess } from "@/server/access";
 import {
@@ -53,7 +53,7 @@ const KINDS = {
   },
 } as const;
 
-type Person = typeof hackathonPerson.$inferSelect;
+type Person = HackathonPersonRow;
 
 function PersonFields({
   idPrefix,
@@ -136,10 +136,12 @@ export default async function PeoplePage({
   const access = await requireHackathonAccess(org, id);
   if (!can(access, "program")) return <RestrictedSection title={meta.title} permission="program" />;
   const h = access.hackathon;
-  const people = await db.query.hackathonPerson.findMany({
-    where: and(eq(hackathonPerson.hackathonId, h.id), eq(hackathonPerson.kind, k)),
-    orderBy: [asc(hackathonPerson.createdAt)],
+  const data = await consoleGetOrRestricted<PeopleData>(hackathonApiPath(h.id, `/people/${k}`), {
+    query: { orgId: org },
+    signIn: consolePath(org, id, `people/${k}`),
   });
+  if (!data) return <RestrictedSection title={meta.title} permission="program" />;
+  const { people } = data;
   const hid = { hackathonId: h.id };
   const base = consolePath(org, h.id, `people/${k}`);
 

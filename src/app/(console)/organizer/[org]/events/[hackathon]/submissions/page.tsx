@@ -12,13 +12,9 @@ import { buttonStyles } from "@/components/ui/button";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { requireHackathonAccess } from "@/server/access";
+import type { SubmissionStatus, SubmissionsPage } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
 import { bulkSubmissionsAction } from "@/server/console/actions/submissions";
-import {
-  listSubmissionPhases,
-  listSubmissions,
-  type SubmissionStatus,
-} from "@/server/console/submissions";
 
 const STATUSES = Object.keys(SUBMISSION_STATUS) as SubmissionStatus[];
 
@@ -31,12 +27,13 @@ export default async function SubmissionsPage({
 }) {
   const { org, hackathon: id } = await params;
   const sp = await searchParams;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const phases = await listSubmissionPhases(h.id);
-  const active = phases.find((p) => p.id === sp.phase) ?? phases[0];
-  const status = STATUSES.find((s) => s === sp.status);
-  const all = active ? await listSubmissions(h.id, { phaseId: active.id, q: sp.q?.trim() }) : [];
-  const rows = status ? all.filter((r) => r.status === status) : all;
+  const data = await consoleGet<SubmissionsPage>(eventPagePath(org, id, "/submissions"), {
+    query: { phase: sp.phase, status: sp.status, q: sp.q },
+    signIn: consolePath(org, id, "submissions"),
+  });
+  const { hackathon: h, phases, all, rows } = data;
+  const active = data.active ?? undefined;
+  const status = data.status ?? undefined;
   const base = consolePath(org, h.id, "submissions");
   const href = (patch: Record<string, string | undefined>) => {
     const u = new URLSearchParams(

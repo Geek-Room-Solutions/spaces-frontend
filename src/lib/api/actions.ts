@@ -39,9 +39,19 @@ export type ActionResult<T = unknown> = FormState & {
 export async function submit<T = unknown>(
   path: string,
   input: FormData | Record<string, unknown>,
-  options: { method?: "POST" | "PUT" | "PATCH" | "DELETE"; query?: Query } = {},
+  options: {
+    method?: "POST" | "PUT" | "PATCH" | "DELETE";
+    query?: Query;
+    /** Always send FormData as multipart (endpoints that only accept uploads). */
+    multipart?: boolean;
+  } = {},
 ): Promise<ActionResult<T>> {
-  const body = input instanceof FormData ? (hasFile(input) ? input : formToObject(input)) : input;
+  const body =
+    input instanceof FormData
+      ? options.multipart || hasFile(input)
+        ? input
+        : formToObject(input)
+      : input;
   let response: Response;
   try {
     response = await apiRequest(path, {

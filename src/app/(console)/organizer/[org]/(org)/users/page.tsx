@@ -16,10 +16,11 @@ import { ConsoleHeader, Input, Panel, Table, Th } from "@/components/console/ui"
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
-import { consolePath } from "@/lib/routes";
+import type { OrgUsers } from "@/lib/api/console/orgs";
+import { consoleGet, orgApiPath } from "@/lib/api/console/read";
+import { consolePath, orgPath } from "@/lib/routes";
 import { initials } from "@/lib/utils";
 import { atLeast, requireOrgAccess } from "@/server/access";
-import { listMembers, listOrgCollaborators } from "@/server/console/organizations";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -35,11 +36,11 @@ const joined = (d: Date) =>
 
 export default async function UsersPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: orgId } = await params;
-  const { org, role, session } = await requireOrgAccess(orgId);
-  const [{ members, invites }, collaborators] = await Promise.all([
-    listMembers(org.id),
-    listOrgCollaborators(org.id),
-  ]);
+  const { org, role } = await requireOrgAccess(orgId);
+  const { members, invites, collaborators, selfId } = await consoleGet<OrgUsers>(
+    orgApiPath(org.id, "/users"),
+    { signIn: orgPath(org.id, "users") },
+  );
   const canAdmin = atLeast(role, "admin");
   const hidden = { orgId: org.id };
   const now = Date.now();
@@ -61,7 +62,7 @@ export default async function UsersPage({ params }: { params: Promise<{ org: str
         </div>
         <ul className="border-line divide-line divide-y rounded-xl border">
           {members.map((m) => {
-            const self = m.userId === session.user.id;
+            const self = m.userId === selfId;
             // The owner is untouchable; nobody manages themselves from here.
             const manageable = canAdmin && !self && m.role !== "owner";
             return (

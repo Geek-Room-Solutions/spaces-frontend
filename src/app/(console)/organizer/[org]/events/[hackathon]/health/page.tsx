@@ -4,7 +4,8 @@ import Link from "next/link";
 
 import { ConsoleHeader, EmptyState, Panel } from "@/components/console/ui";
 import type { Severity } from "@/lib/console/checks";
-import { getEventHealth } from "@/lib/console/health-data";
+import type { EventHealth } from "@/lib/api/console/dashboard";
+import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
 import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { requireHackathonAccess } from "@/server/access";
@@ -33,7 +34,10 @@ export default async function HealthPage({
   const { org, hackathon: id } = await params;
   const { links: show } = await searchParams;
   const { hackathon: h } = await requireHackathonAccess(org, id);
-  const health = await getEventHealth(h);
+  const health = await consoleGet<EventHealth>(hackathonApiPath(h.id, "/health"), {
+    query: { orgId: org },
+    signIn: consolePath(org, id, "health"),
+  });
   const base = consolePath(org, h.id);
   const showAll = show === "all";
   const listed = showAll ? health.links : health.brokenLinks;

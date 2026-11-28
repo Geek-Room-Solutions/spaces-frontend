@@ -2,7 +2,7 @@ import { ConsoleHeader, Panel, Textarea } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { serializeFaqs } from "@/lib/content-format";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import { saveFaqsAction } from "@/server/console/actions/content";
 
 export default async function FaqsPage({
@@ -11,7 +11,7 @@ export default async function FaqsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const { hackathon: h } = await getContentPage(org, id, "/content");
 
   return (
     <div className="space-y-6">

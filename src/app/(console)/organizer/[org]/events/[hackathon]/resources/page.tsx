@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import { ArrowUpRight } from "lucide-react";
 
 import { ItemRow } from "@/components/console/item-row";
@@ -6,9 +5,7 @@ import { MoveButtons } from "@/components/console/move-buttons";
 import { RemoveButton } from "@/components/console/remove-button";
 import { AddPanel, ConsoleHeader, EmptyState, Field, Input } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { db } from "@/db";
-import { resource } from "@/db/schema";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import {
   addResourceAction,
   removeResourceAction,
@@ -55,11 +52,7 @@ export default async function ResourcesPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const items = await db.query.resource.findMany({
-    where: eq(resource.hackathonId, h.id),
-    orderBy: [asc(resource.position), asc(resource.id)],
-  });
+  const { hackathon: h, items } = await getContentPage(org, id, "/resources");
   const hid = { hackathonId: h.id };
 
   return (

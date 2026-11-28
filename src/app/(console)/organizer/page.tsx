@@ -25,14 +25,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth";
 import { consolePath, orgPath } from "@/lib/routes";
 import { formatNumber } from "@/lib/utils";
-import {
-  getPausedMemberships,
-  isPlatformAdmin,
-  listConsoleHackathons,
-  verifiedEmail,
-} from "@/server/access";
-import { getOrgSummaries } from "@/server/console/organizations";
-import { acceptPendingInvites, listMyInvites } from "@/server/invites";
+import type { OrganizerHome as HomeData } from "@/lib/api/console/orgs";
+import { consoleGet } from "@/lib/api/console/read";
 
 export const metadata: Metadata = { title: "Organizations" };
 export const dynamic = "force-dynamic";
@@ -67,37 +61,15 @@ function SectionTitle({ title, count, hint }: { title: string; count?: number; h
 /** Organizer home: every organization the person runs, invitations and events shared with them. */
 export default async function OrganizerHome() {
   const session = await requireSession("/organizer");
-  await acceptPendingInvites(session.user);
-  const { memberships, shared } = await listConsoleHackathons(
-    session.user.id,
-    verifiedEmail(session.user),
-  );
-  const [admin, myInvites, paused, summaries] = await Promise.all([
-    isPlatformAdmin(session.user),
-    listMyInvites(session.user),
-    getPausedMemberships(session.user.id),
-    getOrgSummaries(memberships.map((m) => m.id)),
-  ]);
-
-  const orgs = memberships.map((m) => ({
-    ...m,
-    ...(summaries.get(m.id) ?? {
-      description: null,
-      events: 0,
-      live: 0,
-      drafts: 0,
-      inReview: 0,
-      registrations: 0,
-    }),
-  }));
-  const totals = orgs.reduce(
-    (t, o) => ({
-      events: t.events + o.events,
-      live: t.live + o.live,
-      registrations: t.registrations + o.registrations,
-    }),
-    { events: 0, live: 0, registrations: 0 },
-  );
+  // The API applies pending auto-accept invitations first, like the original page did.
+  const {
+    admin,
+    invites: myInvites,
+    paused,
+    orgs,
+    totals,
+    shared,
+  } = await consoleGet<HomeData>("/api/v1/orgs", { signIn: "/organizer" });
   const firstName = session.user.name.trim().split(/\s+/)[0] || "there";
   const nothingYet = !orgs.length && !shared.length && !myInvites.length;
 

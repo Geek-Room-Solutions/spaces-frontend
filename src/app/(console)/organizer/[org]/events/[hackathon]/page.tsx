@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import {
   AlertCircle,
   AlertTriangle,
@@ -15,17 +14,13 @@ import Link from "next/link";
 import { CopyLink } from "@/components/console/copy-link";
 import { Panel, StatCard } from "@/components/console/ui";
 import { BannerImage } from "@/components/ui/banner-image";
-import { siteConfig } from "@/config/site";
-import { db } from "@/db";
-import { phase } from "@/db/schema";
-import { getEventHealth } from "@/lib/console/health-data";
+import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
+import type { DashboardData } from "@/lib/api/console/dashboard";
 import { closesIn, formatLongRange, formatStamp } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
 import { consolePath } from "@/lib/routes";
 import { cn, formatNumber } from "@/lib/utils";
 import { requireHackathonAccess } from "@/server/access";
-import { getReadiness } from "@/server/console/readiness";
-import { getAttention, getDashboardStats, getRecentRegistrations } from "@/server/console/stats";
 
 export default async function HackathonDashboard({
   params,
@@ -36,21 +31,22 @@ export default async function HackathonDashboard({
 }) {
   const { org, hackathon: id } = await params;
   const { created } = await searchParams;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const [stats, readiness, recent, attention, phases, health] = await Promise.all([
-    getDashboardStats(h.id),
-    getReadiness(h.id),
-    getRecentRegistrations(h.id),
-    getAttention(h.id),
-    db.query.phase.findMany({
-      where: eq(phase.hackathonId, h.id),
-      orderBy: [asc(phase.startsAt)],
-    }),
-    getEventHealth(h),
-  ]);
+  await requireHackathonAccess(org, id);
+  const {
+    hackathon: h,
+    stats,
+    readiness,
+    recent,
+    attention,
+    phases,
+    health,
+    publicUrl,
+  } = await consoleGet<DashboardData>(hackathonApiPath(id, "/dashboard"), {
+    query: { orgId: org },
+    signIn: consolePath(org, id),
+  });
   const base = consolePath(org, h.id);
   const now = new Date();
-  const publicUrl = `${siteConfig.url}/hackathons/${h.slug}`;
   const live = h.status === "published" && h.startDate <= now && h.endDate >= now;
   const closesAt = h.registrationDeadline ?? h.endDate;
 

@@ -10,15 +10,15 @@ import {
   Th,
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { siteConfig } from "@/config/site";
-import { db } from "@/db";
+import type { ReferralsData } from "@/lib/api/console/dashboard";
+import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
+import { consolePath } from "@/lib/routes";
 import { requireHackathonAccess } from "@/server/access";
 import {
   addReferralAction,
   removeReferralAction,
   renameReferralAction,
 } from "@/server/console/actions/collections";
-import { getBreakdowns } from "@/server/console/stats";
 
 export default async function ReferralsPage({
   params,
@@ -27,12 +27,11 @@ export default async function ReferralsPage({
 }) {
   const { org, hackathon: id } = await params;
   const { hackathon: h } = await requireHackathonAccess(org, id);
-  const { referrals } = await getBreakdowns(h.id);
-  const links = await db.query.referralLink.findMany({
-    where: (r, { eq }) => eq(r.hackathonId, h.id),
-  });
+  const { links, referrals, pageUrl } = await consoleGet<ReferralsData>(
+    hackathonApiPath(h.id, "/referrals"),
+    { query: { orgId: org }, signIn: consolePath(org, id, "referrals") },
+  );
   const stats = new Map(referrals.map((r) => [r.code, r]));
-  const pageUrl = `${siteConfig.url}/hackathons/${h.slug}`;
   const regsOf = (code: string) => stats.get(code)?.registrations ?? 0;
   const totals = links.reduce(
     (t, l) => ({ clicks: t.clicks + l.clicks, regs: t.regs + regsOf(l.code) }),

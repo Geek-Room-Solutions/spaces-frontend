@@ -2,7 +2,7 @@ import { ConsoleHeader, Panel, Textarea } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { serializeLines, serializeRules } from "@/lib/content-format";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import { saveRulesAction } from "@/server/console/actions/content";
 
 const EXAMPLE = `## Team size
@@ -19,7 +19,7 @@ export default async function RulesPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const { hackathon: h } = await getContentPage(org, id, "/content");
 
   return (
     <div className="space-y-6">

@@ -7,7 +7,7 @@ import { CATEGORY_LABELS } from "@/lib/programs";
 import { PRIZE_CURRENCIES, PRIZE_POOL_MAX } from "@/lib/prize-pool";
 import { toLocalInput } from "@/lib/utils";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import { saveBasicsAction } from "@/server/console/actions/content";
 import { DateCheck } from "@/components/console/date-check";
 import { AudienceFields } from "@/components/console/audience-fields";
@@ -18,7 +18,7 @@ export default async function BasicsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h, org: o } = await requireHackathonAccess(org, id);
+  const { hackathon: h, organization: o } = await getContentPage(org, id, "/content");
   // Once an event has been published, its prize pool can only go up.
   const locked = h.publishedAt !== null && h.prizePoolAmount !== null;
   // Hackathon types, plus any older format this event already uses so it stays editable.

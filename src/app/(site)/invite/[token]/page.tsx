@@ -6,11 +6,9 @@ import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import { verifiedEmail } from "@/lib/admin-emails";
-import { findInviteByToken } from "@/lib/api/invites";
+import { respondInviteAction } from "@/app/(console)/organizer/actions";
+import { getInvitePage } from "@/lib/api/invites";
 import { getSession } from "@/lib/auth";
-
-import { respondInviteAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 // The token is in the URL: keep it out of search results and Referer headers.
@@ -21,12 +19,6 @@ export const metadata: Metadata = {
 };
 
 const ROLE_LABEL = { owner: "an owner", admin: "an admin", member: "a member" } as const;
-
-/** "naman@example.com" → "na***@example.com", so a forwarded link doesn't reveal the address. */
-function mask(email: string) {
-  const [name, domain] = email.split("@");
-  return `${name!.slice(0, 2)}***@${domain}`;
-}
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
@@ -40,7 +32,8 @@ function Card({ children }: { children: React.ReactNode }) {
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const invite = await findInviteByToken(token);
+  // The API masks the address ("na***@example.com") so a forwarded link doesn't reveal it.
+  const { state, invite, signedInAs } = await getInvitePage(token);
 
   if (!invite) {
     return (
@@ -89,7 +82,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     </>
   );
 
-  if (invite.expired) {
+  if (state === "expired") {
     return (
       <Card>
         {header}
@@ -101,14 +94,13 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     );
   }
 
-  const session = await getSession();
   const here = `/invite/${token}`;
-  if (!session) {
+  if (state === "signin") {
     return (
       <Card>
         {header}
         <p className="text-muted mt-7 text-sm">
-          Sign in with <span className="text-paper font-medium">{mask(invite.email)}</span> to
+          Sign in with <span className="text-paper font-medium">{invite.maskedEmail}</span> to
           accept.
         </p>
         <ButtonLink
@@ -122,7 +114,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     );
   }
 
-  if (!session.user.emailVerified) {
+  if (state === "unverified") {
     return (
       <Card>
         {header}
@@ -133,13 +125,14 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     );
   }
 
-  if (verifiedEmail(session.user) !== invite.email) {
+  if (state === "wrong_account") {
+    const session = await getSession();
     return (
       <Card>
         {header}
         <p className="bg-orange-soft text-paper mt-7 rounded-2xl px-4 py-3 text-sm">
-          This invitation was sent to <span className="font-medium">{mask(invite.email)}</span>, but
-          you&apos;re signed in as <span className="font-medium">{session.user.email}</span>. Sign
+          This invitation was sent to <span className="font-medium">{invite.maskedEmail}</span>, but
+          you&apos;re signed in as <span className="font-medium">{session?.user.email}</span>. Sign
           out and sign in with the invited address to accept.
         </p>
       </Card>
@@ -151,7 +144,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       {header}
       <ActionForm
         action={respondInviteAction}
-        hidden={{ inviteId: invite.id, token }}
+        hidden={{ inviteId: invite.id }}
         className="mt-8 flex flex-col items-center gap-3"
       >
         <div className="flex flex-wrap justify-center gap-3">
@@ -164,7 +157,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         </div>
       </ActionForm>
       <p className="text-subtle mt-5 text-xs">
-        Signed in as {session.user.email}. Expires{" "}
+        Signed in as {signedInAs}. Expires{" "}
         {invite.expiresAt.toLocaleDateString("en-IN", {
           day: "numeric",
           month: "short",

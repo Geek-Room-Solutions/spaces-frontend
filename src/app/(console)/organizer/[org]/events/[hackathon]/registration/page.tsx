@@ -1,4 +1,3 @@
-import { and, count, eq, ne } from "drizzle-orm";
 import { ArrowUpRight, Lock, Pause, Play } from "lucide-react";
 import Link from "next/link";
 
@@ -9,12 +8,10 @@ import { RemoveButton } from "@/components/console/remove-button";
 import { Checkbox, ConsoleHeader, Field, Input, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { registration } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
 import { formatStamp } from "@/lib/dates";
 import { ROLE_LABELS } from "@/lib/eligibility";
 import { formatNumber, toLocalInput } from "@/lib/utils";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addRegistrationQuestionAction,
   removeRegistrationQuestionAction,
@@ -22,7 +19,6 @@ import {
   setRegistrationsPausedAction,
   updateRegistrationQuestionAction,
 } from "@/server/console/actions/content";
-import { getRegistrationQuestions } from "@/server/registrations";
 import { DateCheck } from "@/components/console/date-check";
 
 const TYPE_LABEL = {
@@ -59,21 +55,8 @@ export default async function RegistrationPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const [questions, [taken]] = await Promise.all([
-    getRegistrationQuestions(h.id),
-    db
-      .select({ value: count() })
-      .from(registration)
-      .where(
-        and(
-          eq(registration.hackathonId, h.id),
-          eq(registration.status, "registered"),
-          ne(registration.review, "rejected"),
-        ),
-      ),
-  ]);
-  const seats = taken?.value ?? 0;
+  // `seats`: registered and not rejected.
+  const { hackathon: h, questions, seats } = await getContentPage(org, id, "/registration");
   const closesAt = h.registrationDeadline ?? h.endDate;
   const now = new Date();
   const state = h.externalUrl

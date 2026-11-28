@@ -18,16 +18,8 @@ import { cn, formatNumber } from "@/lib/utils";
 import { can, requireHackathonAccess } from "@/server/access";
 import { emailPassesAction, generatePassesAction } from "@/server/console/actions/checkin";
 import { checkInAction } from "@/server/console/actions/participants";
-import {
-  EVENT_ROUND,
-  HOLDERS_PAGE,
-  inRoundSql,
-  passHolders,
-  passStats,
-  recentPassCheckIns,
-  roundCheckedInAt,
-} from "@/server/console/checkin-passes";
-import { checkInCounts, checkInSearch, roundSummaries } from "@/server/console/participants";
+import type { CheckinData } from "@/lib/api/console/participants";
+import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
 
 export default async function CheckInPage({
   params,
@@ -38,32 +30,28 @@ export default async function CheckInPage({
 }) {
   const { org, hackathon: id } = await params;
   const { q = "", round: roundParam, pp } = await searchParams;
-  const holdersPage = Math.max(1, Number(pp) || 1);
   const access = await requireHackathonAccess(org, id);
   if (!can(access, "participants"))
     return <RestrictedSection title={"Check-in"} permission="participants" />;
-  const h = access.hackathon;
-  const rounds = await roundSummaries(h.id);
-  const round = rounds.find((r) => r.id === roundParam) ?? null;
-  const roundKey = round?.id ?? EVENT_ROUND;
-  const [eventCounts, rows, passes, scans, holders] = await Promise.all([
-    checkInCounts(h.id),
-    checkInSearch(
-      h.id,
-      q,
-      round
-        ? {
-            checkedInAt: roundCheckedInAt(h.id, round.id),
-            inRound: await inRoundSql(h.id, round.id),
-          }
-        : undefined,
-    ),
-    passStats(h.id, roundKey),
-    recentPassCheckIns(h.id, roundKey),
-    passHolders(h.id, roundKey, holdersPage),
-  ]);
-  // A round's desk counts its own passes; the whole-event desk counts arrivals.
-  const counts = round ? { total: passes.eligible, arrived: passes.checkedIn } : eventCounts;
+  // A round's desk counts its own passes; the whole-event desk counts arrivals (API side).
+  const data = await consoleGetOrRestricted<CheckinData>(hackathonApiPath(id, "/checkin"), {
+    query: { q, round: roundParam, pp, orgId: org },
+    signIn: consolePath(org, id, "checkin"),
+  });
+  if (!data) return <RestrictedSection title={"Check-in"} permission="participants" />;
+  const {
+    hackathon: h,
+    rounds,
+    round,
+    roundKey,
+    counts,
+    rows,
+    passes,
+    scans,
+    holders,
+    holdersPage,
+    holdersPageSize,
+  } = data;
   const pct = counts.total ? Math.min(100, Math.round((counts.arrived / counts.total) * 100)) : 0;
   const base = consolePath(org, h.id, "checkin");
   const here = round ? `${base}?round=${round.id}` : base;
@@ -292,7 +280,7 @@ export default async function CheckInPage({
             <Pagination
               page={holdersPage}
               total={passes.eligible}
-              pageSize={HOLDERS_PAGE}
+              pageSize={holdersPageSize}
               href={(n) =>
                 `${base}?${new URLSearchParams({ ...(round ? { round: round.id } : {}), pp: String(n) })}`
               }

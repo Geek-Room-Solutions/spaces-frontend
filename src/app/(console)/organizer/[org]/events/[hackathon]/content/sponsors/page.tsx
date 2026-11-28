@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 
@@ -14,17 +13,16 @@ import {
   Input,
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { db } from "@/db";
-import { sponsor } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
+import type { SponsorRow } from "@/lib/api/console/types";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addSponsorAction,
   removeSponsorAction,
   updateSponsorAction,
 } from "@/server/console/actions/content";
 
-type Sponsor = typeof sponsor.$inferSelect;
+type Sponsor = SponsorRow;
 
 function SponsorFields({ idPrefix, s }: { idPrefix: string; s?: Sponsor }) {
   const id = (n: string) => `${idPrefix}-${n}`;
@@ -83,12 +81,7 @@ export default async function SponsorsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const sponsors = await db.query.sponsor.findMany({
-    where: eq(sponsor.hackathonId, h.id),
-    orderBy: [asc(sponsor.position), asc(sponsor.id)],
-  });
-  const tiers = [...new Set(sponsors.map((s) => s.tier))];
+  const { hackathon: h, sponsors, tiers } = await getContentPage(org, id, "/content/sponsors");
   const hid = { hackathonId: h.id };
 
   return (

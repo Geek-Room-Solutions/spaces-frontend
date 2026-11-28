@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -8,10 +7,10 @@ import { RemoveButton } from "@/components/console/remove-button";
 import { SortableList } from "@/components/console/sortable-list";
 import { AddPanel, ConsoleHeader, EmptyState, Field, Input, Select } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { db } from "@/db";
-import { prize } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
+import type { PrizeRow } from "@/lib/api/console/types";
+import type { PrizeIcon } from "@/lib/prize-pool";
 import { consolePath } from "@/lib/routes";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addPrizeAction,
   removePrizeAction,
@@ -27,7 +26,7 @@ const ICONS = {
   other: "Other",
 };
 
-type Prize = typeof prize.$inferSelect;
+type Prize = PrizeRow & { icon: PrizeIcon };
 
 function PrizeFields({ idPrefix, p }: { idPrefix: string; p?: Prize }) {
   const id = (n: string) => `${idPrefix}-${n}`;
@@ -84,11 +83,9 @@ export default async function PrizesPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const prizes = await db.query.prize.findMany({
-    where: eq(prize.hackathonId, h.id),
-    orderBy: [asc(prize.position), asc(prize.id)],
-  });
+  const page = await getContentPage(org, id, "/content/prizes");
+  const h = page.hackathon;
+  const prizes = page.prizes as Prize[];
   const hid = { hackathonId: h.id };
 
   return (

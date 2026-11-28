@@ -1,13 +1,12 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { SubmissionReview } from "@/components/console/submission-review";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { consolePath } from "@/lib/routes";
-import { can, requireHackathonAccess } from "@/server/access";
+import type { SubmissionPage, SubmissionsPage } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
 import { setSubmissionStatusAction } from "@/server/console/actions/submissions";
-import { getSubmissionDetail, listSubmissions } from "@/server/console/submissions";
 
 export default async function SubmissionDetailPage({
   params,
@@ -15,16 +14,26 @@ export default async function SubmissionDetailPage({
   params: Promise<{ org: string; hackathon: string; submission: string }>;
 }) {
   const { org, hackathon: id, submission: submissionId } = await params;
-  const access = await requireHackathonAccess(org, id);
-  const h = access.hackathon;
-  const s = await getSubmissionDetail(h.id, submissionId);
-  if (!s) notFound();
+  const signIn = consolePath(org, id, `submissions/${submissionId}`);
+  const page = await consoleGet<SubmissionPage>(
+    eventPagePath(org, id, `/submissions/${encodeURIComponent(submissionId)}`),
+    { signIn },
+  );
+  const { hackathon: h, submission } = page;
+  // Rounds without questions come back without the list.
+  const s = {
+    ...submission,
+    phase: { ...submission.phase, questions: submission.phase.questions ?? [] },
+  };
   const base = consolePath(org, h.id, "submissions");
-  // Same order as the list, so previous/next walks the round.
-  const round = await listSubmissions(h.id, { phaseId: s.phaseId });
+  // Same order as the list, so previous/next walks the round (the detail read has no count).
+  const { all: round } = await consoleGet<SubmissionsPage>(eventPagePath(org, id, "/submissions"), {
+    query: { phase: s.phaseId },
+    signIn,
+  });
   const at = round.findIndex((r) => r.id === s.id);
-  const prev = round[at - 1];
-  const next = round[at + 1];
+  const prev = page.prev ?? undefined;
+  const next = page.next ?? undefined;
 
   return (
     <div className="space-y-6">
@@ -81,10 +90,7 @@ export default async function SubmissionDetailPage({
           </span>
         </div>
       </div>
-      <SubmissionReview
-        s={s}
-        showContacts={can(access, "submissions") || can(access, "participants")}
-      />
+      <SubmissionReview s={s} showContacts={page.showContacts} />
     </div>
   );
 }

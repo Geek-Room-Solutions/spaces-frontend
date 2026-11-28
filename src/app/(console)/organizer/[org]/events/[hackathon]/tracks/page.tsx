@@ -1,5 +1,3 @@
-import { asc, count, eq } from "drizzle-orm";
-
 import { ItemRow } from "@/components/console/item-row";
 import { MoveButtons } from "@/components/console/move-buttons";
 import { RemoveButton } from "@/components/console/remove-button";
@@ -12,10 +10,8 @@ import {
   Textarea,
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { db } from "@/db";
-import { team, track } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addTrackAction,
   removeTrackAction,
@@ -59,19 +55,9 @@ export default async function TracksPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const [tracks, teamCounts] = await Promise.all([
-    db.query.track.findMany({
-      where: eq(track.hackathonId, h.id),
-      orderBy: [asc(track.position), asc(track.id)],
-    }),
-    db
-      .select({ trackId: team.trackId, value: count() })
-      .from(team)
-      .where(eq(team.hackathonId, h.id))
-      .groupBy(team.trackId),
-  ]);
-  const teamsOn = new Map(teamCounts.map((c) => [c.trackId, c.value]));
+  const page = await getContentPage(org, id, "/tracks");
+  const { hackathon: h, tracks } = page;
+  const teamsOn = new Map(Object.entries(page.teamsOn));
   const hid = { hackathonId: h.id };
 
   return (

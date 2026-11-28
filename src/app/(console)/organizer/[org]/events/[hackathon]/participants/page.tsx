@@ -35,19 +35,10 @@ import {
   participantsBulkAction,
   previewParticipantsEmailAction,
 } from "@/server/console/actions/participants";
-import {
-  activeFilterCount,
-  listParticipants,
-  PAGE_SIZE,
-  parseParticipantFilters,
-  reviewCounts,
-  roundResultCounts,
-  roundSummaries,
-  SORTS,
-  TEAM_STATES,
-  viewFilters,
-} from "@/server/console/participants";
-import { getRegistrationQuestions } from "@/server/registrations";
+import type { ParticipantRow, ParticipantsData } from "@/lib/api/console/participants";
+import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
+import type { RegistrationQuestionRow } from "@/lib/api/console/types";
+import { SORTS, TEAM_STATES } from "@/lib/console/participants";
 
 const REVIEW_TONE = {
   approved: "success",
@@ -142,8 +133,8 @@ function decisionTemplates({
   }
 }
 
-type Row = Awaited<ReturnType<typeof listParticipants>>["rows"][number];
-type Question = Awaited<ReturnType<typeof getRegistrationQuestions>>[number];
+type Row = ParticipantRow;
+type Question = RegistrationQuestionRow;
 
 function initials(name: string) {
   return (
@@ -281,23 +272,34 @@ export default async function ParticipantsPage({
   const access = await requireHackathonAccess(org, id);
   if (!can(access, "participants"))
     return <RestrictedSection title={"Participants"} permission="participants" />;
-  const h = access.hackathon;
-  const parsed = parseParticipantFilters(
-    new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => !!e[1])),
+  // The API parses the filters like the original (round view: everyone in that round, review
+  // status doesn't apply; the all view ignores round-only filters) and returns the view.
+  const data = await consoleGetOrRestricted<ParticipantsData>(
+    hackathonApiPath(id, "/participants"),
+    {
+      query: {
+        ...Object.fromEntries(Object.entries(sp).filter(([k]) => k !== "orgId")),
+        orgId: org,
+      },
+      signIn: consolePath(org, id, "participants"),
+    },
   );
-  const rounds = await roundSummaries(h.id);
-  const roundIndex = rounds.findIndex((r) => r.id === parsed.round);
-  const round = roundIndex >= 0 ? rounds[roundIndex]! : null;
-  // A round view lists who is in that round; review status doesn't apply there.
-  const filters = viewFilters(parsed, round?.id);
-  const [{ rows, total, page, tracks }, questions, counts, results] = await Promise.all([
-    listParticipants(h.id, filters),
-    getRegistrationQuestions(h.id),
-    reviewCounts(h.id),
-    round
-      ? roundResultCounts(h.id, round.id, { ...filters, progressState: undefined })
-      : Promise.resolve(null),
-  ]);
+  if (!data) return <RestrictedSection title={"Participants"} permission="participants" />;
+  const {
+    hackathon: h,
+    rounds,
+    round,
+    filters,
+    rows,
+    total,
+    page,
+    pageSize,
+    tracks,
+    questions,
+    counts,
+    results,
+  } = data;
+  const roundIndex = round ? rounds.findIndex((r) => r.id === round.id) : -1;
   const base = consolePath(org, h.id, "participants");
   const query = (patch: Record<string, string | undefined>) => {
     const u = new URLSearchParams(
@@ -306,7 +308,7 @@ export default async function ParticipantsPage({
     return u.size ? `?${u}` : "";
   };
   const venue = h.mode !== "online";
-  const active = activeFilterCount(filters);
+  const active = data.activeFilters;
   const filtered = active > 0 || !!filters.q;
   const decides = !!round && can(access, "submissions");
   // Selecting in the all-participants view moves people into the first round; selecting in
@@ -788,7 +790,7 @@ export default async function ParticipantsPage({
           <Pagination
             page={page}
             total={total}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
             href={(p) => `${base}${query({ page: String(p) })}`}
           />
         </div>

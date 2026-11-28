@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { formatStamp } from "@/lib/dates";
-import type { SubmissionDetail } from "@/server/console/submissions";
+import type { SubmissionDetail } from "@/lib/api/console/judging";
 
 import { Panel } from "./ui";
 

@@ -7,13 +7,13 @@ import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
-import { isHackathonAdmin, requireHackathonAccess } from "@/server/access";
+import type { ResultsPage as ResultsData } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
 import {
   addAwardAction,
   publishResultsAction,
   removeAwardAction,
 } from "@/server/console/actions/results";
-import { listCandidates, listResults } from "@/server/console/results";
 
 export default async function ResultsPage({
   params,
@@ -21,9 +21,14 @@ export default async function ResultsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const access = await requireHackathonAccess(org, id);
-  const { hackathon: h } = access;
-  const [prizes, candidates] = await Promise.all([listResults(h.id), listCandidates(h.id)]);
+  const {
+    hackathon: h,
+    viewer,
+    prizes,
+    candidates,
+  } = await consoleGet<ResultsData>(eventPagePath(org, id, "/results"), {
+    signIn: consolePath(org, id, "results"),
+  });
   const winners = prizes.reduce((n, p) => n + p.awards.length, 0);
   const published = !!h.resultsPublishedAt;
   const multipleRounds = new Set(candidates.map((c) => c.phaseId)).size > 1;
@@ -59,7 +64,7 @@ export default async function ResultsPage({
             </p>
           </div>
         </div>
-        {isHackathonAdmin(access) ? (
+        {viewer.isAdmin ? (
           published ? (
             <ActionForm
               action={publishResultsAction}

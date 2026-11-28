@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { Copy } from "lucide-react";
 
 import { PermissionChips, PermissionFields } from "@/components/console/permission-fields";
@@ -6,9 +5,9 @@ import { RemoveButton } from "@/components/console/remove-button";
 import { ConsoleHeader, Field, Input, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { hackathonCollaborator } from "@/db/schema";
-import { isHackathonAdmin, isPlatformAdmin, requireHackathonAccess } from "@/server/access";
+import type { SettingsPage as SettingsData } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
+import { consolePath } from "@/lib/routes";
 import { ReviewPanel } from "@/components/console/review-panel";
 import {
   addCollaboratorAction,
@@ -17,7 +16,6 @@ import {
   removeCollaboratorAction,
   setStatusAction,
 } from "@/server/console/actions/settings";
-import { getReadiness } from "@/server/console/readiness";
 
 export default async function SettingsPage({
   params,
@@ -25,15 +23,17 @@ export default async function SettingsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const access = await requireHackathonAccess(org, id);
-  const { hackathon: h, org: o } = access;
-  const canAdmin = isHackathonAdmin(access);
-  const [collaborators, readiness] = await Promise.all([
-    db.query.hackathonCollaborator.findMany({ where: eq(hackathonCollaborator.hackathonId, h.id) }),
-    getReadiness(h.id),
-  ]);
+  const {
+    hackathon: h,
+    organization: o,
+    canAdmin,
+    collaborators,
+    readiness,
+    platformAdmin,
+  } = await consoleGet<SettingsData>(eventPagePath(org, id, "/settings"), {
+    signIn: consolePath(org, id, "settings"),
+  });
   const blocking = readiness.filter((r) => r.required && !r.done);
-  const platformAdmin = await isPlatformAdmin(access.session.user);
   // Hosts can list an event only once the platform approved it.
   const canList = h.review === "approved" || platformAdmin;
   const hid = { hackathonId: h.id };

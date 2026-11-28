@@ -3,17 +3,10 @@ import { ConsoleHeader, Panel, StatCard } from "@/components/console/ui";
 import { CountryList, WorldMap } from "@/components/console/world-map";
 import { countryName } from "@/lib/countries";
 import { formatNumber } from "@/lib/utils";
+import type { AnalyticsData } from "@/lib/api/console/dashboard";
+import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
+import { consolePath } from "@/lib/routes";
 import { requireHackathonAccess } from "@/server/access";
-import {
-  getBreakdowns,
-  getCities,
-  getCitiesIn,
-  getCountries,
-  getDashboardStats,
-  getFunnel,
-  getRegistrationSeries,
-  getTeamSizes,
-} from "@/server/console/stats";
 
 const ROLE = {
   student: "Students",
@@ -28,17 +21,13 @@ export default async function AnalyticsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const home = h.audience === "country" ? h.audienceCountry : null;
-  const [stats, series, breakdowns, funnel, sizes, cities, countries] = await Promise.all([
-    getDashboardStats(h.id),
-    getRegistrationSeries(h.id, 30),
-    getBreakdowns(h.id),
-    getFunnel(h.id),
-    getTeamSizes(h.id),
-    home ? getCitiesIn(h.id, home) : getCities(h.id),
-    getCountries(h.id),
-  ]);
+  await requireHackathonAccess(org, id);
+  // Country events show that country's cities; global ones the profile cities.
+  const { home, stats, series, breakdowns, funnel, sizes, cities, countries } =
+    await consoleGet<AnalyticsData>(hackathonApiPath(id, "/analytics"), {
+      query: { orgId: org },
+      signIn: consolePath(org, id, "analytics"),
+    });
   const known = countries.filter((c) => c.code);
   const withCountry = known.reduce((n, c) => n + c.value, 0);
   const inHome = home ? (known.find((c) => c.code === home)?.value ?? 0) : 0;

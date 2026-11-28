@@ -4,8 +4,7 @@ import { AccessNotice } from "@/components/console/access-notice";
 import { HackathonTopbar } from "@/components/console/hackathon-topbar";
 import { ConsoleSidebar } from "@/components/console/sidebar";
 import { consolePath, orgPath } from "@/lib/routes";
-import { isHackathonAdmin, isPlatformAdmin, requireHackathonAccess } from "@/server/access";
-import { getSidebarCounts } from "@/server/console/stats";
+import { requireHackathonAccess } from "@/server/access";
 
 type Params = { org: string; hackathon: string };
 
@@ -24,8 +23,8 @@ export default async function HackathonConsoleLayout({
 }) {
   const { org, hackathon } = await params;
   const access = await requireHackathonAccess(org, hackathon);
-  const isAdmin = isHackathonAdmin(access);
-  const counts = await getSidebarCounts(access.hackathon.id);
+  // One read (`GET /hackathons/{id}/console`): role, responsibilities and sidebar counts.
+  const { isAdmin, counts } = access;
 
   return (
     <div className="flex min-h-dvh">
@@ -42,7 +41,7 @@ export default async function HackathonConsoleLayout({
         <HackathonTopbar
           hackathon={access.hackathon}
           canPublish={isAdmin}
-          platformAdmin={await isPlatformAdmin(access.session.user)}
+          platformAdmin={access.platformAdmin}
           settingsHref={consolePath(access.org.id, access.hackathon.id, "settings")}
           orgName={access.org.name}
           orgHref={access.role === "collaborator" ? "/organizer" : orgPath(access.org.id, "events")}

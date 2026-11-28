@@ -24,7 +24,6 @@ export function HackathonTopbar({
     slug: string;
     title: string;
     status: keyof typeof STATUS;
-    mode: string;
     review: "not_submitted" | "pending" | "changes_requested" | "approved" | "rejected";
   };
   canPublish: boolean;

@@ -79,7 +79,7 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
   });
 }
 
-async function toError(response: Response) {
+export async function toError(response: Response) {
   try {
     const payload = (await response.json()) as {
       error?: { code?: string; message?: string; field?: string };

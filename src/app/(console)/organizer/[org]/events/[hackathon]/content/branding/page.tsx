@@ -3,7 +3,7 @@ import { BannerImage } from "@/components/ui/banner-image";
 
 import { ConsoleHeader, fileInputClass, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import { uploadBrandingAction } from "@/server/console/actions/content";
 
 export default async function BrandingPage({
@@ -12,7 +12,7 @@ export default async function BrandingPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const { hackathon: h } = await getContentPage(org, id, "/content");
 
   return (
     <div className="space-y-6">

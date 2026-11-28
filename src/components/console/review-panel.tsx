@@ -4,14 +4,14 @@ import Link from "next/link";
 import { Field, Panel, Textarea } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
-import type { hackathon } from "@/db/schema";
+import type { HackathonRow } from "@/lib/api/console/types";
 import { formatLongRange } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
 import { CATEGORY_LABELS } from "@/lib/programs";
 import { formatNumber } from "@/lib/utils";
 import { submitForReviewAction } from "@/server/console/actions/settings";
 
-type Hackathon = typeof hackathon.$inferSelect;
+type Hackathon = HackathonRow;
 
 export const REVIEW_BADGE: Record<Hackathon["review"], { label: string; tone: BadgeTone }> = {
   not_submitted: { label: "Not submitted", tone: "neutral" },

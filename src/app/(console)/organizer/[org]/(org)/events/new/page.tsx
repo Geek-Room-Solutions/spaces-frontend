@@ -4,6 +4,8 @@ import Link from "next/link";
 import { NewHackathonWizard } from "@/components/console/new-hackathon-wizard";
 import { ConsoleHeader } from "@/components/console/ui";
 import { orgPath } from "@/lib/routes";
+import type { NewEventPage } from "@/lib/api/console/orgs";
+import { consoleGet, orgApiPath } from "@/lib/api/console/read";
 import { requireOrgAccess } from "@/server/access";
 
 export const metadata: Metadata = { title: "New event" };
@@ -19,7 +21,12 @@ export default async function NewHackathonPage({
   const { invited: rawInvited } = await searchParams;
   // Only a small count from our own redirect; anything else is ignored.
   const invited = rawInvited && /^\d{1,2}$/.test(rawInvited) ? Number(rawInvited) : null;
-  const { org, session } = await requireOrgAccess(orgId, "admin");
+  // Below admin → ?denied=1, like the original guard; then the wizard's data.
+  await requireOrgAccess(orgId, "admin");
+  const { org, userId, defaultEmail } = await consoleGet<NewEventPage>(
+    orgApiPath(orgId, "/events/new"),
+    { signIn: orgPath(orgId, "events/new") },
+  );
 
   return (
     <div className="max-w-5xl">
@@ -39,11 +46,7 @@ export default async function NewHackathonPage({
         </p>
       ) : null}
       <div className="mt-8">
-        <NewHackathonWizard
-          orgId={org.id}
-          userId={session.user.id}
-          defaultEmail={org.contactEmail ?? session.user.email}
-        />
+        <NewHackathonWizard orgId={org.id} userId={userId} defaultEmail={defaultEmail} />
       </div>
     </div>
   );

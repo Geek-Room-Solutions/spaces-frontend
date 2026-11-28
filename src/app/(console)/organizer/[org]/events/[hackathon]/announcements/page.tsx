@@ -1,4 +1,3 @@
-import { and, asc, desc, eq } from "drizzle-orm";
 import { Pin, PinOff } from "lucide-react";
 import { AnnouncementPublish } from "@/components/console/announcement-publish";
 import { ItemRow } from "@/components/console/item-row";
@@ -15,17 +14,17 @@ import {
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { announcement, phase, track } from "@/db/schema";
 import { formatStamp } from "@/lib/dates";
-import { requireHackathonAccess } from "@/server/access";
+import type { AnnouncementsPage as AnnouncementsData } from "@/lib/api/console/judging";
+import { consoleGet, eventPagePath } from "@/lib/api/console/read";
+import type { AnnouncementRow } from "@/lib/api/console/types";
+import { consolePath } from "@/lib/routes";
 import {
   deleteAnnouncementAction,
   pinAnnouncementAction,
   publishAnnouncementAction,
   updateAnnouncementAction,
 } from "@/server/console/actions/manage";
-import { audienceSizes } from "@/server/console/teams";
 
 const AUDIENCE = {
   everyone: "Everyone registered",
@@ -36,7 +35,7 @@ const AUDIENCE = {
   track: "One track",
 } as const;
 
-type Announcement = typeof announcement.$inferSelect;
+type Announcement = AnnouncementRow;
 
 function AnnouncementFields({
   idPrefix,
@@ -49,7 +48,7 @@ function AnnouncementFields({
   a?: Announcement;
   tracks: { id: string; title: string }[];
   rounds: { id: string; title: string }[];
-  sizes: Awaited<ReturnType<typeof audienceSizes>>;
+  sizes: AnnouncementsData["sizes"];
 }) {
   const id = (n: string) => `${idPrefix}-${n}`;
   return (
@@ -123,28 +122,15 @@ export default async function AnnouncementsPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
-  const [items, tracks] = await Promise.all([
-    db.query.announcement.findMany({
-      where: eq(announcement.hackathonId, h.id),
-      orderBy: [desc(announcement.pinned), desc(announcement.createdAt)],
-    }),
-    db.query.track.findMany({
-      where: eq(track.hackathonId, h.id),
-      orderBy: [asc(track.position)],
-      columns: { id: true, title: true },
-    }),
-  ]);
-  const rounds = await db.query.phase.findMany({
-    where: and(eq(phase.hackathonId, h.id), eq(phase.acceptsSubmissions, true)),
-    orderBy: [asc(phase.position), asc(phase.startsAt)],
-    columns: { id: true, title: true },
+  const {
+    hackathon: h,
+    items,
+    tracks,
+    rounds,
+    sizes,
+  } = await consoleGet<AnnouncementsData>(eventPagePath(org, id, "/announcements"), {
+    signIn: consolePath(org, id, "announcements"),
   });
-  const sizes = await audienceSizes(
-    h.id,
-    tracks.map((t) => t.id),
-    rounds.map((r) => r.id),
-  );
   const roundName = new Map(rounds.map((r) => [r.id, r.title]));
   const trackName = new Map(tracks.map((t) => [t.id, t.title]));
   const hid = { hackathonId: h.id };

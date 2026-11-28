@@ -1,4 +1,3 @@
-import { asc, eq } from "drizzle-orm";
 import { Download } from "lucide-react";
 import { EmailComposer } from "@/components/console/email-composer";
 
@@ -7,7 +6,6 @@ import {
   ROUND_RESULT_LABEL,
   ROUND_RESULT_TONE,
   RoundFilter,
-  parseRoundResult,
   type RoundResult,
 } from "@/components/console/round-filter";
 import { FilterBar } from "@/components/console/filter-bar";
@@ -17,19 +15,12 @@ import { ConsoleHeader, EmptyState, Select, Table, Th } from "@/components/conso
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
-import { db } from "@/db";
-import { track } from "@/db/schema";
+import type { TeamsData } from "@/lib/api/console/participants";
+import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 import { can, requireHackathonAccess } from "@/server/access";
 import { teamsBulkAction, previewTeamsEmailAction } from "@/server/console/actions/manage";
-import { listRounds, listTeams } from "@/server/console/teams";
-
-/** Whether a team's status in a round counts as the given result. */
-function inResult(status: string | undefined, result: RoundResult) {
-  if (result === "awaiting") return status === "submitted" || status === "under_review";
-  return status === result;
-}
 
 export default async function TeamsPage({
   params,
@@ -49,34 +40,24 @@ export default async function TeamsPage({
   const access = await requireHackathonAccess(org, id);
   if (!can(access, "participants"))
     return <RestrictedSection title={"Teams"} permission="participants" />;
-  const h = access.hackathon;
-  const [all, tracks, rounds] = await Promise.all([
-    listTeams(h.id, { q: sp.q?.trim(), trackId: sp.track }),
-    db.query.track.findMany({
-      where: eq(track.hackathonId, h.id),
-      orderBy: [asc(track.position)],
-      columns: { id: true, title: true },
-    }),
-    listRounds(h.id),
-  ]);
-  // Round results: the round in the URL, else the first submission round.
-  const round = rounds.find((r) => r.id === sp.progressPhase) ?? rounds[0];
-  const result = parseRoundResult(sp.progressState);
-  const statusIn = (t: (typeof all)[number]) => (round ? t.results?.[round.id] : undefined);
-  const size = (["incomplete", "full", "submitted", "silent"] as const).find((s) => s === sp.size);
-  const groups = {
-    incomplete: all.filter((t) => t.members < h.teamMin),
-    full: all.filter((t) => t.members >= h.teamMax),
-    submitted: all.filter((t) => t.submissions > 0),
-    silent: all.filter((t) => t.submissions === 0),
-  };
-  const sized = size ? groups[size] : all;
-  const roundCounts = {
-    awaiting: sized.filter((t) => inResult(statusIn(t), "awaiting")).length,
-    shortlisted: sized.filter((t) => inResult(statusIn(t), "shortlisted")).length,
-    rejected: sized.filter((t) => inResult(statusIn(t), "rejected")).length,
-  };
-  const teams = result ? sized.filter((t) => inResult(statusIn(t), result)) : sized;
+  // The API groups and filters like the original page did in memory.
+  const data = await consoleGetOrRestricted<TeamsData>(hackathonApiPath(id, "/teams"), {
+    query: {
+      q: sp.q,
+      track: sp.track,
+      size: sp.size,
+      progressPhase: sp.progressPhase,
+      progressState: sp.progressState,
+      orgId: org,
+    },
+    signIn: consolePath(org, id, "teams"),
+  });
+  if (!data) return <RestrictedSection title={"Teams"} permission="participants" />;
+  const { hackathon: h, teams, tracks, rounds, roundCounts, counts } = data;
+  const round = data.round ?? undefined;
+  const result: RoundResult | undefined = data.result || undefined;
+  const size = data.size || undefined;
+  const statusIn = (t: (typeof teams)[number]) => (round ? t.results?.[round.id] : undefined);
   const base = consolePath(org, h.id, "teams");
   const href = (patch: Record<string, string | undefined>) => {
     const u = new URLSearchParams(
@@ -108,24 +89,24 @@ export default async function TeamsPage({
         label="Filter teams"
         current={size ?? "all"}
         tabs={[
-          { value: "all", label: "All", count: all.length, href: href({ size: undefined }) },
+          { value: "all", label: "All", count: counts.all, href: href({ size: undefined }) },
           {
             value: "incomplete",
             label: `Below ${h.teamMin}`,
-            count: groups.incomplete.length,
+            count: counts.incomplete,
             href: href({ size: "incomplete" }),
           },
-          { value: "full", label: "Full", count: groups.full.length, href: href({ size: "full" }) },
+          { value: "full", label: "Full", count: counts.full, href: href({ size: "full" }) },
           {
             value: "submitted",
             label: "Submitted",
-            count: groups.submitted.length,
+            count: counts.submitted,
             href: href({ size: "submitted" }),
           },
           {
             value: "silent",
             label: "No submission",
-            count: groups.silent.length,
+            count: counts.silent,
             href: href({ size: "silent" }),
           },
         ]}
@@ -281,8 +262,8 @@ export default async function TeamsPage({
           </Table>
         </ActionForm>
       ) : (
-        <EmptyState title={all.length ? "No teams match" : "No teams yet"}>
-          {all.length ? null : "Teams appear here as builders register and form them."}
+        <EmptyState title={counts.all ? "No teams match" : "No teams yet"}>
+          {counts.all ? null : "Teams appear here as builders register and form them."}
         </EmptyState>
       )}
     </div>

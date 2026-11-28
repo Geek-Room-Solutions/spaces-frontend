@@ -1,4 +1,3 @@
-import { asc, count, eq } from "drizzle-orm";
 import { ArrowUpRight, ChevronRight, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
@@ -20,11 +19,10 @@ import {
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/db";
-import { phase, submission, type submissionQuestion } from "@/db/schema";
+import { getContentPage } from "@/lib/api/console/content";
+import type { SubmissionQuestionRow } from "@/lib/api/console/types";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
-import { requireHackathonAccess } from "@/server/access";
 import {
   addQuestionAction,
   createPhaseAction,
@@ -42,7 +40,7 @@ const TYPE_LABEL = {
   number: "Number",
 };
 
-type Question = typeof submissionQuestion.$inferSelect;
+type Question = SubmissionQuestionRow;
 
 function QuestionFields({ idPrefix, q }: { idPrefix: string; q?: Question }) {
   const id = (n: string) => `${idPrefix}-${n}`;
@@ -96,23 +94,10 @@ export default async function PhasesPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const page = await getContentPage(org, id, "/phases");
+  const { hackathon: h, phases } = page;
   const within = { start: h.startDate.toISOString(), end: h.endDate.toISOString() };
-  const [phases, counts] = await Promise.all([
-    db.query.phase.findMany({
-      where: eq(phase.hackathonId, h.id),
-      orderBy: [asc(phase.position), asc(phase.startsAt)],
-      with: {
-        questions: { orderBy: (q, { asc }) => [asc(q.position), asc(q.id)] },
-      },
-    }),
-    db
-      .select({ phaseId: submission.phaseId, value: count() })
-      .from(submission)
-      .where(eq(submission.hackathonId, h.id))
-      .groupBy(submission.phaseId),
-  ]);
-  const submissionsIn = new Map(counts.map((c) => [c.phaseId, c.value]));
+  const submissionsIn = new Map(Object.entries(page.submissionsIn));
   const now = new Date();
   const hid = { hackathonId: h.id };
 

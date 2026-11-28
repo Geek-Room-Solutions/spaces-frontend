@@ -2,7 +2,7 @@ import { ConsoleHeader, Field, Panel, Textarea } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { serializeLines, serializeParagraphs } from "@/lib/content-format";
 import { ViewOnPage } from "@/components/console/view-on-page";
-import { requireHackathonAccess } from "@/server/access";
+import { getContentPage } from "@/lib/api/console/content";
 import { savePageContentAction } from "@/server/console/actions/content";
 
 export default async function PageContentPage({
@@ -11,7 +11,7 @@ export default async function PageContentPage({
   params: Promise<{ org: string; hackathon: string }>;
 }) {
   const { org, hackathon: id } = await params;
-  const { hackathon: h } = await requireHackathonAccess(org, id);
+  const { hackathon: h } = await getContentPage(org, id, "/content");
   const c = h.content;
 
   return (
