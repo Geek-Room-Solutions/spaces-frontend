@@ -1,17 +1,9 @@
-import {
-  CheckCircle2,
-  ChevronDown,
-  Download,
-  FileText,
-  Github,
-  Globe,
-  Linkedin,
-  Search,
-  X,
-} from "lucide-react";
+import { Download, Search, X } from "lucide-react";
 import Link from "next/link";
 
 import { EmailComposer, type EmailTemplate } from "@/components/console/email-composer";
+import { Avatar, ParticipantProfile } from "@/components/console/participant-profile";
+import { ProfileDialog } from "@/components/console/profile-dialog";
 import { Pagination } from "@/components/console/filter-bar";
 import { FilterMenu, SortSelect, type FilterSection } from "@/components/console/filter-menu";
 import { RestrictedSection } from "@/components/console/restricted-section";
@@ -35,9 +27,8 @@ import {
   participantsBulkAction,
   previewParticipantsEmailAction,
 } from "@/server/console/actions/participants";
-import type { ParticipantRow, ParticipantsData } from "@/lib/api/console/participants";
+import type { ParticipantsData } from "@/lib/api/console/participants";
 import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
-import type { RegistrationQuestionRow } from "@/lib/api/console/types";
 import { SORTS, TEAM_STATES } from "@/lib/console/participants";
 
 const REVIEW_TONE = {
@@ -131,133 +122,6 @@ function decisionTemplates({
     default:
       return [];
   }
-}
-
-type Row = ParticipantRow;
-type Question = RegistrationQuestionRow;
-
-function initials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]!.toUpperCase())
-      .join("") || "?"
-  );
-}
-
-/** Everything else they told us, behind one disclosure so the table stays scannable. */
-function ParticipantDetails({
-  r,
-  questions,
-  hackathonId,
-}: {
-  r: Row;
-  questions: Question[];
-  hackathonId: string;
-}) {
-  const h = { id: hackathonId };
-  return (
-    <dl className="border-line bg-ink-2/60 text-muted mt-3 max-w-xl space-y-2.5 rounded-xl border p-3 text-xs">
-      <div>
-        <dt className="text-subtle">College / company</dt>
-        <dd>{r.organisation}</dd>
-      </div>
-      {r.city ? (
-        <div>
-          <dt className="text-subtle">City</dt>
-          <dd>{r.city}</dd>
-        </div>
-      ) : null}
-      {r.phone ? (
-        <div>
-          <dt className="text-subtle">Phone</dt>
-          <dd>
-            <a href={`tel:${r.phone}`} className="hover:text-paper">
-              {r.phone}
-            </a>
-          </dd>
-        </div>
-      ) : null}
-      {r.graduationYear || r.jobTitle ? (
-        <div>
-          <dt className="text-subtle">{r.graduationYear ? "Graduates" : "Job title"}</dt>
-          <dd>{r.graduationYear ?? r.jobTitle}</dd>
-        </div>
-      ) : null}
-      {r.skills.length ? (
-        <div>
-          <dt className="text-subtle">Skills</dt>
-          <dd>{r.skills.join(", ")}</dd>
-        </div>
-      ) : null}
-      {r.githubUrl || r.linkedinUrl || r.portfolioUrl || r.hasResume ? (
-        <div className="flex flex-wrap gap-3">
-          {r.githubUrl ? (
-            <a
-              href={r.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-paper inline-flex items-center gap-1"
-            >
-              <Github className="size-3.5" /> GitHub
-            </a>
-          ) : null}
-          {r.linkedinUrl ? (
-            <a
-              href={r.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-paper inline-flex items-center gap-1"
-            >
-              <Linkedin className="size-3.5" /> LinkedIn
-            </a>
-          ) : null}
-          {r.portfolioUrl ? (
-            <a
-              href={r.portfolioUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-paper inline-flex items-center gap-1"
-            >
-              <Globe className="size-3.5" /> Portfolio
-            </a>
-          ) : null}
-          {r.hasResume ? (
-            <a
-              href={`/api/resumes/${r.userId}?event=${h.id}`}
-              target="_blank"
-              rel="noopener"
-              className="hover:text-paper inline-flex items-center gap-1"
-            >
-              <FileText className="size-3.5" /> Resume
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-      {r.motivation ? (
-        <div>
-          <dt className="text-subtle">Wants to build</dt>
-          <dd className="whitespace-pre-line">{r.motivation}</dd>
-        </div>
-      ) : null}
-      {questions.map((q) =>
-        r.answers[q.id] ? (
-          <div key={q.id}>
-            <dt className="text-subtle">{q.label}</dt>
-            <dd className="break-words whitespace-pre-line">{r.answers[q.id]}</dd>
-          </div>
-        ) : null,
-      )}
-      {r.referral ? (
-        <div>
-          <dt className="text-subtle">Referral</dt>
-          <dd>{r.referral}</dd>
-        </div>
-      ) : null}
-    </dl>
-  );
 }
 
 export default async function ParticipantsPage({
@@ -609,44 +473,50 @@ export default async function ParticipantsPage({
               className="space-y-4"
             >
               <div className="border-line bg-ink-2 rounded-xl border px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-subtle text-xs">With selected:</span>
-                  {round ? (
-                    decides ? (
+                {/* Team events decide whole teams on the Teams page. */}
+                {h.participation === "team" ? (
+                  <p className="text-subtle text-xs">
+                    Select, waitlist or reject whole teams on{" "}
+                    <Link
+                      href={consolePath(org, h.id, "teams")}
+                      className="text-orange font-semibold"
+                    >
+                      Teams
+                    </Link>
+                    .
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-subtle text-xs">With selected:</span>
+                    {round ? (
+                      decides ? (
+                        <>
+                          <SubmitButton name="intent" value="advance" variant="accent" size="sm">
+                            {nextRound ? `Select for ${nextRound.title}` : "Select"}
+                          </SubmitButton>
+                          <SubmitButton name="intent" value="waitlist" variant="ghost" size="sm">
+                            Waitlist
+                          </SubmitButton>
+                          <SubmitButton name="intent" value="eliminate" variant="ghost" size="sm">
+                            Reject
+                          </SubmitButton>
+                        </>
+                      ) : null
+                    ) : (
                       <>
-                        <SubmitButton name="intent" value="advance" variant="accent" size="sm">
+                        <SubmitButton name="intent" value="approved" variant="accent" size="sm">
                           {nextRound ? `Select for ${nextRound.title}` : "Select"}
                         </SubmitButton>
-                        <SubmitButton name="intent" value="waitlist" variant="ghost" size="sm">
+                        <SubmitButton name="intent" value="waitlisted" variant="ghost" size="sm">
                           Waitlist
                         </SubmitButton>
-                        <SubmitButton name="intent" value="eliminate" variant="ghost" size="sm">
+                        <SubmitButton name="intent" value="rejected" variant="ghost" size="sm">
                           Reject
                         </SubmitButton>
                       </>
-                    ) : null
-                  ) : (
-                    <>
-                      <SubmitButton name="intent" value="approved" variant="accent" size="sm">
-                        {nextRound ? `Select for ${nextRound.title}` : "Select"}
-                      </SubmitButton>
-                      <SubmitButton name="intent" value="waitlisted" variant="ghost" size="sm">
-                        Waitlist
-                      </SubmitButton>
-                      <SubmitButton name="intent" value="rejected" variant="ghost" size="sm">
-                        Reject
-                      </SubmitButton>
-                      <SubmitButton name="intent" value="pending" variant="subtle" size="sm">
-                        Mark pending
-                      </SubmitButton>
-                    </>
-                  )}
-                  {venue ? (
-                    <SubmitButton name="intent" value="checkin" variant="ghost" size="sm">
-                      <CheckCircle2 className="size-3.5" /> Check in
-                    </SubmitButton>
-                  ) : null}
-                </div>
+                    )}
+                  </div>
+                )}
                 <div className="border-line mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
                   <EmailComposer
                     previewAction={previewParticipantsEmailAction}
@@ -689,25 +559,25 @@ export default async function ParticipantsPage({
                         />
                       </td>
                       <td>
-                        <details className="group">
-                          <summary className="flex cursor-pointer list-none items-start gap-3 [&::-webkit-details-marker]:hidden">
-                            <span
-                              aria-hidden="true"
-                              className="bg-ink-3 text-muted grid size-8 shrink-0 place-items-center rounded-full font-mono text-[11px]"
-                            >
-                              {initials(r.name)}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="text-paper block font-medium">{r.name}</span>
-                              <span className="text-subtle block truncate text-xs">{r.email}</span>
-                              <span className="text-orange inline-flex items-center gap-1 text-[11px]">
-                                Details
-                                <ChevronDown className="size-3 transition-transform group-open:rotate-180" />
+                        <ProfileDialog
+                          label={r.name}
+                          trigger={
+                            <>
+                              <Avatar name={r.name} image={r.image} />
+                              <span className="min-w-0">
+                                <span className="text-paper block font-medium group-hover:underline">
+                                  {r.name}
+                                </span>
+                                <span className="text-subtle block truncate text-xs">
+                                  {r.email}
+                                </span>
+                                <span className="text-orange text-[11px]">View profile</span>
                               </span>
-                            </span>
-                          </summary>
-                          <ParticipantDetails r={r} questions={questions} hackathonId={h.id} />
-                        </details>
+                            </>
+                          }
+                        >
+                          <ParticipantProfile r={r} questions={questions} hackathonId={h.id} />
+                        </ProfileDialog>
                       </td>
                       <td>
                         {r.teamName ? (

@@ -43,6 +43,10 @@ export type ParticipantRow = {
   githubUrl: string | null;
   linkedinUrl: string | null;
   portfolioUrl: string | null;
+  twitterUrl: string | null;
+  degree: string | null;
+  /** Profile photo URL. */
+  image: string | null;
   hasResume: boolean;
   createdAt: Date;
   /** The round of a round view, else the one they're working on now. */
