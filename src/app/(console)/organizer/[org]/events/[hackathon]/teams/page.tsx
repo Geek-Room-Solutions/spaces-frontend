@@ -58,6 +58,12 @@ export default async function TeamsPage({
   const result: RoundResult | undefined = data.result || undefined;
   const size = data.size || undefined;
   const statusIn = (t: (typeof teams)[number]) => (round ? t.results?.[round.id] : undefined);
+  // Like participants: inside an opened round, decide that round's results (needs the
+  // submissions permission); otherwise selecting moves whole teams into the first round.
+  const inRound = sp.progressPhase && round ? round : undefined;
+  const decides = !inRound || can(access, "submissions");
+  const roundIndex = inRound ? rounds.findIndex((r) => r.id === inRound.id) : -1;
+  const nextRound = inRound ? rounds[roundIndex + 1] : rounds[0];
   const base = consolePath(org, h.id, "teams");
   const href = (patch: Record<string, string | undefined>) => {
     const u = new URLSearchParams(
@@ -147,10 +153,42 @@ export default async function TeamsPage({
       ) : null}
 
       {teams.length ? (
-        <ActionForm action={teamsBulkAction} hidden={{ hackathonId: h.id }} className="space-y-4">
+        <ActionForm
+          action={teamsBulkAction}
+          hidden={{ hackathonId: h.id, ...(inRound ? { roundId: inRound.id } : {}) }}
+          className="space-y-4"
+        >
           <div className="border-line bg-ink-2 space-y-3 rounded-xl border px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-subtle text-xs">With selected:</span>
+              {decides ? (
+                <>
+                  <SubmitButton
+                    name="intent"
+                    value={inRound ? "advance" : "approved"}
+                    variant="accent"
+                    size="sm"
+                  >
+                    {nextRound ? `Select for ${nextRound.title}` : "Select"}
+                  </SubmitButton>
+                  <SubmitButton
+                    name="intent"
+                    value={inRound ? "waitlist" : "waitlisted"}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    Waitlist
+                  </SubmitButton>
+                  <SubmitButton
+                    name="intent"
+                    value={inRound ? "eliminate" : "rejected"}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    Reject
+                  </SubmitButton>
+                </>
+              ) : null}
               {tracks.length ? (
                 <>
                   <Select

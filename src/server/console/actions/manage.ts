@@ -4,7 +4,7 @@ import type { FormState } from "@/components/forms/action-form";
 
 import { field, hackathonAction } from "../action";
 
-/** Bulk bar on the teams table: email members, or set the track. */
+/** Bulk bar on the teams table: select, waitlist or reject whole teams, email members, or set the track. */
 export async function teamsBulkAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, "/teams/bulk");
 }
