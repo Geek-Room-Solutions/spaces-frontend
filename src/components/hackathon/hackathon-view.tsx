@@ -22,6 +22,7 @@ import {
 } from "@/components/shared/faq-list";
 import { JsonLd } from "@/components/shared/json-ld";
 import { RichText } from "@/components/shared/rich-text";
+import { AboutText } from "@/components/hackathon/about-text";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -131,9 +132,8 @@ export function HackathonView({
 
   const sections: SectionLink[] = [
     winners.length ? { id: "winners", label: "Winners" } : null,
-    { id: "overview", label: "Overview" },
+    { id: "overview", label: "About" },
     !signupsOver ? { id: "how-to-join", label: "How to join" } : null,
-    { id: "highlights", label: "Highlights" },
     program.schedule?.length ? { id: "schedule", label: "Schedule" } : null,
     program.themes?.length || status !== "ended" ? { id: "themes", label: "Themes" } : null,
     program.prizes?.length ? { id: "prizes", label: "Prizes" } : null,
@@ -328,7 +328,7 @@ export function HackathonView({
               </SectionCard>
             ) : null}
 
-            <SectionCard id="overview" eyebrow="About" title="Overview">
+            <SectionCard id="overview" eyebrow="Overview" title="About">
               <div className="prose-gr">
                 {program.overviewImage ? (
                   <div className="relative mb-6 aspect-[3/1] overflow-hidden rounded-[20px]">
@@ -341,28 +341,7 @@ export function HackathonView({
                     />
                   </div>
                 ) : null}
-                {program.overview.map((p, i) => (
-                  <p key={i}>
-                    <RichText text={p} />
-                  </p>
-                ))}
-                {program.whyParticipate?.length ? (
-                  <>
-                    <h3>Why participate?</h3>
-                    <ul>
-                      {program.whyParticipate.map((item, i) => (
-                        <li key={i}>
-                          <RichText text={item} />
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-                {program.outro?.map((line, i) => (
-                  <p key={i}>
-                    <RichText text={line} />
-                  </p>
-                ))}
+                <AboutText paragraphs={program.overview} />
               </div>
             </SectionCard>
 
@@ -376,26 +355,6 @@ export function HackathonView({
                 <HowToJoin program={program} />
               </SectionCard>
             ) : null}
-
-            <SectionCard
-              id="highlights"
-              eyebrow="At a glance"
-              title={status === "ended" ? "By the numbers" : "Highlights"}
-            >
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {program.highlights.map((h) => (
-                  <li
-                    key={h}
-                    className="bg-ink-3/50 text-paper flex items-start gap-3 rounded-[20px] p-4 text-[15px] leading-snug"
-                  >
-                    <span className="bg-orange grid size-6 shrink-0 place-items-center rounded-full text-white">
-                      <Check className="size-3.5" strokeWidth={3} />
-                    </span>
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
 
             {program.schedule?.length ? (
               <SectionCard id="schedule" eyebrow="Timeline" title="Schedule">

@@ -2,7 +2,7 @@
 
 import type { FormState } from "@/components/forms/action-form";
 
-import { field, hackathonAction } from "../action";
+import { field, hackathonAction, hackathonMutation } from "../action";
 
 /** Title, dates, format, location, audience, prize pool… (`PUT /basics`, slug re-read). */
 export async function saveBasicsAction(_: FormState, formData: FormData): Promise<FormState> {
@@ -12,6 +12,17 @@ export async function saveBasicsAction(_: FormState, formData: FormData): Promis
 /** Cover or logo upload; multipart `field` (banner|logo) and `file`. */
 export async function uploadBrandingAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, "/branding", { multipart: true });
+}
+
+/** An image for the About text: stored, and its URL returned for the editor to insert. */
+export async function uploadAboutImageAction(
+  formData: FormData,
+): Promise<{ url?: string; error?: string }> {
+  formData.set("field", "content");
+  const result = await hackathonMutation(formData, "/branding", { multipart: true });
+  if (!result.ok) return { error: result.error ?? "Upload failed. Please try again." };
+  const url = result.data?.url;
+  return typeof url === "string" ? { url } : { error: "Upload failed. Please try again." };
 }
 
 export async function savePageContentAction(_: FormState, formData: FormData): Promise<FormState> {

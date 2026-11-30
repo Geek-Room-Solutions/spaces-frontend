@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { aboutPlainText } from "@/components/hackathon/about-text";
 import { notFound } from "next/navigation";
 
 import { HackathonView } from "@/components/hackathon/hackathon-view";
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const program = (await getProgramPage(slug))?.program;
   if (!program) return {};
-  const description = [program.tagline, ...program.highlights.slice(0, 2)]
+  const about = aboutPlainText(program.overview);
+  const description = [program.tagline, about.length > 200 ? `${about.slice(0, 197)}…` : about]
     .filter(Boolean)
     .join(". ");
   return pageMetadata({
