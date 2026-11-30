@@ -13,7 +13,7 @@ export function SelectAll({
       type="checkbox"
       defaultChecked={defaultChecked}
       aria-label="Select all"
-      className="accent-orange size-4"
+      className="accent-orange size-[18px] cursor-pointer"
       onChange={(e) => {
         const form = e.currentTarget.form;
         form

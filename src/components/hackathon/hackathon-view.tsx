@@ -23,6 +23,7 @@ import {
 import { JsonLd } from "@/components/shared/json-ld";
 import { RichText } from "@/components/shared/rich-text";
 import { AboutText } from "@/components/hackathon/about-text";
+import { TrackLinks } from "@/components/hackathon/track-links";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -154,21 +155,16 @@ export function HackathonView({
         ])}
       />
 
-      {/* Cover: the whole banner, framed on a blurred wash of itself so nothing is cropped. */}
+      {/*
+        Desktop: the poster (16:9, the size Branding asks for) with the event header under it on
+        the left, and the registration card beside it on the right, sticky as you scroll. Phones
+        stack poster → header → registration → sections.
+      */}
       <section className="relative isolate pt-28 sm:pt-32">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden [mask-image:linear-gradient(to_bottom,black,transparent)]"
-        >
-          <Image
-            src={program.banner}
-            alt=""
-            fill
-            sizes="100vw"
-            className="scale-125 object-cover opacity-20 blur-3xl saturate-150 dark:opacity-30"
-          />
-        </div>
-
+          className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_80%_at_30%_0%,var(--gr-orange-soft),transparent)]"
+        />
         <Container>
           <nav
             aria-label="Breadcrumb"
@@ -180,82 +176,87 @@ export function HackathonView({
             <ChevronRight className="size-3.5" />
             <span className="text-paper max-w-[60vw] truncate">{program.title}</span>
           </nav>
+        </Container>
+      </section>
 
-          <div className="glass animate-fade-up mt-4 rounded-[32px] p-1.5 [animation-delay:60ms] sm:p-2">
-            <div className="relative aspect-video overflow-hidden rounded-[26px] bg-[#0b0b0c] lg:aspect-[3/1]">
-              <Image
-                src={program.banner}
-                alt=""
-                aria-hidden="true"
-                fill
-                sizes="100vw"
-                className="hidden scale-110 object-cover opacity-60 blur-2xl lg:block"
-              />
+      <Container className="mt-4 grid grid-cols-1 gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-8">
+        <header className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className="surface animate-fade-up overflow-hidden rounded-[28px] p-1.5 [animation-delay:60ms] sm:p-2">
+            <div className="relative aspect-video overflow-hidden rounded-[22px] bg-[#0b0b0c]">
               <Image
                 src={program.banner}
                 alt={program.title}
                 fill
                 priority
-                sizes="(min-width: 1240px) 1220px, 100vw"
-                className={cn("object-contain", status === "ended" && "grayscale-[25%]")}
+                sizes="(min-width: 1240px) 820px, 100vw"
+                className={cn("object-cover", status === "ended" && "grayscale-[25%]")}
               />
             </div>
           </div>
-        </Container>
-      </section>
 
-      {/*
-        Phones stack header → key facts → sections → help. Desktop puts the key facts in a
-        sticky right column that rises into the cover, beside the title.
-      */}
-      <Container className="grid grid-cols-1 gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-10">
-        <header className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <ProgramMark program={program} />
-
-          <div className="animate-fade-up mt-5 flex flex-wrap items-center gap-2 [animation-delay:120ms]">
-            {status === "live" ? (
-              <Badge tone="orange">
-                <span className="bg-orange size-1.5 animate-pulse rounded-full" /> Live now
-              </Badge>
-            ) : status === "ended" ? (
-              <Badge>Wrapped</Badge>
-            ) : (
-              <Badge tone="teal">Upcoming</Badge>
-            )}
-            {program.categories.map((c) => (
-              <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
-            ))}
+          <div className="animate-fade-up mt-7 flex items-start gap-4 [animation-delay:120ms] sm:gap-5">
+            <ProgramMark program={program} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {status === "live" ? (
+                  <Badge tone="orange">
+                    <span className="bg-orange size-1.5 animate-pulse rounded-full" /> Live now
+                  </Badge>
+                ) : status === "ended" ? (
+                  <Badge>Wrapped</Badge>
+                ) : (
+                  <Badge tone="teal">Upcoming</Badge>
+                )}
+                {program.categories.map((c) => (
+                  <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
+                ))}
+              </div>
+              <h1 className="text-paper mt-3 text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.03] font-semibold tracking-[-0.045em] text-balance">
+                {program.title}
+              </h1>
+            </div>
           </div>
-
-          <h1 className="text-paper animate-fade-up mt-4 text-[clamp(2.2rem,5vw,3.75rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance [animation-delay:160ms]">
-            {program.title}
-          </h1>
           {program.tagline ? (
-            <p className="text-muted animate-fade-up mt-4 max-w-2xl text-lg leading-relaxed tracking-[-0.01em] text-pretty [animation-delay:200ms]">
+            <p className="text-muted animate-fade-up mt-4 max-w-3xl text-lg leading-relaxed tracking-[-0.01em] text-pretty [animation-delay:200ms] sm:text-xl">
               {program.tagline}
             </p>
           ) : null}
 
-          <ul className="text-muted animate-fade-up mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] [animation-delay:240ms]">
-            <li className="inline-flex items-center gap-1.5">
-              <Building2 className="text-subtle size-4" /> by{" "}
-              <span className="text-paper font-medium">{program.organizer}</span>
+          <ul className="animate-fade-up mt-6 grid grid-cols-1 gap-3 [animation-delay:240ms] sm:grid-cols-2 xl:grid-cols-3">
+            <li className="border-line bg-ink-2/60 flex items-center gap-3 rounded-2xl border px-4 py-3">
+              <Building2 className="text-orange size-5 shrink-0" />
+              <span className="min-w-0">
+                <span className="text-subtle block text-xs">Organised by</span>
+                <span className="text-paper block text-sm leading-snug font-semibold">
+                  {program.organizer}
+                </span>
+              </span>
             </li>
-            <li className="inline-flex items-center gap-1.5">
-              <CalendarDays className="text-subtle size-4" />
-              {program.dateLabel ?? formatLongRange(program.startDate, program.endDate)}
+            <li className="border-line bg-ink-2/60 flex items-center gap-3 rounded-2xl border px-4 py-3">
+              <CalendarDays className="text-orange size-5 shrink-0" />
+              <span className="min-w-0">
+                <span className="text-subtle block text-xs">When</span>
+                <span className="text-paper block text-sm leading-snug font-semibold">
+                  {program.dateLabel ?? formatLongRange(program.startDate, program.endDate)}
+                </span>
+              </span>
             </li>
-            <li className="inline-flex items-center gap-1.5">
+            <li className="border-line bg-ink-2/60 flex items-center gap-3 rounded-2xl border px-4 py-3">
               {program.mode === "online" ? (
-                <Globe2 className="text-subtle size-4" />
+                <Globe2 className="text-orange size-5 shrink-0" />
               ) : (
-                <MapPin className="text-subtle size-4" />
+                <MapPin className="text-orange size-5 shrink-0" />
               )}
-              {happeningLabel(program)}
+              <span className="min-w-0">
+                <span className="text-subtle block text-xs">Where</span>
+                <span className="text-paper block text-sm leading-snug font-semibold">
+                  {happeningLabel(program)}
+                </span>
+              </span>
             </li>
           </ul>
 
-          <div className="animate-fade-up mt-6 flex flex-wrap items-center gap-3 [animation-delay:280ms]">
+          <div className="animate-fade-up mt-5 flex flex-wrap items-center gap-3 [animation-delay:280ms]">
             <ShareButton title={program.title} text={program.tagline} />
             {closedHref ? (
               <ButtonLink href={closedHref} external variant="ghost" size="lg">
@@ -265,7 +266,7 @@ export function HackathonView({
           </div>
         </header>
 
-        <aside className="relative z-10 space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-24">
+        <aside className="relative z-10 space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="space-y-3 lg:sticky lg:top-[96px]">
             <KeyFacts
               program={program}
@@ -371,6 +372,7 @@ export function HackathonView({
                         <span className="text-orange text-[12px] font-semibold">Track {i + 1}</span>
                         <p className="text-paper mt-1 font-semibold tracking-tight">{t.title}</p>
                         <p className="text-muted mt-1.5 text-sm leading-relaxed">{t.description}</p>
+                        <TrackLinks links={t.links} className="mt-4" />
                       </li>
                     ))}
                   </ul>

@@ -51,10 +51,10 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
   }, [active]);
 
   return (
-    <nav aria-label="Program sections" className="mx-auto w-fit max-w-full">
+    <nav aria-label="Program sections" className="w-full">
       <ol
         ref={list}
-        className="glass-strong flex [scrollbar-width:none] gap-0.5 overflow-x-auto rounded-full p-1 [&::-webkit-scrollbar]:hidden"
+        className="glass-strong flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-[22px] p-1.5 lg:flex-wrap lg:gap-0.5 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
@@ -62,8 +62,10 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
               href={`#${s.id}`}
               aria-current={active === s.id ? "true" : undefined}
               className={cn(
-                "block rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-tight whitespace-nowrap transition-colors duration-300",
-                active === s.id ? "bg-paper text-ink" : "text-muted hover:text-paper",
+                "block rounded-2xl px-4 py-2.5 text-[15px] font-medium tracking-tight whitespace-nowrap transition-colors duration-300 sm:px-5 lg:px-3.5 xl:px-4",
+                active === s.id
+                  ? "bg-paper text-ink shadow-sm"
+                  : "text-paper/80 hover:bg-ink-3/70 hover:text-paper",
               )}
             >
               {s.label}

@@ -81,14 +81,14 @@ export default async function RegistrationPage({
   return (
     <div className="space-y-6">
       <ConsoleHeader
-        title="Registration"
+        title="Custom form"
         description="Who can register, until when, and what you ask them."
         actions={
           h.status === "published" ? (
             <Link
               href={`/hackathons/${h.slug}/register`}
               target="_blank"
-              className="text-orange inline-flex items-center gap-1 text-xs"
+              className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
             >
               Open the form <ArrowUpRight className="size-3" />
             </Link>

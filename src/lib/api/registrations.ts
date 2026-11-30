@@ -275,6 +275,8 @@ export type DashboardPerson = {
   industry: string | null;
   about: string | null;
   linkedinUrl: string | null;
+  /** Photo URL, when the organizer added one. */
+  image?: string | null;
   showOnPage: boolean;
   createdAt: Date;
 };
@@ -305,6 +307,8 @@ export type Track = {
   title: string;
   description: string;
   position: number;
+  /** Docs or folders with more context on the problem statement. */
+  links?: { label: string; url: string }[];
 };
 
 export type Win = { prize: string; value: string; project: string };

@@ -1,5 +1,9 @@
 import { Download } from "lucide-react";
+import { ClickableRows } from "@/components/console/clickable-rows";
 import { EmailComposer } from "@/components/console/email-composer";
+import { Avatar } from "@/components/console/participant-profile";
+import { ProfileDialog } from "@/components/console/profile-dialog";
+import { TeamCard } from "@/components/console/team-card";
 
 import { RestrictedSection } from "@/components/console/restricted-section";
 import {
@@ -158,7 +162,8 @@ export default async function TeamsPage({
           hidden={{ hackathonId: h.id, ...(inRound ? { roundId: inRound.id } : {}) }}
           className="space-y-4"
         >
-          <div className="border-line bg-ink-2 space-y-3 rounded-xl border px-4 py-3">
+          {/* Stays in view while scrolling the table, so actions are always one click away. */}
+          <div className="border-line bg-ink-2/90 sticky top-16 z-20 space-y-3 rounded-2xl border px-5 py-4 shadow-[0_12px_32px_-20px_rgb(0_0_0/0.8)] backdrop-blur">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-subtle text-xs">With selected:</span>
               {decides ? (
@@ -222,82 +227,92 @@ export default async function TeamsPage({
             </div>
           </div>
 
-          <Table>
-            <thead>
-              <tr>
-                <Th className="w-10">
-                  <SelectAll name="teamIds" />
-                </Th>
-                <Th>Team</Th>
-                <Th>Leader</Th>
-                <Th>Members</Th>
-                {round ? <Th>{rounds.length > 1 ? round.title : "Round"}</Th> : null}
-                <Th>Submissions</Th>
-                <Th>Code</Th>
-                <Th>Created</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {teams.map((t) => (
-                <tr key={t.id} className="align-top">
-                  <td>
-                    <input
-                      type="checkbox"
-                      name="teamIds"
-                      value={t.id}
-                      aria-label={`Select ${t.name}`}
-                      className="accent-orange mt-1 size-4"
-                    />
-                  </td>
-                  <td>
-                    <details>
-                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                        <span className="text-paper font-medium">{t.name}</span>
-                        <span className="text-subtle block text-xs">
-                          {t.track ?? (tracks.length ? "No track" : "")}
-                        </span>
-                      </summary>
-                      <ul className="mt-3 space-y-1.5">
-                        {(t.roster ?? []).map((m) => (
-                          <li key={m.email} className="text-xs">
-                            <span className="text-paper">{m.name}</span>{" "}
-                            <span className="text-subtle">
-                              · {m.email} · {m.organisation}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </td>
-                  <td>
-                    <span className="text-paper block text-sm">{t.leaderName}</span>
-                    <span className="text-subtle block text-xs">{t.leaderEmail}</span>
-                  </td>
-                  <td>
-                    <Badge tone={t.members >= h.teamMin ? "neutral" : "orange"}>
-                      {t.members} / {h.teamMax}
-                    </Badge>
-                  </td>
-                  {round ? (
-                    <td>
-                      {statusIn(t) ? (
-                        <Badge tone={ROUND_RESULT_TONE[statusIn(t)!]}>
-                          {ROUND_RESULT_LABEL[statusIn(t)!]}
-                        </Badge>
-                      ) : (
-                        <span className="text-subtle text-xs">Not submitted</span>
-                      )}
-                    </td>
-                  ) : null}
-                  <td className="text-muted">{t.submissions}</td>
-                  <td className="text-subtle font-mono text-xs">{t.inviteCode}</td>
-                  <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
-                    {formatStamp(t.createdAt.toISOString())}
-                  </td>
+          <ClickableRows>
+            <Table>
+              <thead>
+                <tr>
+                  <Th className="w-12">
+                    <SelectAll name="teamIds" />
+                  </Th>
+                  <Th>Team</Th>
+                  <Th>Leader</Th>
+                  <Th>Members</Th>
+                  {round ? <Th>{rounds.length > 1 ? round.title : "Round"}</Th> : null}
+                  <Th>Submissions</Th>
+                  <Th>Code</Th>
+                  <Th>Created</Th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {teams.map((t) => (
+                  <tr key={t.id} className="align-middle">
+                    <td className="w-12">
+                      <label className="hover:bg-ink-4 -m-2 grid size-9 cursor-pointer place-items-center rounded-lg">
+                        <input
+                          type="checkbox"
+                          name="teamIds"
+                          value={t.id}
+                          aria-label={`Select ${t.name}`}
+                          className="accent-orange size-[18px] cursor-pointer"
+                        />
+                      </label>
+                    </td>
+                    <td>
+                      <ProfileDialog
+                        label={t.name}
+                        trigger={
+                          <>
+                            <Avatar name={t.name} />
+                            <span className="min-w-0">
+                              <span className="text-paper block font-medium group-hover:underline">
+                                {t.name}
+                              </span>
+                              <span className="text-subtle block text-xs">
+                                {t.track ?? (tracks.length ? "No track" : "")}
+                              </span>
+                              <span className="text-orange text-[11px]">View team</span>
+                            </span>
+                          </>
+                        }
+                      >
+                        <TeamCard
+                          team={t}
+                          max={h.teamMax}
+                          roundTitle={round ? (rounds.length > 1 ? round.title : "Round") : null}
+                          status={statusIn(t) ? ROUND_RESULT_LABEL[statusIn(t)!] : null}
+                        />
+                      </ProfileDialog>
+                    </td>
+                    <td>
+                      <span className="text-paper block text-sm">{t.leaderName}</span>
+                      <span className="text-subtle block text-xs">{t.leaderEmail}</span>
+                    </td>
+                    <td>
+                      <Badge tone={t.members >= h.teamMin ? "neutral" : "orange"}>
+                        {t.members} / {h.teamMax}
+                      </Badge>
+                    </td>
+                    {round ? (
+                      <td>
+                        {statusIn(t) ? (
+                          <Badge tone={ROUND_RESULT_TONE[statusIn(t)!]}>
+                            {ROUND_RESULT_LABEL[statusIn(t)!]}
+                          </Badge>
+                        ) : (
+                          <span className="text-subtle text-xs">Not submitted</span>
+                        )}
+                      </td>
+                    ) : null}
+                    <td className="text-muted">{t.submissions}</td>
+                    <td className="text-subtle font-mono text-xs">{t.inviteCode}</td>
+                    <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
+                      {formatStamp(t.createdAt.toISOString())}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </ClickableRows>
         </ActionForm>
       ) : (
         <EmptyState title={counts.all ? "No teams match" : "No teams yet"}>

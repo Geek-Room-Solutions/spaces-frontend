@@ -58,7 +58,7 @@ export default async function ResourcesPage({
   return (
     <div className="space-y-6">
       <ConsoleHeader
-        title="Resources"
+        title="Links"
         description="Starter kits, API docs, Discord, datasets. Participants see these, in this order, on their dashboard."
       />
       <AddPanel label="Add resource" open={!items.length}>

@@ -23,6 +23,8 @@ const REVIEW = {
 } as const;
 
 const SAFE_URL = /^https?:\/\/[^\s<>"']+$/i;
+/** Photos: web URLs, or /uploads/ paths when development stores uploads on disk. */
+const SAFE_IMAGE = /^(https?:\/\/|\/uploads\/)[^\s<>"']+$/i;
 
 export function initials(name: string) {
   return (
@@ -46,7 +48,7 @@ export function Avatar({
   size?: 8 | 14;
 }) {
   const box = size === 14 ? "size-14 text-base" : "size-8 text-[11px]";
-  if (image && SAFE_URL.test(image))
+  if (image && SAFE_IMAGE.test(image))
     return (
       // Profile photos come from sign-in providers and uploads on several hosts.
       // eslint-disable-next-line @next/next/no-img-element

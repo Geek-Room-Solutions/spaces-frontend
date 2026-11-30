@@ -31,6 +31,8 @@ export type PublicPerson = {
   role: string | null;
   about: string | null;
   linkedinUrl: string | null;
+  /** Photo URL, when the organizer added one. */
+  image?: string | null;
 };
 
 /** `GET /programs/{slug}`: everything the public event page renders. */

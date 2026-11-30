@@ -16,7 +16,12 @@ export function RemoveButton({
 }) {
   return (
     <ActionForm action={action} hidden={hidden} confirm={confirm}>
-      <SubmitButton variant="link" aria-label={label} className="text-subtle hover:text-red-300">
+      <SubmitButton
+        variant="link"
+        aria-label={label}
+        title={label}
+        className="border-line text-subtle grid size-9 place-items-center rounded-xl border transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+      >
         <Trash2 className="size-4" />
       </SubmitButton>
     </ActionForm>

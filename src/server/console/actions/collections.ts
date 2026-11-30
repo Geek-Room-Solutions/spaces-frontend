@@ -2,9 +2,19 @@
 
 import type { FormState } from "@/components/forms/action-form";
 
-import { field, hackathonAction } from "../action";
+import { field, hackathonAction, hackathonMutation } from "../action";
 
 // Judges, mentors and contacts (`/people`).
+
+/** A judge's, mentor's or contact's photo: stored, and its URL returned for the form. */
+export async function uploadPersonImageAction(
+  formData: FormData,
+): Promise<{ url?: string; error?: string }> {
+  const result = await hackathonMutation(formData, "/people-image", { multipart: true });
+  if (!result.ok) return { error: result.error ?? "Upload failed. Please try again." };
+  const url = result.data?.url;
+  return typeof url === "string" ? { url } : { error: "Upload failed. Please try again." };
+}
 
 export async function addPersonAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, "/people");

@@ -25,6 +25,7 @@ export function ProfileDialog({
         onClick={() => dialog.current?.showModal()}
         className="group flex w-full cursor-pointer items-start gap-3 text-left"
         aria-haspopup="dialog"
+        data-row-open=""
       >
         {trigger}
       </button>

@@ -41,12 +41,12 @@ export default async function HackathonConsoleLayout({
         <HackathonTopbar
           hackathon={access.hackathon}
           canPublish={isAdmin}
-          platformAdmin={access.platformAdmin}
+          platformAdmin={access.publishesDirectly ?? access.platformAdmin}
           settingsHref={consolePath(access.org.id, access.hackathon.id, "settings")}
           orgName={access.org.name}
           orgHref={access.role === "collaborator" ? "/organizer" : orgPath(access.org.id, "events")}
         />
-        <main className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto w-full max-w-[1760px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 xl:px-12">
           <AccessNotice
             base={consolePath(access.org.id, access.hackathon.id)}
             permissions={access.permissions}

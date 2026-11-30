@@ -365,6 +365,16 @@ export default async function EventDashboardPage({
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {data.mentors.map((m) => (
                     <li key={m.id} className="border-line rounded-[20px] border p-5">
+                      {m.image && /^(https:\/\/|\/uploads\/)/i.test(m.image) ? (
+                        // Organizer photos are served from the uploads CDN.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={m.image}
+                          alt=""
+                          loading="lazy"
+                          className="mb-3 size-14 rounded-full object-cover"
+                        />
+                      ) : null}
                       <p className="text-paper font-semibold">{m.name}</p>
                       {m.industry ? (
                         <p className="text-orange mt-0.5 font-mono text-[11px] uppercase">

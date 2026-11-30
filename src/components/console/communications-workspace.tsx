@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Checkbox, ConsoleHeader, Field, Input, Panel, Select, Table, Textarea, Th } from "./ui";
 
@@ -76,13 +77,36 @@ type Meta = {
   postalAddress?: string;
   readiness?: unknown;
 };
+/** Readable names for the audience filters. */
+const FILTER_LABEL = {
+  review: "Review status",
+  status: "Registration",
+  participation: "Participation",
+  completeness: "Completeness",
+} as const;
+
+/** "missing-submission" → "Missing submission". */
+const humanize = (value: string) =>
+  value === "all" ? "All" : value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, " ");
+
+/** The service's readiness warnings as plain sentences, whatever shape they come in. */
+function readinessNotes(readiness: unknown): string[] {
+  if (typeof readiness === "string") return readiness ? [readiness] : [];
+  if (Array.isArray(readiness)) return readiness.map(String).filter(Boolean);
+  if (readiness && typeof readiness === "object")
+    return Object.values(readiness as Record<string, unknown>)
+      .flatMap((v) => (Array.isArray(v) ? v : [v]))
+      .filter((v): v is string => typeof v === "string" && v.length > 0);
+  return [];
+}
+
 const emptySelection: Selection = {
   mode: "selected",
   registrationIds: [],
   expansion: "individual",
 };
 const buttonClass =
-  "border-line text-paper rounded-lg border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40";
+  "border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
 
 export function CommunicationsWorkspace({
   eventId,
@@ -300,16 +324,17 @@ export function CommunicationsWorkspace({
     <div className="space-y-6">
       <ConsoleHeader
         title="Communications"
-        description={
-          meta.eventTitle || "Event-scoped audience, campaigns, automation and participant replies."
-        }
+        description="Pick an audience, send a campaign, automate reminders and read participants' replies."
         actions={
           <button className={buttonClass} onClick={() => setRevision((v) => v + 1)}>
             Refresh
           </button>
         }
       />
-      <nav aria-label="Communications sections" className="flex flex-wrap gap-4 text-sm">
+      <nav
+        aria-label="Communications sections"
+        className="border-line bg-ink-2 inline-flex flex-wrap gap-1 rounded-2xl border p-1.5"
+      >
         {(
           [
             ["campaigns", "Campaigns", ""],
@@ -323,31 +348,52 @@ export function CommunicationsWorkspace({
             href={
               section === "campaigns" ? `./communications${suffix}` : `../communications${suffix}`
             }
+            className={
+              section === key
+                ? "bg-paper text-ink rounded-xl px-4 py-2 text-sm font-medium"
+                : "text-muted hover:bg-ink-3 hover:text-paper rounded-xl px-4 py-2 text-sm font-medium"
+            }
           >
             {label}
           </a>
         ))}
       </nav>
-      {loading && <p role="status">Loading…</p>}
+      {loading && (
+        <p role="status" className="text-subtle text-sm">
+          Loading…
+        </p>
+      )}
       {notice && (
-        <p role="status" className="border-line rounded-lg border p-3">
+        <p
+          role="status"
+          className="border-line bg-ink-2 text-paper rounded-xl border px-4 py-3 text-sm"
+        >
           {notice}
         </p>
       )}
       {testNotice && (
-        <p role="status" className="border-line rounded-lg border p-3">
+        <p
+          role="status"
+          className="border-line bg-ink-2 text-paper rounded-xl border px-4 py-3 text-sm"
+        >
           {testNotice}
         </p>
       )}
-      {meta.readiness != null && (
-        <Panel title="Service readiness">
-          <pre className="overflow-auto text-xs whitespace-pre-wrap">
-            {typeof meta.readiness === "string"
-              ? meta.readiness
-              : JSON.stringify(meta.readiness, null, 2)}
-          </pre>
-        </Panel>
-      )}
+      {meta.readiness != null && readinessNotes(meta.readiness).length ? (
+        <section className="rounded-2xl border border-amber-400/25 bg-amber-400/5 px-5 py-4">
+          <h2 className="text-paper flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle className="size-4 text-amber-300" aria-hidden="true" />
+            Before you send
+          </h2>
+          <ul className="text-muted mt-2 space-y-1 pl-6 text-sm">
+            {readinessNotes(meta.readiness).map((note) => (
+              <li key={note} className="list-disc">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {section === "campaigns" && (
         <>
           <Panel
@@ -372,15 +418,17 @@ export function CommunicationsWorkspace({
                   ],
                 ] as const
               ).map(([key, choices]) => (
-                <Field key={key} label={key}>
+                <Field key={key} label={FILTER_LABEL[key]}>
                   <Select
-                    aria-label={key}
+                    aria-label={FILTER_LABEL[key]}
                     value={draft.filters[key] || ""}
                     onChange={(e) => filter(key, e.target.value)}
                   >
-                    <option value="">Any {key}</option>
+                    <option value="">Any</option>
                     {choices.map((c) => (
-                      <option key={c}>{c}</option>
+                      <option key={c} value={c}>
+                        {humanize(c)}
+                      </option>
                     ))}
                   </Select>
                 </Field>
@@ -476,6 +524,7 @@ export function CommunicationsWorkspace({
                       <td>
                         <input
                           aria-label={`Select ${r.name}`}
+                          className="accent-orange size-[18px] cursor-pointer"
                           type="checkbox"
                           disabled={draft.selection.mode === "all-filtered" || loading}
                           checked={
@@ -832,7 +881,7 @@ export function CommunicationsWorkspace({
                   ],
                 ] as const
               ).map(([key, choices]) => (
-                <Field key={key} label={`Audience ${key}`}>
+                <Field key={key} label={`Audience: ${FILTER_LABEL[key].toLowerCase()}`}>
                   <Select
                     aria-label={`Audience ${key}`}
                     value={rule.filters[key] || ""}
@@ -843,9 +892,11 @@ export function CommunicationsWorkspace({
                       })
                     }
                   >
-                    <option value="">Default {key}</option>
+                    <option value="">Default</option>
                     {choices.map((value) => (
-                      <option key={value}>{value}</option>
+                      <option key={value} value={value}>
+                        {humanize(value)}
+                      </option>
                     ))}
                   </Select>
                 </Field>

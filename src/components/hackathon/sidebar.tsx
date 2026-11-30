@@ -257,25 +257,34 @@ export function SidebarExtras({
         </a>
       ) : null}
 
-      <div
-        id={anchor ? "support" : undefined}
-        className="surface flex items-start gap-3.5 rounded-[24px] p-5"
-      >
-        <span className="bg-ink-3 text-paper grid size-9 shrink-0 place-items-center rounded-xl">
-          <Mail className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-paper text-sm font-semibold">Need help?</p>
-          <p className="text-muted mt-0.5 text-[13px] leading-relaxed">
-            Questions about rules, teams or submissions go straight to the organising team.
-          </p>
-          <a
-            href={`mailto:${email}`}
-            className="text-orange hover:text-orange-deep mt-2 inline-flex max-w-full items-center gap-1 truncate text-[13px] font-medium"
-          >
-            {email} <ArrowUpRight className="size-3.5 shrink-0" />
-          </a>
+      <div id={anchor ? "support" : undefined} className="surface rounded-[28px] p-6">
+        <div className="flex items-center gap-3.5">
+          <span className="bg-orange-soft text-orange grid size-12 shrink-0 place-items-center rounded-2xl">
+            <Mail className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-paper text-lg font-semibold tracking-tight">Need help?</p>
+            <p className="text-subtle text-[13px]">The organising team usually replies fast.</p>
+          </div>
         </div>
+        <p className="text-muted mt-4 text-[15px] leading-relaxed">
+          Questions about rules, teams or submissions go straight to the organisers.
+        </p>
+        <a
+          href={`mailto:${email}`}
+          className="border-line-strong text-paper hover:border-orange/50 hover:bg-orange-soft mt-4 flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors"
+        >
+          <span className="min-w-0 truncate">{email}</span>
+          <ArrowUpRight className="text-orange size-4 shrink-0" />
+        </a>
+        {program.faqs?.length ? (
+          <a
+            href="#faqs"
+            className="text-muted hover:text-paper mt-3 inline-flex items-center gap-1 text-[13px] font-medium"
+          >
+            Read the FAQs first <ArrowUpRight className="size-3.5" />
+          </a>
+        ) : null}
       </div>
     </div>
   );

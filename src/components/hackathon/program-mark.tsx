@@ -4,13 +4,13 @@ import { initials } from "@/lib/utils";
 import type { Program } from "@/types/program";
 
 /**
- * The event's logo tile, lifted onto the bottom edge of the cover. Falls back to the
- * event's initials when the organizer hasn't uploaded a logo.
+ * The event's logo tile, beside the title. Falls back to the event's initials when the
+ * organizer hasn't uploaded a logo.
  */
 export function ProgramMark({ program }: { program: Program }) {
   return (
-    <div className="animate-fade-up relative z-10 -mt-10 ml-4 w-fit [animation-delay:100ms] sm:-mt-12 sm:ml-6">
-      <div className="border-ink grid size-20 place-items-center overflow-hidden rounded-[24px] border-4 bg-white shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] sm:size-24 sm:rounded-[28px]">
+    <div className="w-fit shrink-0">
+      <div className="border-line grid size-16 place-items-center overflow-hidden rounded-[20px] border bg-white shadow-[0_12px_30px_-16px_rgb(0_0_0/0.35)] sm:size-[88px] sm:rounded-[24px]">
         {program.logo ? (
           <Image
             src={program.logo}

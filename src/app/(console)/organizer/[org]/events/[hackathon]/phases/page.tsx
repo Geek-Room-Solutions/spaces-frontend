@@ -150,7 +150,8 @@ export default async function PhasesPage({
                           <SubmitButton
                             variant="link"
                             aria-label="Delete phase"
-                            className="text-subtle hover:text-red-300"
+                            title="Delete phase"
+                            className="border-line text-subtle grid size-9 place-items-center rounded-xl border transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
                           >
                             <Trash2 className="size-4" />
                           </SubmitButton>
@@ -174,7 +175,7 @@ export default async function PhasesPage({
                     </Link>
                   ) : null}
                   <details className="group/edit">
-                    <summary className="text-muted hover:text-paper inline-flex cursor-pointer list-none items-center gap-1 text-[13px] [&::-webkit-details-marker]:hidden">
+                    <summary className="border-line text-muted hover:border-line-strong hover:bg-ink-3 hover:text-paper group-open/edit:border-orange/40 group-open/edit:bg-orange-soft group-open/edit:text-paper inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium transition-colors [&::-webkit-details-marker]:hidden">
                       <ChevronRight className="size-3.5 transition-transform group-open/edit:rotate-90" />
                       Edit phase
                     </summary>
@@ -237,7 +238,7 @@ export default async function PhasesPage({
                           ))}
                         </ul>
                         <details className="mt-3">
-                          <summary className="text-muted hover:text-paper inline-flex cursor-pointer list-none items-center gap-1 text-xs [&::-webkit-details-marker]:hidden">
+                          <summary className="border-line-strong text-paper hover:bg-ink-3 inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl border border-dashed px-3 text-[13px] font-medium transition-colors [&::-webkit-details-marker]:hidden">
                             <Plus className="size-3.5" /> Add question
                           </summary>
                           <ActionForm

@@ -30,12 +30,14 @@ export default async function SettingsPage({
     collaborators,
     readiness,
     platformAdmin,
+    publishesDirectly,
   } = await consoleGet<SettingsData>(eventPagePath(org, id, "/settings"), {
     signIn: consolePath(org, id, "settings"),
   });
   const blocking = readiness.filter((r) => r.required && !r.done);
-  // Hosts can list an event only once the platform approved it.
-  const canList = h.review === "approved" || platformAdmin;
+  // Hosts list an event once the platform approved it; admins and the Geek Room team don't wait.
+  const direct = publishesDirectly ?? platformAdmin;
+  const canList = h.review === "approved" || direct;
   const hid = { hackathonId: h.id };
 
   return (
@@ -93,6 +95,7 @@ export default async function SettingsPage({
       <ReviewPanel
         h={h}
         canAdmin={canAdmin}
+        publishesDirectly={direct}
         platformAdmin={platformAdmin}
         blocking={blocking.map((b) => b.label.toLowerCase())}
       />

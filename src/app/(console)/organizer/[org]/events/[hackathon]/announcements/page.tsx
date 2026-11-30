@@ -141,96 +141,104 @@ export default async function AnnouncementsPage({
         title="Announcements"
         description="Updates appear on participants' dashboards, pinned ones first. Tick email to also send it to everyone in the audience."
       />
-      <Panel title="New announcement">
-        <ActionForm
-          action={publishAnnouncementAction}
-          hidden={hid}
-          resetOnSuccess
-          className="space-y-4"
-        >
-          <AnnouncementFields idPrefix="new" tracks={tracks} rounds={rounds} sizes={sizes} />
-          <AnnouncementPublish sizes={sizes} />
-        </ActionForm>
-      </Panel>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <Panel title="New announcement" className="xl:sticky xl:top-20">
+          <ActionForm
+            action={publishAnnouncementAction}
+            hidden={hid}
+            resetOnSuccess
+            className="space-y-4"
+          >
+            <AnnouncementFields idPrefix="new" tracks={tracks} rounds={rounds} sizes={sizes} />
+            <AnnouncementPublish sizes={sizes} />
+          </ActionForm>
+        </Panel>
 
-      {items.length ? (
-        <ul className="space-y-3">
-          {items.map((a) => (
-            <ItemRow
-              key={a.id}
-              className={a.pinned ? "border-orange/40" : undefined}
-              edit={
-                <ActionForm
-                  action={updateAnnouncementAction}
-                  hidden={{ ...hid, announcementId: a.id }}
-                  className="space-y-4"
-                >
-                  <AnnouncementFields
-                    idPrefix={a.id}
-                    a={a}
-                    tracks={tracks}
-                    rounds={rounds}
-                    sizes={sizes}
-                  />
-                  <p className="text-subtle text-xs">
-                    Edits update dashboards; no new email is sent.
-                  </p>
-                  <SubmitButton variant="ghost">Save</SubmitButton>
-                </ActionForm>
-              }
-              controls={
-                <>
-                  <ActionForm
-                    action={pinAnnouncementAction}
-                    hidden={{ ...hid, announcementId: a.id, pinned: a.pinned ? "0" : "1" }}
-                  >
-                    <SubmitButton
-                      variant="link"
-                      aria-label={a.pinned ? "Unpin" : "Pin"}
-                      className="text-subtle hover:text-paper grid size-8 place-items-center"
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-subtle px-1 text-[11px] font-semibold tracking-[0.12em] uppercase">
+            Published · {items.length}
+          </h2>
+          {items.length ? (
+            <ul className="space-y-3">
+              {items.map((a) => (
+                <ItemRow
+                  key={a.id}
+                  className={a.pinned ? "border-orange/40" : undefined}
+                  edit={
+                    <ActionForm
+                      action={updateAnnouncementAction}
+                      hidden={{ ...hid, announcementId: a.id }}
+                      className="space-y-4"
                     >
-                      {a.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-                    </SubmitButton>
-                  </ActionForm>
-                  <RemoveButton
-                    action={deleteAnnouncementAction}
-                    hidden={{ ...hid, announcementId: a.id }}
-                    confirm="Delete this announcement from participant dashboards?"
-                  />
-                </>
-              }
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                {a.pinned ? (
-                  <Badge tone="orange">
-                    <Pin className="size-3" /> Pinned
-                  </Badge>
-                ) : null}
-                <Badge>
-                  {a.audience === "track"
-                    ? `Track: ${trackName.get(a.audienceTrackId ?? "") ?? "removed"}`
-                    : a.audience === "round"
-                      ? `Round: ${roundName.get(a.audienceRoundId ?? "") ?? "removed"}`
-                      : AUDIENCE[a.audience]}
-                </Badge>
-                <span className="text-subtle font-mono text-[11px]">
-                  {formatStamp(a.createdAt.toISOString())}
-                  {a.emailQueued || a.emailed
-                    ? ` · emailed to ${Math.max(a.emailQueued, a.emailed)}`
-                    : ""}
-                  {a.updatedAt ? " · edited" : ""}
-                </span>
-              </div>
-              <p className="text-paper mt-2 font-semibold">{a.title}</p>
-              <p className="text-muted mt-2 text-sm whitespace-pre-line">{a.body}</p>
-            </ItemRow>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="Nothing announced yet">
-          Kick off with the schedule, Discord link and what to submit.
-        </EmptyState>
-      )}
+                      <AnnouncementFields
+                        idPrefix={a.id}
+                        a={a}
+                        tracks={tracks}
+                        rounds={rounds}
+                        sizes={sizes}
+                      />
+                      <p className="text-subtle text-xs">
+                        Edits update dashboards; no new email is sent.
+                      </p>
+                      <SubmitButton variant="ghost">Save</SubmitButton>
+                    </ActionForm>
+                  }
+                  controls={
+                    <>
+                      <ActionForm
+                        action={pinAnnouncementAction}
+                        hidden={{ ...hid, announcementId: a.id, pinned: a.pinned ? "0" : "1" }}
+                      >
+                        <SubmitButton
+                          variant="link"
+                          aria-label={a.pinned ? "Unpin" : "Pin"}
+                          title={a.pinned ? "Unpin" : "Pin to the top"}
+                          className="border-line text-subtle hover:border-line-strong hover:bg-ink-3 hover:text-paper grid size-9 place-items-center rounded-xl border"
+                        >
+                          {a.pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
+                        </SubmitButton>
+                      </ActionForm>
+                      <RemoveButton
+                        action={deleteAnnouncementAction}
+                        hidden={{ ...hid, announcementId: a.id }}
+                        confirm="Delete this announcement from participant dashboards?"
+                      />
+                    </>
+                  }
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    {a.pinned ? (
+                      <Badge tone="orange">
+                        <Pin className="size-3" /> Pinned
+                      </Badge>
+                    ) : null}
+                    <Badge>
+                      {a.audience === "track"
+                        ? `Track: ${trackName.get(a.audienceTrackId ?? "") ?? "removed"}`
+                        : a.audience === "round"
+                          ? `Round: ${roundName.get(a.audienceRoundId ?? "") ?? "removed"}`
+                          : AUDIENCE[a.audience]}
+                    </Badge>
+                    <span className="text-subtle font-mono text-[11px]">
+                      {formatStamp(a.createdAt.toISOString())}
+                      {a.emailQueued || a.emailed
+                        ? ` · emailed to ${Math.max(a.emailQueued, a.emailed)}`
+                        : ""}
+                      {a.updatedAt ? " · edited" : ""}
+                    </span>
+                  </div>
+                  <p className="text-paper mt-2 font-semibold">{a.title}</p>
+                  <p className="text-muted mt-2 text-sm whitespace-pre-line">{a.body}</p>
+                </ItemRow>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="Nothing announced yet">
+              Kick off with the schedule, Discord link and what to submit.
+            </EmptyState>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

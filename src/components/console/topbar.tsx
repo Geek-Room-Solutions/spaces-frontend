@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import { ConsoleThemeToggle } from "@/components/console/console-theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 
 /** Header for organizer screens outside a single hackathon. */
@@ -33,6 +34,7 @@ export function ConsoleTopbar({
           >
             Public site <ArrowUpRight className="size-3" />
           </Link>
+          <ConsoleThemeToggle />
           <UserMenu />
         </div>
       </div>

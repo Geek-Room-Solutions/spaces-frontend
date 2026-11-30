@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 
 import { RestrictedSection } from "@/components/console/restricted-section";
 import { ItemRow } from "@/components/console/item-row";
+import { Avatar } from "@/components/console/participant-profile";
+import { PhotoField } from "@/components/console/photo-field";
 import { RemoveButton } from "@/components/console/remove-button";
 import { SelectAll } from "@/components/console/select-all";
 import {
@@ -59,14 +61,19 @@ function PersonFields({
   idPrefix,
   p,
   kind,
+  hackathonId,
 }: {
   idPrefix: string;
   p?: Person;
   kind: keyof typeof KINDS;
+  hackathonId: string;
 }) {
   const id = (n: string) => `${idPrefix}-${n}`;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Field label="Photo" className="sm:col-span-2">
+        <PhotoField hackathonId={hackathonId} defaultValue={p?.image} name={p?.name} />
+      </Field>
       <Field label="Full name" htmlFor={id("name")} required>
         <Input id={id("name")} name="name" maxLength={100} defaultValue={p?.name} />
       </Field>
@@ -115,7 +122,7 @@ function PersonFields({
           <Checkbox
             name="showOnPage"
             label="Show on the public event page"
-            hint="Listed under Judges & Mentors with their role and LinkedIn."
+            hint="Listed under Judges & Mentors with their photo, role and LinkedIn."
             defaultChecked={p?.showOnPage}
           />
         </div>
@@ -175,7 +182,7 @@ export default async function PeoplePage({
           resetOnSuccess
           className="space-y-4"
         >
-          <PersonFields idPrefix="new" kind={k} />
+          <PersonFields idPrefix="new" kind={k} hackathonId={h.id} />
           <SubmitButton variant="accent">Add {meta.singular}</SubmitButton>
         </ActionForm>
       </AddPanel>
@@ -230,7 +237,7 @@ export default async function PeoplePage({
                     hidden={{ ...hid, personId: p.id }}
                     className="space-y-4"
                   >
-                    <PersonFields idPrefix={p.id} p={p} kind={k} />
+                    <PersonFields idPrefix={p.id} p={p} kind={k} hackathonId={h.id} />
                     <SubmitButton variant="ghost">Save</SubmitButton>
                   </ActionForm>
                 }
@@ -242,24 +249,29 @@ export default async function PeoplePage({
                   />
                 }
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-paper font-semibold">{p.name}</p>
-                  {p.showOnPage ? <Badge tone="teal">On public page</Badge> : null}
+                <div className="flex items-start gap-4">
+                  <Avatar name={p.name} image={p.image} size={14} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-paper font-semibold">{p.name}</p>
+                      {p.showOnPage ? <Badge tone="teal">On public page</Badge> : null}
+                    </div>
+                    <p className="text-subtle flex flex-wrap gap-x-3 text-xs">
+                      <a href={`mailto:${p.email}`} className="hover:text-paper truncate">
+                        {p.email}
+                      </a>
+                      {p.phone ? (
+                        <a href={`tel:${p.phone}`} className="hover:text-paper">
+                          {p.phone}
+                        </a>
+                      ) : null}
+                    </p>
+                    {p.industry ? (
+                      <p className="text-orange mt-1 text-xs font-medium">{p.industry}</p>
+                    ) : null}
+                    {p.about ? <p className="text-muted mt-2 text-sm">{p.about}</p> : null}
+                  </div>
                 </div>
-                <p className="text-subtle flex flex-wrap gap-x-3 text-xs">
-                  <a href={`mailto:${p.email}`} className="hover:text-paper truncate">
-                    {p.email}
-                  </a>
-                  {p.phone ? (
-                    <a href={`tel:${p.phone}`} className="hover:text-paper">
-                      {p.phone}
-                    </a>
-                  ) : null}
-                </p>
-                {p.industry ? (
-                  <p className="text-orange mt-1 text-xs font-medium">{p.industry}</p>
-                ) : null}
-                {p.about ? <p className="text-muted mt-2 text-sm">{p.about}</p> : null}
               </ItemRow>
             );
           })}

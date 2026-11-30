@@ -1,5 +1,7 @@
 import { Crown, Mail, UserMinus } from "lucide-react";
 
+import { TrackLinks } from "@/components/hackathon/track-links";
+
 import {
   chooseTrackAction,
   createTeamAction,
@@ -31,7 +33,12 @@ export function TeamPanel({
   userId: string;
   teamMax: number;
   individual: boolean;
-  tracks?: { id: string; title: string; description: string }[];
+  tracks?: {
+    id: string;
+    title: string;
+    description: string;
+    links?: { label: string; url: string }[];
+  }[];
   /** From an invite link opened after registering solo. */
   inviteCode?: string;
   /** The program is over: teams are read-only (the server enforces the same rule). */
@@ -148,6 +155,23 @@ export function TeamPanel({
               {tracks.find((t) => t.id === team.trackId)?.title ?? "Not decided yet"}
             </p>
           )}
+          {/* Every problem statement with its briefs, so teams can read before they pick. */}
+          <ul className="border-line mt-5 space-y-4 border-t pt-5">
+            {tracks.map((t) => (
+              <li key={t.id}>
+                <p className="text-paper text-sm font-semibold">
+                  {t.title}
+                  {t.id === team.trackId ? (
+                    <span className="text-orange ml-2 text-xs font-medium">Your track</span>
+                  ) : null}
+                </p>
+                {t.description ? (
+                  <p className="text-muted mt-1 text-sm whitespace-pre-line">{t.description}</p>
+                ) : null}
+                <TrackLinks links={t.links} className="mt-2.5" />
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 

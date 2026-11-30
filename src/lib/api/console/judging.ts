@@ -129,5 +129,7 @@ export type SettingsPage = EventPage & {
   readiness: { label: string; done: boolean; required: boolean; href: string }[];
   blocking: string[];
   platformAdmin: boolean;
+  /** Lists events without platform review: platform admins and the Geek Room team. */
+  publishesDirectly?: boolean;
   canList: boolean;
 };

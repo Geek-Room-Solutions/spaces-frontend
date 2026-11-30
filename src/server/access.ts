@@ -74,6 +74,8 @@ type ConsoleContext = {
   permissions: Permission[];
   isAdmin: boolean;
   platformAdmin: boolean;
+  /** Lists events without platform review: platform admins and the Geek Room team. */
+  publishesDirectly?: boolean;
   counts: { participants: number; submissions: number };
 };
 

@@ -48,6 +48,10 @@ export type DashboardStats = {
   submissions: number;
   conversion: number;
   submissionRate: number;
+  /** Teams plus solo builders: who could submit. */
+  entries: number;
+  /** Entries that submitted at least once, in any round. */
+  submittedEntries: number;
   review: Partial<Record<"pending" | "approved" | "rejected", number>>;
 };
 
@@ -105,6 +109,17 @@ export type AnalyticsData = {
   sizes: { key: string; value: number }[];
   cities: { key: string; value: number }[];
   countries: { code: string | null; value: number }[];
+  /** New participants, teams and submissions per IST day, oldest first. */
+  activity: { day: string; participants: number; teams: number; submissions: number }[];
+  demographics: {
+    genders: { key: string; value: number }[];
+    years: { key: string; value: number }[];
+    inTeam: number;
+    solo: number;
+    jobTitles: { key: string; value: number }[];
+    skills: { key: string; value: number }[];
+    heardFrom: { key: string; value: number }[];
+  };
 };
 
 /** `GET /api/v1/hackathons/{id}/people/{kind}`. */

@@ -2,6 +2,7 @@ import { ArrowUpRight, Rocket } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
+import { ConsoleThemeToggle } from "@/components/console/console-theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { setStatusAction } from "@/server/console/actions/settings";
 
@@ -93,6 +94,7 @@ export function HackathonTopbar({
               </SubmitButton>
             </ActionForm>
           ) : null}
+          <ConsoleThemeToggle />
           <UserMenu />
         </div>
       </div>

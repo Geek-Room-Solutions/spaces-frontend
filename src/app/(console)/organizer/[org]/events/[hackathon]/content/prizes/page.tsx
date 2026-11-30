@@ -101,7 +101,7 @@ export default async function PrizesPage({
           prizes.length ? (
             <Link
               href={consolePath(org, h.id, "results")}
-              className="text-orange inline-flex items-center gap-1 text-xs"
+              className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
             >
               Declare winners <ArrowUpRight className="size-3" />
             </Link>

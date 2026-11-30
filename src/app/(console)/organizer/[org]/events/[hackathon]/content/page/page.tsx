@@ -17,7 +17,7 @@ export default async function PageContentPage({
   return (
     <div className="space-y-6">
       <ConsoleHeader
-        title="Page content"
+        title="About"
         description="The About section of your event page."
         actions={<ViewOnPage hackathon={h} section="overview" />}
       />

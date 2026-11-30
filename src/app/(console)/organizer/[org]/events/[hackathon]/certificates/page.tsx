@@ -51,7 +51,7 @@ export default async function CertificatesPage({
             <Link
               href={`/certificates/${sample.id}`}
               target="_blank"
-              className="text-orange inline-flex items-center gap-1 text-xs"
+              className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
             >
               Preview a certificate <ArrowUpRight className="size-3" />
             </Link>

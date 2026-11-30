@@ -2,6 +2,7 @@
 
 import {
   Award,
+  BadgeCheck,
   BarChart3,
   BookOpen,
   CalendarClock,
@@ -49,8 +50,8 @@ import { cn } from "@/lib/utils";
 type Item = { label: string; path: string; Icon: LucideIcon; keywords?: string };
 
 /**
- * Grouped by the job at hand rather than by data type: set the page up, run the schedule, handle
- * people, judge, talk to participants. Paths are unchanged.
+ * Overview first, then day-to-day work (Manage), the event page's content, registration,
+ * people and settings. Labels and order only; paths are unchanged.
  */
 export const CONSOLE_NAV: { group: string; items: Item[] }[] = [
   {
@@ -63,11 +64,34 @@ export const CONSOLE_NAV: { group: string; items: Item[] }[] = [
         Icon: ShieldCheck,
         keywords: "links dates broken problems issues",
       },
-      { label: "Analytics", path: "analytics", Icon: BarChart3, keywords: "views stats" },
+      { label: "Analytics", path: "analytics", Icon: BarChart3, keywords: "views stats graphs" },
     ],
   },
   {
-    group: "Event page",
+    group: "Manage",
+    items: [
+      { label: "Participants", path: "participants", Icon: UserRound, keywords: "people approve" },
+      { label: "Teams", path: "teams", Icon: Users, keywords: "select reject waitlist" },
+      { label: "Check-in", path: "checkin", Icon: ScanLine, keywords: "qr pass scan" },
+      { label: "Submissions", path: "submissions", Icon: FileText, keywords: "projects review" },
+      { label: "Winners", path: "results", Icon: Medal, keywords: "results awards" },
+      { label: "Certificates", path: "certificates", Icon: Award },
+      { label: "Announcements", path: "announcements", Icon: Megaphone },
+      { label: "Emails", path: "communications", Icon: Mail, keywords: "communications send" },
+      { label: "Email automation", path: "communications/automation", Icon: Timer },
+      { label: "Replies", path: "communications/inbox", Icon: Inbox, keywords: "inbox" },
+      { label: "Phases & timeline", path: "phases", Icon: CalendarDays, keywords: "rounds dates" },
+      { label: "Tracks & themes", path: "tracks", Icon: Layers },
+      {
+        label: "Other events",
+        path: "events",
+        Icon: CalendarClock,
+        keywords: "sessions workshops side events",
+      },
+    ],
+  },
+  {
+    group: "Content",
     items: [
       { label: "Basics", path: "content/basics", Icon: SquarePen, keywords: "title dates venue" },
       {
@@ -76,59 +100,42 @@ export const CONSOLE_NAV: { group: string; items: Item[] }[] = [
         Icon: ImageIcon,
         keywords: "banner logo cover",
       },
-      { label: "Page content", path: "content/page", Icon: PanelsTopLeft, keywords: "overview" },
-      { label: "Rules & eligibility", path: "content/rules", Icon: ScrollText },
+      {
+        label: "About",
+        path: "content/page",
+        Icon: PanelsTopLeft,
+        keywords: "page content overview",
+      },
+      { label: "Rules", path: "content/rules", Icon: ScrollText },
       { label: "Prizes", path: "content/prizes", Icon: Trophy },
       { label: "Sponsors", path: "content/sponsors", Icon: Handshake, keywords: "partners" },
       { label: "FAQs", path: "content/faqs", Icon: HelpCircle, keywords: "questions" },
-      { label: "Tracks & themes", path: "tracks", Icon: Layers },
-      { label: "Resources", path: "resources", Icon: BookOpen, keywords: "links docs" },
+      { label: "Links", path: "resources", Icon: BookOpen, keywords: "resources docs" },
     ],
   },
   {
-    group: "Schedule",
-    items: [
-      { label: "Phases & timeline", path: "phases", Icon: CalendarDays, keywords: "rounds dates" },
-      {
-        label: "Sessions & workshops",
-        path: "events",
-        Icon: CalendarClock,
-        keywords: "side events",
-      },
-    ],
-  },
-  {
-    group: "Registrations",
+    group: "Registration",
     items: [
       {
-        label: "Form & limits",
+        label: "Custom form",
         path: "registration",
         Icon: ClipboardList,
-        keywords: "questions capacity",
+        keywords: "questions capacity limits",
       },
-      { label: "Participants", path: "participants", Icon: UserRound, keywords: "people approve" },
-      { label: "Teams", path: "teams", Icon: Users },
-      { label: "Check-in", path: "checkin", Icon: ScanLine, keywords: "qr pass scan" },
+      { label: "Referral links", path: "referrals", Icon: Link2, keywords: "ref utm" },
+      {
+        label: "Eligibility criteria",
+        path: "content/eligibility",
+        Icon: BadgeCheck,
+        keywords: "who can take part",
+      },
     ],
   },
   {
-    group: "Judging",
+    group: "People",
     items: [
-      { label: "Submissions", path: "submissions", Icon: FileText, keywords: "projects review" },
-      { label: "Results", path: "results", Icon: Medal, keywords: "winners" },
-      { label: "Certificates", path: "certificates", Icon: Award },
       { label: "Judges", path: "people/judge", Icon: Gavel },
       { label: "Mentors", path: "people/mentor", Icon: GraduationCap },
-    ],
-  },
-  {
-    group: "Outreach",
-    items: [
-      { label: "Announcements", path: "announcements", Icon: Megaphone },
-      { label: "Emails", path: "communications", Icon: Mail, keywords: "communications send" },
-      { label: "Email automation", path: "communications/automation", Icon: Timer },
-      { label: "Replies", path: "communications/inbox", Icon: Inbox, keywords: "inbox" },
-      { label: "Referral links", path: "referrals", Icon: Link2, keywords: "ref utm" },
       { label: "Contacts", path: "people/contact", Icon: PhoneCall },
     ],
   },
@@ -148,6 +155,8 @@ export function canEditPath(path: string, permissions: readonly Permission[], is
 }
 
 const STORAGE_KEY = "console.nav.open";
+/** Sections whose pending count isn't shown in the menu (it read like an unread badge). */
+const QUIET_COUNTS = new Set(["participants"]);
 
 export function ConsoleSidebar({
   base,
@@ -230,9 +239,9 @@ export function ConsoleSidebar({
       } catch {}
       return next;
     });
-  // The group you're in is always open; others remember what you chose (closed by default).
+  // Every group starts open; the one you're in always is, and others remember if you closed them.
   function isOpen(group: string, state = open) {
-    return !group || group === activeGroup || state[group] === true;
+    return !group || group === activeGroup || state[group] !== false;
   }
 
   const q = query.trim().toLowerCase();
@@ -252,29 +261,29 @@ export function ConsoleSidebar({
         href={href(item.path)}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "group relative flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors",
+          "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition-colors",
           active
-            ? "bg-ink-3 text-paper font-medium"
-            : "text-muted hover:bg-ink-3/60 hover:text-paper",
+            ? "bg-orange-soft text-paper font-medium"
+            : "text-paper/85 hover:bg-ink-3/70 hover:text-paper font-medium",
         )}
       >
         {active ? (
           <span
             aria-hidden="true"
-            className="bg-orange absolute inset-y-1.5 -left-3 w-0.5 rounded-r"
+            className="bg-orange absolute inset-y-2 -left-3 w-1 rounded-r-full"
           />
         ) : null}
         <item.Icon
           className={cn(
             "size-5 shrink-0",
-            active ? "text-paper" : "text-subtle group-hover:text-paper",
+            active ? "text-orange" : "text-muted group-hover:text-paper",
           )}
           strokeWidth={1.75}
         />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {sub ? <span className="text-subtle text-[11px]">{sub}</span> : null}
-        {counts[item.path] ? (
-          <span className="bg-orange/15 text-orange rounded px-1.5 text-[11px] font-medium tabular-nums">
+        {counts[item.path] && !QUIET_COUNTS.has(item.path) ? (
+          <span className="text-subtle font-mono text-[11px] tabular-nums">
             {counts[item.path]}
           </span>
         ) : null}
@@ -285,20 +294,22 @@ export function ConsoleSidebar({
 
   const nav = (
     <nav aria-label="Event console" className="flex h-full flex-col">
-      <div className="border-line border-b p-3">
+      <div className="border-line border-b p-4">
         <Link
           href={orgHref}
-          className="hover:bg-ink-3/60 flex items-center gap-2.5 rounded-md p-1.5"
+          className="hover:bg-ink-3/60 flex items-center gap-3 rounded-xl p-2"
           title={`All ${orgName} events`}
         >
-          <LogoMark className="h-5 shrink-0" />
+          <span className="bg-ink-3 grid size-9 shrink-0 place-items-center rounded-xl">
+            <LogoMark className="h-5" />
+          </span>
           <span className="min-w-0">
-            <span className="text-paper block truncate text-[13px] font-semibold">{title}</span>
-            <span className="text-subtle block truncate text-[11px]">{orgName}</span>
+            <span className="text-paper block truncate text-[14px] font-semibold">{title}</span>
+            <span className="text-subtle block truncate text-xs">{orgName}</span>
           </span>
         </Link>
-        <label className="border-line bg-ink focus-within:border-paper/30 mt-3 flex items-center gap-2 rounded-md border px-2.5 py-1.5">
-          <Search className="text-subtle size-3.5 shrink-0" />
+        <label className="border-line bg-ink focus-within:border-orange/60 mt-3 flex items-center gap-2 rounded-xl border px-3 py-2">
+          <Search className="text-subtle size-4 shrink-0" />
           <input
             ref={search}
             data-nav-search=""
@@ -313,13 +324,13 @@ export function ConsoleSidebar({
             }}
             placeholder="Jump to…"
             aria-label="Jump to a section"
-            className="text-paper placeholder:text-subtle min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+            className="text-paper placeholder:text-subtle min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           <kbd className="border-line text-subtle rounded border px-1 font-sans text-[10px]">/</kbd>
         </label>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-3">
+      <div className="flex-1 overflow-y-auto px-3 py-4">
         {q ? (
           results.length ? (
             <ul className="space-y-px">
@@ -333,16 +344,19 @@ export function ConsoleSidebar({
         ) : (
           CONSOLE_NAV.map(({ group, items }) => {
             const expanded = isOpen(group);
-            const pending = items.reduce((n, i) => n + (counts[i.path] ?? 0), 0);
+            const pending = items.reduce(
+              (n, i) => n + (QUIET_COUNTS.has(i.path) ? 0 : (counts[i.path] ?? 0)),
+              0,
+            );
             return (
-              <div key={group || "top"} className={group ? "mt-3" : undefined}>
+              <div key={group || "top"} className={group ? "mt-5" : undefined}>
                 {group ? (
                   <button
                     type="button"
                     onClick={() => toggle(group)}
                     aria-expanded={expanded}
                     disabled={group === activeGroup}
-                    className="text-subtle hover:text-paper disabled:hover:text-subtle flex w-full items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium disabled:cursor-default"
+                    className="text-muted hover:text-paper disabled:hover:text-muted flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold tracking-[0.12em] uppercase disabled:cursor-default"
                   >
                     <ChevronRight
                       className={cn("size-3.5 transition-transform", expanded && "rotate-90")}
@@ -357,7 +371,7 @@ export function ConsoleSidebar({
                   </button>
                 ) : null}
                 {expanded ? (
-                  <ul className="mt-0.5 space-y-px">
+                  <ul className="mt-1 space-y-0.5">
                     {items.map((item) => (
                       <li key={item.path}>{row(item)}</li>
                     ))}
@@ -381,7 +395,7 @@ export function ConsoleSidebar({
       >
         <Menu className="size-5" />
       </button>
-      <aside className="border-line bg-ink-2 sticky top-0 hidden h-dvh w-64 shrink-0 border-r lg:block">
+      <aside className="border-line bg-ink-2 sticky top-0 hidden h-dvh w-72 shrink-0 border-r lg:block">
         {nav}
       </aside>
       {mobileOpen ? (
@@ -392,7 +406,7 @@ export function ConsoleSidebar({
             className="bg-ink/70 absolute inset-0"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="bg-ink-2 border-line absolute inset-y-0 left-0 w-72 border-r">
+          <aside className="bg-ink-2 border-line absolute inset-y-0 left-0 w-80 max-w-[85vw] border-r">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}

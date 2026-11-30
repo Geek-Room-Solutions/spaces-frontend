@@ -1,6 +1,6 @@
 import { ConsoleHeader, Panel, Textarea } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { serializeLines, serializeRules } from "@/lib/content-format";
+import { serializeRules } from "@/lib/content-format";
 import { ViewOnPage } from "@/components/console/view-on-page";
 import { getContentPage } from "@/lib/api/console/content";
 import { saveRulesAction } from "@/server/console/actions/content";
@@ -24,7 +24,8 @@ export default async function RulesPage({
   return (
     <div className="space-y-6">
       <ConsoleHeader
-        title="Rules & Eligibility"
+        title="Rules"
+        description="Who can take part is under Registration → Eligibility criteria."
         actions={<ViewOnPage hackathon={h} section="rules" />}
       />
       <ActionForm action={saveRulesAction} hidden={{ hackathonId: h.id }} className="space-y-6">
@@ -39,14 +40,6 @@ export default async function RulesPage({
             placeholder={EXAMPLE}
             className="font-mono text-xs leading-6"
             aria-label="Rules"
-          />
-        </Panel>
-        <Panel title="Eligibility" description="Who can take part, one point per line.">
-          <Textarea
-            name="eligibility"
-            rows={6}
-            defaultValue={serializeLines(h.content.eligibility)}
-            aria-label="Eligibility"
           />
         </Panel>
         <SubmitButton variant="accent">Save rules</SubmitButton>

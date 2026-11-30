@@ -1,4 +1,7 @@
+import { ArrowUpRight, Link2 } from "lucide-react";
+
 import { ItemRow } from "@/components/console/item-row";
+import { LinksField, type LinkItem } from "@/components/console/links-field";
 import { MoveButtons } from "@/components/console/move-buttons";
 import { RemoveButton } from "@/components/console/remove-button";
 import {
@@ -23,7 +26,7 @@ function TrackFields({
   t,
 }: {
   idPrefix: string;
-  t?: { title: string; description: string };
+  t?: { title: string; description: string; links?: LinkItem[] };
 }) {
   return (
     <>
@@ -44,6 +47,12 @@ function TrackFields({
           maxLength={1000}
           defaultValue={t?.description}
         />
+      </Field>
+      <Field
+        label="Links"
+        hint="Google Docs, Drive folders, datasets or briefs with more context. Teams see them with the track on the event page and their dashboard."
+      >
+        <LinksField defaultValue={t?.links ?? []} />
       </Field>
     </>
   );
@@ -118,6 +127,22 @@ export default async function TracksPage({
                   <p className="text-paper font-semibold">{t.title}</p>
                   {t.description ? (
                     <p className="text-muted mt-1 text-sm whitespace-pre-line">{t.description}</p>
+                  ) : null}
+                  {t.links?.length ? (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {t.links.map((l) => (
+                        <a
+                          key={l.url}
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="border-line text-paper hover:border-orange/50 hover:bg-orange-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[13px] transition-colors"
+                        >
+                          <Link2 className="text-orange size-3.5" /> {l.label}
+                          <ArrowUpRight className="text-subtle size-3" />
+                        </a>
+                      ))}
+                    </div>
                   ) : null}
                   <p className="text-subtle mt-2 font-mono text-[11px]">
                     {teamsOn.get(t.id) ?? 0} {teamsOn.get(t.id) === 1 ? "team" : "teams"}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EmailComposer, type EmailTemplate } from "@/components/console/email-composer";
 import { Avatar, ParticipantProfile } from "@/components/console/participant-profile";
 import { ProfileDialog } from "@/components/console/profile-dialog";
+import { ClickableRows } from "@/components/console/clickable-rows";
 import { Pagination } from "@/components/console/filter-bar";
 import { FilterMenu, SortSelect, type FilterSection } from "@/components/console/filter-menu";
 import { RestrictedSection } from "@/components/console/restricted-section";
@@ -322,12 +323,7 @@ export default async function ParticipantsPage({
         }
       />
 
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-6",
-          rounds.length ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "",
-        )}
-      >
+      <div className="space-y-5">
         {rounds.length ? (
           <RoundNav
             rounds={rounds}
@@ -472,7 +468,8 @@ export default async function ParticipantsPage({
               hidden={{ hackathonId: h.id, ...(round ? { roundId: round.id } : {}) }}
               className="space-y-4"
             >
-              <div className="border-line bg-ink-2 rounded-xl border px-4 py-3">
+              {/* Stays in view while scrolling the table, so actions are always one click away. */}
+              <div className="border-line bg-ink-2/90 sticky top-16 z-20 rounded-2xl border px-5 py-4 shadow-[0_12px_32px_-20px_rgb(0_0_0/0.8)] backdrop-blur">
                 {/* Team events decide whole teams on the Teams page. */}
                 {h.participation === "team" ? (
                   <p className="text-subtle text-xs">
@@ -532,108 +529,116 @@ export default async function ParticipantsPage({
                 </div>
               </div>
 
-              <Table>
-                <thead>
-                  <tr>
-                    <Th className="w-10">
-                      <SelectAll />
-                    </Th>
-                    <Th>Participant</Th>
-                    <Th>Team</Th>
-                    {rounds.length ? <Th>{round ? "Result here" : "Current round"}</Th> : null}
-                    {round ? null : <Th>Profile</Th>}
-                    <Th>Status</Th>
-                    <Th>Registered</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id} className="align-top">
-                      <td>
-                        <input
-                          type="checkbox"
-                          name="ids"
-                          value={r.id}
-                          aria-label={`Select ${r.name}`}
-                          className="accent-orange mt-2 size-4"
-                        />
-                      </td>
-                      <td>
-                        <ProfileDialog
-                          label={r.name}
-                          trigger={
-                            <>
-                              <Avatar name={r.name} image={r.image} />
-                              <span className="min-w-0">
-                                <span className="text-paper block font-medium group-hover:underline">
-                                  {r.name}
-                                </span>
-                                <span className="text-subtle block truncate text-xs">
-                                  {r.email}
-                                </span>
-                                <span className="text-orange text-[11px]">View profile</span>
-                              </span>
-                            </>
-                          }
-                        >
-                          <ParticipantProfile r={r} questions={questions} hackathonId={h.id} />
-                        </ProfileDialog>
-                      </td>
-                      <td>
-                        {r.teamName ? (
-                          <Badge>{r.teamName}</Badge>
-                        ) : (
-                          <span className="text-subtle text-xs">No team</span>
-                        )}
-                      </td>
-                      {rounds.length ? (
-                        <td className="text-xs">
-                          {r.round ? (
-                            <>
-                              {round ? null : (
-                                <span className="text-paper block">{r.round.title}</span>
-                              )}
-                              {r.roundStatus ? (
-                                <Badge
-                                  tone={ROUND_RESULT_TONE[r.roundStatus]}
-                                  className={round ? undefined : "mt-1"}
-                                >
-                                  {ROUND_RESULT_LABEL[r.roundStatus]}
-                                </Badge>
-                              ) : (
-                                <span className="text-subtle block">Not submitted</span>
-                              )}
-                            </>
-                          ) : null}
-                        </td>
-                      ) : null}
-                      {round ? null : (
-                        <td className="text-muted text-xs">
-                          {ROLE_LABEL[r.role]}
-                          {r.gender ? (
-                            <span className="text-subtle block">{GENDER_LABEL[r.gender]}</span>
-                          ) : null}
-                        </td>
-                      )}
-                      <td className="space-y-1.5">
-                        {r.status === "withdrawn" ? (
-                          <Badge>Withdrawn</Badge>
-                        ) : (
-                          <Badge tone={REVIEW_TONE[r.review]}>{REVIEW_LABEL[r.review]}</Badge>
-                        )}
-                        {r.checkedInAt ? (
-                          <span className="text-success block font-mono text-[10px]">
-                            In · {formatStamp(r.checkedInAt.toISOString())}
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
-                        {formatStamp(r.createdAt.toISOString())}
-                      </td>
+              <ClickableRows>
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th className="w-12">
+                        <SelectAll />
+                      </Th>
+                      <Th>Participant</Th>
+                      <Th>College / company</Th>
+                      <Th>Team</Th>
+                      {rounds.length ? <Th>{round ? "Result here" : "Current round"}</Th> : null}
+                      {round ? null : <Th>Profile</Th>}
+                      <Th>Status</Th>
+                      <Th>Registered</Th>
                     </tr>
-                  ))}
-                </tbody>
-              </Table>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.id} className="align-middle">
+                        <td className="w-12">
+                          <label className="hover:bg-ink-4 -m-2 grid size-9 cursor-pointer place-items-center rounded-lg">
+                            <input
+                              type="checkbox"
+                              name="ids"
+                              value={r.id}
+                              aria-label={`Select ${r.name}`}
+                              className="accent-orange size-[18px] cursor-pointer"
+                            />
+                          </label>
+                        </td>
+                        <td>
+                          <ProfileDialog
+                            label={r.name}
+                            trigger={
+                              <>
+                                <Avatar name={r.name} image={r.image} />
+                                <span className="min-w-0">
+                                  <span className="text-paper block font-medium group-hover:underline">
+                                    {r.name}
+                                  </span>
+                                  <span className="text-subtle block truncate text-xs">
+                                    {r.email}
+                                  </span>
+                                  <span className="text-orange text-[11px]">View profile</span>
+                                </span>
+                              </>
+                            }
+                          >
+                            <ParticipantProfile r={r} questions={questions} hackathonId={h.id} />
+                          </ProfileDialog>
+                        </td>
+                        <td className="text-muted max-w-64">
+                          <span className="line-clamp-2">{r.organisation}</span>
+                        </td>
+                        <td>
+                          {r.teamName ? (
+                            <Badge>{r.teamName}</Badge>
+                          ) : (
+                            <span className="text-subtle text-xs">No team</span>
+                          )}
+                        </td>
+                        {rounds.length ? (
+                          <td className="text-xs">
+                            {r.round ? (
+                              <>
+                                {round ? null : (
+                                  <span className="text-paper block">{r.round.title}</span>
+                                )}
+                                {r.roundStatus ? (
+                                  <Badge
+                                    tone={ROUND_RESULT_TONE[r.roundStatus]}
+                                    className={round ? undefined : "mt-1"}
+                                  >
+                                    {ROUND_RESULT_LABEL[r.roundStatus]}
+                                  </Badge>
+                                ) : (
+                                  <span className="text-subtle block">Not submitted</span>
+                                )}
+                              </>
+                            ) : null}
+                          </td>
+                        ) : null}
+                        {round ? null : (
+                          <td className="text-muted text-xs">
+                            {ROLE_LABEL[r.role]}
+                            {r.gender ? (
+                              <span className="text-subtle block">{GENDER_LABEL[r.gender]}</span>
+                            ) : null}
+                          </td>
+                        )}
+                        <td className="space-y-1.5">
+                          {r.status === "withdrawn" ? (
+                            <Badge>Withdrawn</Badge>
+                          ) : (
+                            <Badge tone={REVIEW_TONE[r.review]}>{REVIEW_LABEL[r.review]}</Badge>
+                          )}
+                          {r.checkedInAt ? (
+                            <span className="text-success block font-mono text-[10px]">
+                              In · {formatStamp(r.checkedInAt.toISOString())}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
+                          {formatStamp(r.createdAt.toISOString())}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </ClickableRows>
             </ActionForm>
           ) : (
             <EmptyState

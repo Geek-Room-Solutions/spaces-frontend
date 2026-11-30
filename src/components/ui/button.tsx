@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium tracking-[-0.01em] whitespace-nowrap select-none transition-[transform,background-color,color,border-color,box-shadow] duration-300 ease-[var(--ease-spring)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 " +
   // Inside the organizer console: squarer corners, no glow, no bounce. A tool, not a landing page.
-  "in-data-[console]:rounded-lg in-data-[console]:shadow-none in-data-[console]:active:scale-100 in-data-[console]:duration-150";
+  "in-data-[console]:rounded-xl in-data-[console]:shadow-none in-data-[console]:active:scale-100 in-data-[console]:duration-150";
 
 const variants = {
   primary: "bg-paper text-ink hover:bg-paper/85 shadow-[0_8px_20px_-8px_rgb(0_0_0/0.35)]",
@@ -17,8 +17,8 @@ const variants = {
 } as const;
 
 const sizes = {
-  sm: "min-h-9 px-4 py-1.5 text-[13px] in-data-[console]:min-h-8 in-data-[console]:px-3",
-  md: "min-h-11 px-5 py-2.5 text-sm in-data-[console]:min-h-9 in-data-[console]:px-4",
+  sm: "min-h-9 px-4 py-1.5 text-[13px] in-data-[console]:min-h-9 in-data-[console]:px-3.5",
+  md: "min-h-11 px-5 py-2.5 text-sm in-data-[console]:min-h-10 in-data-[console]:px-4.5",
   lg: "min-h-12 px-7 py-3 text-[15px]",
 } as const;
 

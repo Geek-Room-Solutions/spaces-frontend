@@ -15,10 +15,10 @@ export function ViewOnPage({
     <Link
       href={section ? `${base}#${section}` : base}
       target="_blank"
-      className="text-orange inline-flex items-center gap-1 text-xs"
+      className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
     >
-      {hackathon.status === "published" ? "View on page" : "Preview"}{" "}
-      <ArrowUpRight className="size-3" />
+      {hackathon.status === "published" ? "View on page" : "Preview"}
+      <ArrowUpRight className="size-3.5" />
     </Link>
   );
 }

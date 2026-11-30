@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* `dark:` follows the class the theme toggle sets on <html>, not the OS setting. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* A `.light` wrapper (the organizer console's own theme) switches `dark:` off inside it. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 /*
  * Geek Room design tokens.
@@ -57,8 +58,9 @@
   }
 }
 
-/* ---- Light (default) ---- */
-:root {
+/* ---- Light (default; `.light` re-applies it inside a dark page) ---- */
+:root,
+.light {
   color-scheme: light;
   --app-sans: var(--font-geist);
   --app-display: var(--font-geist);
@@ -80,6 +82,14 @@
   --gr-teal-soft: rgb(10 143 153 / 0.1);
   --gr-success: #18924d;
   --gr-success-soft: rgb(24 146 77 / 0.1);
+
+  /* Chart series, fixed order (validated for colour-vision deficiency on #fff). */
+  --viz-1: #f4511b;
+  --viz-2: #257de0;
+  --viz-3: #00b894;
+  --viz-4: #6a4ce2;
+  --viz-5: #ee7fac;
+  --viz-muted: #c9c9cf;
 
   /* Frosted glass */
   /* Glass: translucent tinted fill, specular edge, inner highlight (Apple-style). */
@@ -130,6 +140,14 @@
   --gr-teal-soft: rgb(25 179 191 / 0.14);
   --gr-success: #3ddc84;
   --gr-success-soft: rgb(61 220 132 / 0.13);
+
+  /* Chart series, dark steps (validated on #151517). */
+  --viz-1: #ff5a1f;
+  --viz-2: #338ced;
+  --viz-3: #00a888;
+  --viz-4: #9887ef;
+  --viz-5: #e24d8b;
+  --viz-muted: #4a4a50;
 
   --glass-fill: linear-gradient(140deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035));
   --glass-fill-strong:
@@ -435,4 +453,14 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Organizer console: secondary text a step stronger than the public site, for legibility. */
+[data-console].light {
+  --gr-muted: rgb(29 29 31 / 0.82);
+  --gr-subtle: rgb(29 29 31 / 0.66);
+}
+[data-console].dark {
+  --gr-muted: rgb(245 245 247 / 0.8);
+  --gr-subtle: rgb(245 245 247 / 0.62);
 }

@@ -129,7 +129,13 @@ export interface Program {
   /** Closing lines shown after "Why participate?" */
   outro?: RichText[];
   schedule?: ProgramStage[];
-  themes?: { id?: string; title: string; description: string }[];
+  themes?: {
+    id?: string;
+    title: string;
+    description: string;
+    /** Docs or folders with more context on the problem statement. */
+    links?: { label: string; url: string }[];
+  }[];
   prizes?: ProgramPrize[];
   sponsors?: ProgramSponsor[];
   eligibility?: RichText[];

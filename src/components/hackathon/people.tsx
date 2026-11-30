@@ -9,7 +9,7 @@ const GROUPS = [
   { kind: "mentor", label: "Mentors" },
 ] as const;
 
-/** Judges and mentors in their own groups, each a card with initials, role and LinkedIn. */
+/** Judges and mentors in their own groups, each a card with photo (or initials), role and LinkedIn. */
 export function People({ people }: { people: PublicPerson[] }) {
   const groups = GROUPS.map((g) => ({
     ...g,
@@ -28,14 +28,26 @@ export function People({ people }: { people: PublicPerson[] }) {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {g.list.map((p) => {
               const linkedin = safeHref(p.linkedinUrl);
+              const photo = p.image && /^(https:\/\/|\/uploads\/)/i.test(p.image) ? p.image : null;
               return (
                 <li
                   key={`${p.kind}-${p.name}`}
                   className="bg-ink-3/50 flex items-start gap-4 rounded-[20px] p-5"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,var(--gr-orange),#ff9d5c)] text-sm font-semibold text-white">
-                    {initials(p.name)}
-                  </span>
+                  {photo ? (
+                    // Organizer photos are served from the uploads CDN.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photo}
+                      alt=""
+                      loading="lazy"
+                      className="size-14 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,var(--gr-orange),#ff9d5c)] text-sm font-semibold text-white">
+                      {initials(p.name)}
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="text-paper font-semibold tracking-tight">{p.name}</p>
                     {p.role ? <p className="text-orange text-[13px]">{p.role}</p> : null}

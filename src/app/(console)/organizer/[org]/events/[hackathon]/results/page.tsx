@@ -37,13 +37,13 @@ export default async function ResultsPage({
   return (
     <div className="space-y-6">
       <ConsoleHeader
-        title="Results"
+        title="Winners"
         description="Record the winners your judges chose for every prize, then publish. Winners appear at the top of the event page and on participant dashboards."
         actions={
           <Link
             href={published ? `/hackathons/${h.slug}#winners` : `/preview/${h.id}#winners`}
             target="_blank"
-            className="text-orange inline-flex items-center gap-1 text-xs"
+            className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
           >
             {published ? "View on page" : "Preview"} <ArrowUpRight className="size-3" />
           </Link>

@@ -1,3 +1,4 @@
+import { ClickableRows } from "@/components/console/clickable-rows";
 import { Download, Trophy } from "lucide-react";
 import Link from "next/link";
 
@@ -143,53 +144,57 @@ export default async function SubmissionsPage({
                   Reject
                 </SubmitButton>
               </div>
-              <Table>
-                <thead>
-                  <tr>
-                    <Th className="w-10">
-                      <SelectAll />
-                    </Th>
-                    <Th>#</Th>
-                    <Th>Project</Th>
-                    <Th>Team</Th>
-                    <Th>Status</Th>
-                    <Th>Submitted</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r, i) => (
-                    <tr key={r.id}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          name="ids"
-                          value={r.id}
-                          aria-label={`Select ${r.title}`}
-                          className="accent-orange size-4"
-                        />
-                      </td>
-                      <td className="text-subtle font-mono text-xs">{i + 1}</td>
-                      <td>
-                        <Link
-                          href={`${base}/${r.id}`}
-                          className="text-paper hover:text-orange font-medium"
-                        >
-                          {r.title}
-                        </Link>
-                      </td>
-                      <td className="text-muted text-sm">{r.teamName ?? r.author}</td>
-                      <td>
-                        <Badge tone={SUBMISSION_STATUS[r.status].tone}>
-                          {SUBMISSION_STATUS[r.status].label}
-                        </Badge>
-                      </td>
-                      <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
-                        {formatStamp(r.updatedAt.toISOString())}
-                      </td>
+              <ClickableRows>
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th className="w-12">
+                        <SelectAll />
+                      </Th>
+                      <Th>#</Th>
+                      <Th>Project</Th>
+                      <Th>Team</Th>
+                      <Th>Status</Th>
+                      <Th>Submitted</Th>
                     </tr>
-                  ))}
-                </tbody>
-              </Table>
+                  </thead>
+                  <tbody>
+                    {rows.map((r, i) => (
+                      <tr key={r.id} data-href={`${base}/${r.id}`}>
+                        <td className="w-12">
+                          <label className="hover:bg-ink-4 -m-2 grid size-9 cursor-pointer place-items-center rounded-lg">
+                            <input
+                              type="checkbox"
+                              name="ids"
+                              value={r.id}
+                              aria-label={`Select ${r.title}`}
+                              className="accent-orange size-[18px] cursor-pointer"
+                            />
+                          </label>
+                        </td>
+                        <td className="text-subtle font-mono text-xs">{i + 1}</td>
+                        <td>
+                          <Link
+                            href={`${base}/${r.id}`}
+                            className="text-paper hover:text-orange font-medium"
+                          >
+                            {r.title}
+                          </Link>
+                        </td>
+                        <td className="text-muted text-sm">{r.teamName ?? r.author}</td>
+                        <td>
+                          <Badge tone={SUBMISSION_STATUS[r.status].tone}>
+                            {SUBMISSION_STATUS[r.status].label}
+                          </Badge>
+                        </td>
+                        <td className="text-subtle font-mono text-[11px] whitespace-nowrap">
+                          {formatStamp(r.updatedAt.toISOString())}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </ClickableRows>
             </ActionForm>
           ) : (
             <EmptyState title={all.length ? "Nothing matches these filters" : "No submissions yet"}>

@@ -28,7 +28,7 @@ export function MoveButtons({
   if (count < 2) return null;
   const hidden = { hackathonId, kind, itemId };
   return (
-    <span className="flex">
+    <span className="border-line flex overflow-hidden rounded-xl border">
       {(["up", "down"] as const).map((dir) => {
         const disabled = dir === "up" ? index === 0 : index === count - 1;
         return (
@@ -37,9 +37,10 @@ export function MoveButtons({
               variant="link"
               disabled={disabled}
               aria-label={dir === "up" ? "Move up" : "Move down"}
-              className="text-subtle hover:text-paper grid size-8 place-items-center disabled:opacity-25"
+              title={dir === "up" ? "Move up" : "Move down"}
+              className="text-subtle hover:bg-ink-3 hover:text-paper grid h-9 w-8 place-items-center rounded-none disabled:opacity-25"
             >
-              {dir === "up" ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />}
+              {dir === "up" ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
             </SubmitButton>
           </ActionForm>
         );

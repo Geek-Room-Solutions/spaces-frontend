@@ -3,16 +3,24 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   CheckCircle2,
   Circle,
+  Eye,
+  FileText,
   PartyPopper,
+  Pencil,
   PenLine,
   ShieldCheck,
+  UserRound,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 
 import { CopyLink } from "@/components/console/copy-link";
-import { Panel, StatCard } from "@/components/console/ui";
+import { MetricTile } from "@/components/console/metric-tile";
+import { Panel } from "@/components/console/ui";
+import { Donut } from "@/components/console/viz";
 import { BannerImage } from "@/components/ui/banner-image";
 import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
 import type { DashboardData } from "@/lib/api/console/dashboard";
@@ -106,49 +114,68 @@ export default async function HackathonDashboard({
         </div>
       ) : null}
 
-      {/* Header: what this event is and when, with the two things you do most. */}
-      <header className="border-line flex flex-col gap-5 border-b pb-6 md:flex-row md:items-start">
-        <div className="min-w-0 flex-1">
-          <p className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-            <span className="text-paper inline-flex items-center gap-1.5 font-medium">
+      {/* Hero: what this event is and when, with the cover and the things you do most. */}
+      <header className="border-line relative overflow-hidden rounded-3xl border">
+        <div
+          aria-hidden="true"
+          className="from-orange/25 via-orange/[0.07] absolute inset-0 bg-gradient-to-br to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 [background-image:linear-gradient(var(--color-line)_1px,transparent_1px),linear-gradient(90deg,var(--color-line)_1px,transparent_1px)] [mask-image:linear-gradient(to_right,black,transparent_85%)] [background-size:44px_44px] opacity-60"
+        />
+        <div className="relative flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
+          <div className="min-w-0 flex-1">
+            <span className="border-line bg-ink-2/70 text-paper inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur">
               <span className={cn("size-1.5 rounded-full", status.dot)} />
               {status.label}
             </span>
-            <span className="text-line-strong">·</span>
-            <span>{formatLongRange(h.startDate.toISOString(), h.endDate.toISOString())}</span>
-            <span className="text-line-strong">·</span>
-            <span className="capitalize">{place}</span>
-          </p>
-          <h1 className="text-paper mt-2 text-[26px] leading-tight font-semibold tracking-[-0.025em] break-words">
-            {h.title}
-          </h1>
-          {h.tagline ? <p className="text-muted mt-1 text-sm">{h.tagline}</p> : null}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Link
-              href={`${base}/content/basics`}
-              className="bg-paper text-ink hover:bg-paper/90 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium"
-            >
-              <PenLine className="size-3.5" /> Edit details
-            </Link>
-            <a
-              href={h.status === "published" ? publicUrl : `/preview/${h.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px]"
-            >
-              {h.status === "published" ? "View page" : "Preview"}
-              <ArrowUpRight className="size-3.5" />
-            </a>
-            {h.status === "published" ? <CopyLink value={publicUrl} /> : null}
+            <h1 className="text-paper mt-4 text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.035em] break-words">
+              {h.title}
+            </h1>
+            {h.tagline ? <p className="text-muted mt-2 text-base">{h.tagline}</p> : null}
+            <p className="text-subtle mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+              <span>{formatLongRange(h.startDate.toISOString(), h.endDate.toISOString())}</span>
+              <span className="text-line-strong">·</span>
+              <span className="capitalize">{place}</span>
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <Link
+                href={`${base}/content/basics`}
+                className="bg-paper text-ink hover:bg-paper/90 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-medium"
+              >
+                <PenLine className="size-3.5" /> Edit details
+              </Link>
+              <a
+                href={h.status === "published" ? publicUrl : `/preview/${h.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-line-strong bg-ink-2/60 text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[13px] backdrop-blur"
+              >
+                {h.status === "published" ? "View page" : "Preview"}
+                <ArrowUpRight className="size-3.5" />
+              </a>
+              {h.status === "published" ? <CopyLink value={publicUrl} /> : null}
+            </div>
           </div>
+          <Link
+            href={`${base}/content/branding`}
+            className="group border-line-strong bg-ink-2 relative block aspect-video w-full shrink-0 overflow-hidden rounded-2xl border p-1.5 shadow-xl md:w-[22rem] xl:w-[26rem]"
+            title="Change cover image"
+          >
+            <span className="relative block size-full overflow-hidden rounded-xl">
+              <BannerImage
+                src={h.banner}
+                alt="Cover image"
+                sizes="(min-width: 1280px) 416px, (min-width: 768px) 352px, 100vw"
+              />
+            </span>
+            <span className="bg-ink/70 text-paper absolute right-3 bottom-3 grid size-9 place-items-center rounded-full backdrop-blur transition-transform group-hover:scale-110">
+              <Pencil className="size-4" />
+              <span className="sr-only">Change cover image</span>
+            </span>
+          </Link>
         </div>
-        <Link
-          href={`${base}/content/branding`}
-          className="group border-line relative hidden aspect-video w-56 shrink-0 overflow-hidden rounded-lg border md:block"
-          title="Change cover image"
-        >
-          <BannerImage src={h.banner} alt="Cover image" sizes="224px" />
-        </Link>
       </header>
 
       {/* Health: dates and links, with a way straight to the details. */}
@@ -190,38 +217,128 @@ export default async function HackathonDashboard({
         </span>
       </Link>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Registered"
-          value={
-            h.capacity
-              ? `${formatNumber(stats.participants)} / ${formatNumber(h.capacity)}`
-              : formatNumber(stats.participants)
-          }
-          hint={
-            h.registrationsPaused
-              ? "Registrations paused"
-              : closesAt < now
-                ? "Registrations closed"
-                : `Closes ${closesIn(closesAt.toISOString(), now).replace(/^closes /i, "")}`
-          }
-        />
-        <StatCard
-          label="Teams"
-          value={formatNumber(stats.teams)}
-          hint={h.participation === "team" ? `Teams of ${h.teamMin}–${h.teamMax}` : "Solo event"}
-        />
-        <StatCard
-          label="Submissions"
-          value={formatNumber(stats.submissions)}
-          hint={`${stats.submissionRate}% of entries`}
-        />
-        <StatCard
-          label="Page views"
-          value={formatNumber(stats.views)}
-          hint={`${stats.conversion}% registered`}
-        />
-      </div>
+      {/* Headline numbers, a way into analytics, and the two rates that matter most. */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <MetricTile
+            icon={<Eye />}
+            label="Views"
+            value={formatNumber(stats.views)}
+            hint="Event page visits"
+          />
+          <MetricTile
+            icon={<UserRound />}
+            label="Participants"
+            value={
+              h.capacity
+                ? `${formatNumber(stats.participants)} / ${formatNumber(h.capacity)}`
+                : formatNumber(stats.participants)
+            }
+            hint={
+              h.registrationsPaused
+                ? "Registrations paused"
+                : closesAt < now
+                  ? "Registrations closed"
+                  : `Closes ${closesIn(closesAt.toISOString(), now).replace(/^closes /i, "")}`
+            }
+          />
+          <MetricTile
+            icon={<UsersRound />}
+            label="Teams"
+            value={formatNumber(stats.teams)}
+            hint={h.participation === "team" ? `Teams of ${h.teamMin}–${h.teamMax}` : "Solo event"}
+          />
+          <MetricTile
+            icon={<FileText />}
+            label="Submissions"
+            value={formatNumber(stats.submissions)}
+            hint="Across all rounds"
+          />
+          <Link
+            href={`${base}/analytics`}
+            className="group border-line bg-ink-2 hover:bg-ink-3/60 flex items-center gap-4 rounded-2xl border px-5 py-4 transition-colors sm:col-span-2"
+          >
+            <span className="bg-ink-3 text-paper grid size-11 shrink-0 place-items-center rounded-xl">
+              <BarChart3 className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="text-paper block font-semibold">View full analytics</span>
+              <span className="text-subtle block text-sm">
+                Activity timeline, demographics, funnel, locations &amp; more
+              </span>
+            </span>
+            <ArrowRight className="text-muted group-hover:text-paper size-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="border-line bg-ink-2 rounded-2xl border p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-subtle text-[11px] font-semibold tracking-[0.08em] uppercase">
+                  Conversion rate
+                </p>
+                <p className="text-muted mt-0.5 text-xs">Participants from page views</p>
+              </div>
+              <p className="text-paper text-2xl font-semibold tracking-[-0.03em] tabular-nums">
+                {stats.conversion}%
+              </p>
+            </div>
+            <div className="mt-4">
+              <Donut
+                size={150}
+                centerLabel="views"
+                slices={[
+                  { label: "Registered", value: Math.min(stats.participants, stats.views) },
+                  {
+                    label: "Didn't register",
+                    value: Math.max(0, stats.views - stats.participants),
+                    color: "var(--viz-muted)",
+                  },
+                ]}
+              />
+            </div>
+          </div>
+          <div className="border-line bg-ink-2 rounded-2xl border p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-subtle text-[11px] font-semibold tracking-[0.08em] uppercase">
+                  Submission rate
+                </p>
+                <p className="text-muted mt-0.5 text-xs">
+                  {h.participation === "team" ? "Teams and solo builders" : "Participants"} who
+                  submitted
+                </p>
+              </div>
+              <p className="text-paper text-2xl font-semibold tracking-[-0.03em] tabular-nums">
+                {stats.entries
+                  ? Math.round(
+                      (Math.min(stats.submittedEntries, stats.entries) / stats.entries) * 100,
+                    )
+                  : 0}
+                %
+              </p>
+            </div>
+            <div className="mt-4">
+              <Donut
+                size={150}
+                centerLabel="entries"
+                slices={[
+                  {
+                    label: "Submitted",
+                    value: Math.min(stats.submittedEntries, stats.entries),
+                    color: "var(--viz-2)",
+                  },
+                  {
+                    label: "Not submitted",
+                    value: Math.max(0, stats.entries - stats.submittedEntries),
+                    color: "var(--viz-muted)",
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel

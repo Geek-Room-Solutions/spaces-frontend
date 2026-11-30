@@ -5,12 +5,12 @@ import { safeHref } from "@/lib/safe-href";
 import { cn } from "@/lib/utils";
 import type { ProgramSponsor } from "@/types/program";
 
+import { SponsorDescription } from "./sponsor-description";
 import { groupByTier } from "./sponsor-tiers";
 
 /**
- * Sponsors by tier: the lead tier gets full cards, later tiers a compact logo grid. Logos are
- * uploaded in their own colours (often dark on transparent), so each sits on a white plate in
- * both themes rather than being recoloured.
+ * Sponsors by tier as short cards: logo, name (both open the sponsor's site), tier and an
+ * expandable description. Logos keep their own colours on a white plate in both themes.
  */
 export function Sponsors({ sponsors }: { sponsors: ProgramSponsor[] }) {
   const tiers = groupByTier(sponsors);
@@ -28,8 +28,8 @@ export function Sponsors({ sponsors }: { sponsors: ProgramSponsor[] }) {
             ) : null}
             <ul
               className={cn(
-                "grid gap-3",
-                lead ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+                "grid gap-4",
+                lead ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-2 sm:grid-cols-3",
               )}
             >
               {list.map((s) => (
@@ -47,66 +47,54 @@ export function Sponsors({ sponsors }: { sponsors: ProgramSponsor[] }) {
 
 function SponsorTile({ sponsor: s, compact }: { sponsor: ProgramSponsor; compact: boolean }) {
   const href = safeHref(s.url);
-  const body = (
+  // Logo and name open the sponsor's site; the description can expand without leaving.
+  const head = (
     <>
       <span
         className={cn(
-          "border-line grid place-items-center rounded-2xl border bg-white",
-          compact ? "h-16 px-4" : "h-24 px-6",
+          "relative block w-full overflow-hidden rounded-xl bg-white",
+          compact ? "h-16" : "h-20",
         )}
       >
         <Image
           src={s.logo}
           alt={s.name}
-          width={160}
-          height={56}
-          className={cn("w-auto max-w-[75%] object-contain", compact ? "h-7" : "h-10")}
+          fill
+          sizes={compact ? "200px" : "280px"}
+          className="object-contain px-4 py-2"
         />
       </span>
-      <span className={cn("flex items-start justify-between gap-2", compact ? "mt-3" : "mt-5")}>
-        <span className="min-w-0">
-          {compact ? null : (
-            <span className="text-orange block text-[12px] font-semibold">{s.tier}</span>
-          )}
-          <span
-            className={cn(
-              "text-paper block font-semibold tracking-tight",
-              compact ? "truncate text-sm" : "mt-0.5",
-            )}
-          >
-            {s.name}
-          </span>
-        </span>
+      <span
+        className={cn(
+          "text-paper mt-4 flex items-center justify-center gap-1.5 text-center font-semibold tracking-tight",
+          compact ? "text-[15px]" : "text-lg",
+        )}
+      >
+        <span className="min-w-0 truncate">{s.name}</span>
         {href ? (
-          <ArrowUpRight className="text-subtle group-hover:text-paper size-4 shrink-0 transition-[color,transform] duration-300 group-hover:rotate-45" />
+          <ArrowUpRight className="text-subtle group-hover:text-orange size-4 shrink-0 transition-[color,transform] duration-300 group-hover:rotate-45" />
         ) : null}
       </span>
-      {s.description ? (
-        <span
-          className={cn(
-            "text-muted block leading-relaxed",
-            compact ? "mt-1 line-clamp-2 text-[12.5px]" : "mt-1.5 text-sm",
-          )}
-        >
-          {s.description}
-        </span>
-      ) : null}
     </>
   );
-  const cls = cn(
-    "group bg-ink-3/60 flex h-full flex-col rounded-[24px]",
-    compact ? "p-3" : "p-4 sm:p-5",
-  );
-  return href ? (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(cls, "hover:bg-ink-3 transition-colors")}
-    >
-      {body}
-    </a>
-  ) : (
-    <div className={cls}>{body}</div>
+  return (
+    <div className="border-line bg-ink-2 hover:border-line-strong flex h-full flex-col items-center rounded-[22px] border p-4 text-center shadow-[var(--card-shadow)] transition-colors sm:p-5">
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex w-full flex-col items-center"
+        >
+          {head}
+        </a>
+      ) : (
+        <div className="flex w-full flex-col items-center">{head}</div>
+      )}
+      <span className="bg-paper text-ink mt-2.5 rounded-full px-3 py-1 text-[12px] font-semibold">
+        {s.tier}
+      </span>
+      {s.description ? <SponsorDescription text={s.description} /> : null}
+    </div>
   );
 }

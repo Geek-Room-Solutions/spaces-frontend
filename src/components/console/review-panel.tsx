@@ -38,6 +38,7 @@ export function ReviewPanel({
   h,
   canAdmin,
   platformAdmin,
+  publishesDirectly = platformAdmin,
   blocking,
 }: {
   h: Hackathon;
@@ -45,6 +46,8 @@ export function ReviewPanel({
   canAdmin: boolean;
   /** Platform admins publish without review. */
   platformAdmin: boolean;
+  /** Platform admins and the Geek Room team list events without review. */
+  publishesDirectly?: boolean;
   /** Required launch-checklist items still open. */
   blocking: string[];
 }) {
@@ -60,7 +63,7 @@ export function ReviewPanel({
   });
   const canSubmit =
     canAdmin &&
-    !platformAdmin &&
+    !publishesDirectly &&
     (h.review === "not_submitted" || h.review === "changes_requested");
 
   return (
@@ -78,9 +81,17 @@ export function ReviewPanel({
         ) : null}
       </div>
 
-      {platformAdmin && h.review !== "approved" ? (
+      {publishesDirectly && h.review !== "approved" ? (
         <p className="text-muted mt-3 text-sm">
-          You&apos;re a platform admin, so publishing this event lists it straight away.
+          {platformAdmin
+            ? "You're a platform admin, so publishing this event lists it straight away."
+            : "You're on the Geek Room team, so publishing this event lists it straight away. No review needed."}
+        </p>
+      ) : null}
+      {!publishesDirectly && (h.review === "not_submitted" || h.review === "changes_requested") ? (
+        <p className="text-muted mt-3 text-sm">
+          Submit it and the request goes to support@geekroom.co.in. Approved events are listed
+          automatically.
         </p>
       ) : null}
 
@@ -109,7 +120,7 @@ export function ReviewPanel({
         </div>
       ) : null}
 
-      {h.review === "pending" && canAdmin && !platformAdmin ? (
+      {h.review === "pending" && canAdmin && !publishesDirectly ? (
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <span
             aria-disabled="true"

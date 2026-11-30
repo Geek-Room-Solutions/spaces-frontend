@@ -1,9 +1,10 @@
-import { Info } from "lucide-react";
+import { Inbox, Info } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { fieldClass } from "@/components/forms/question-field";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { CheckedInput } from "./checked-input";
+import { SectionGroup, SectionIcon } from "./section-mark";
 import { GlassSelect, type GlassSelectProps } from "@/components/ui/glass-select";
 import { cn } from "@/lib/utils";
 
@@ -18,14 +19,18 @@ export function ConsoleHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
-      <div className="min-w-0">
-        <h1 className="text-paper text-[22px] leading-tight font-semibold tracking-[-0.02em]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="text-muted mt-1 max-w-2xl text-sm leading-relaxed">{description}</p>
-        ) : null}
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-2">
+      <div className="flex min-w-0 items-start gap-4">
+        <SectionIcon />
+        <div className="min-w-0">
+          <SectionGroup />
+          <h1 className="text-paper mt-1 text-[26px] leading-tight font-semibold tracking-[-0.03em] sm:text-[30px]">
+            {title}
+          </h1>
+          {description ? (
+            <p className="text-muted mt-1.5 max-w-3xl text-[15px] leading-relaxed">{description}</p>
+          ) : null}
+        </div>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -46,17 +51,22 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("border-line bg-ink-2 rounded-xl border", className)}>
+    <section
+      className={cn(
+        "border-line bg-ink-2 rounded-2xl border shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]",
+        className,
+      )}
+    >
       {title ? (
-        <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 className="text-paper text-sm font-semibold">{title}</h2>
-            {description ? <p className="text-subtle mt-0.5 text-xs">{description}</p> : null}
+            <h2 className="text-paper text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
+            {description ? <p className="text-subtle mt-0.5 text-[13px]">{description}</p> : null}
           </div>
           {actions}
         </div>
       ) : null}
-      <div className="p-4">{children}</div>
+      <div className="p-5 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -170,7 +180,7 @@ export function Select(props: GlassSelectProps) {
 }
 
 export const fileInputClass =
-  "text-muted file:bg-paper file:text-ink block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:px-4 file:py-2 file:text-[13px] file:font-medium";
+  "border-line-strong bg-ink text-muted hover:border-orange/50 block w-full cursor-pointer rounded-xl border border-dashed p-3 text-sm transition-colors file:bg-paper file:text-ink file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-[13px] file:font-medium";
 
 export function Checkbox({
   label,
@@ -178,11 +188,15 @@ export function Checkbox({
   ...props
 }: ComponentProps<"input"> & { label: string; hint?: string }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3">
-      <input type="checkbox" className="accent-orange mt-0.5 size-4 shrink-0" {...props} />
+    <label className="border-line hover:border-line-strong hover:bg-ink-3/40 has-[:checked]:border-orange/40 has-[:checked]:bg-orange-soft flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+      <input
+        type="checkbox"
+        className="accent-orange mt-0.5 size-[18px] shrink-0 cursor-pointer"
+        {...props}
+      />
       <span>
-        <span className="text-paper block text-sm">{label}</span>
-        {hint ? <span className="text-subtle block text-xs">{hint}</span> : null}
+        <span className="text-paper block text-sm font-medium">{label}</span>
+        {hint ? <span className="text-subtle mt-0.5 block text-xs">{hint}</span> : null}
       </span>
     </label>
   );
@@ -200,24 +214,29 @@ export function StatCard({
   icon?: ReactNode;
 }) {
   return (
-    <div className="border-line bg-ink-2 rounded-xl border px-4 py-3.5">
-      <p className="text-subtle flex items-center gap-1.5 text-xs font-medium">
-        {icon ? <span className="[&_svg]:size-3.5">{icon}</span> : null}
+    <div className="border-line bg-ink-2 rounded-2xl border px-5 py-4">
+      <p className="text-subtle flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase">
+        {icon ? <span className="text-orange [&_svg]:size-3.5">{icon}</span> : null}
         {label}
       </p>
-      <p className="text-paper mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+      <p className="text-paper mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
         {value}
       </p>
-      {hint ? <p className="text-subtle mt-1 text-xs">{hint}</p> : null}
+      {hint ? <p className="text-subtle mt-2 text-xs">{hint}</p> : null}
     </div>
   );
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="border-line-strong rounded-xl border border-dashed px-6 py-12 text-center">
-      <p className="text-paper text-sm font-semibold">{title}</p>
-      {children ? <div className="text-muted mt-2 text-sm">{children}</div> : null}
+    <div className="border-line-strong bg-ink-2/40 rounded-2xl border border-dashed px-6 py-16 text-center">
+      <span className="bg-ink-3 text-subtle mx-auto mb-4 grid size-12 place-items-center rounded-2xl">
+        <Inbox className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="text-paper text-base font-semibold">{title}</p>
+      {children ? (
+        <div className="text-muted mx-auto mt-2 max-w-md text-sm leading-relaxed">{children}</div>
+      ) : null}
     </div>
   );
 }
@@ -225,8 +244,8 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 /** Minimal styled table; callers render <thead>/<tbody>. */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("border-line overflow-x-auto rounded-xl border", className)}>
-      <table className="[&_tbody_tr]:border-line [&_tbody_tr:hover]:bg-ink-3/50 w-full min-w-[640px] text-left text-sm [&_tbody_tr]:border-t [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+    <div className={cn("border-line bg-ink-2 overflow-x-auto rounded-2xl border", className)}>
+      <table className="[&_tbody_tr]:border-line [&_tbody_tr:hover]:bg-ink-3/45 w-full min-w-[760px] text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:transition-colors [&_td]:px-5 [&_td]:py-4 [&_th]:px-5 [&_th]:py-3.5">
         {children}
       </table>
     </div>
@@ -235,7 +254,12 @@ export function Table({ children, className }: { children: ReactNode; className?
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <th className={cn("bg-ink-2 text-subtle text-xs font-medium whitespace-nowrap", className)}>
+    <th
+      className={cn(
+        "bg-ink-3/40 text-subtle text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap uppercase",
+        className,
+      )}
+    >
       {children}
     </th>
   );

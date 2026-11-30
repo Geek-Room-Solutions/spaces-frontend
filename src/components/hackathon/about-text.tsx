@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { RichText } from "@/components/shared/rich-text";
 
 /** A line that is only an image: ![alt](https://…). */
-const IMAGE_LINE = /^!\[([^\]\n]*)\]\((https:\/\/[^\s)<>"']+)\)$/i;
+const IMAGE_LINE = /^!\[([^\]\n]*)\]\(((?:https:\/\/|\/uploads\/)[^\s)<>"']+)\)$/i;
 
 /**
  * The event page's About text: paragraphs (blank-line separated) whose lines keep their
