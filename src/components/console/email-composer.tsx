@@ -71,12 +71,22 @@ export function EmailComposer({
   const result = useFormResult();
   const blockReason = confirmationBlockReason(preview);
 
-  // Any change to the form (selection, subject, message) makes the preview stale.
+  // A new subject or message makes the preview stale.
+  function staleDraft() {
+    revision.current++;
+    setPreview(undefined);
+    setTyped("");
+    setDraftToken(crypto.randomUUID());
+    setError("");
+  }
+
+  // Any other change to the form (the selection) makes the preview stale too.
   useEffect(() => {
     const form = root.current?.closest("form");
     const invalidate = (event?: Event) => {
-      if (event?.target instanceof HTMLElement && event.target.closest("[data-composer-confirm]"))
-        return;
+      // The composer's own fields handle this in their onChange: setting state here,
+      // before React reads the keystroke, re-renders the controlled field and drops it.
+      if (event?.target instanceof Node && root.current?.contains(event.target)) return;
       revision.current++;
       setPreview(undefined);
       setTyped("");
@@ -247,7 +257,10 @@ export function EmailComposer({
                     id="email-subject"
                     maxLength={140}
                     value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    onChange={(e) => {
+                      setSubject(e.target.value);
+                      staleDraft();
+                    }}
                   />
                 </Field>
                 <Field label="Message (plain text)" htmlFor="email-message">
@@ -256,7 +269,10 @@ export function EmailComposer({
                     rows={9}
                     maxLength={5000}
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      staleDraft();
+                    }}
                   />
                 </Field>
               </div>
