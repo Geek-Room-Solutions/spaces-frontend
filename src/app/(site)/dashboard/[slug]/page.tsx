@@ -1,15 +1,14 @@
-import { ArrowUpRight, Award, Megaphone, PartyPopper, Trophy } from "lucide-react";
+import { ArrowUpRight, PartyPopper } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { DashboardHeader } from "@/components/event-dashboard/dashboard-header";
 import { DashboardTabs } from "@/components/event-dashboard/dashboard-tabs";
+import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
 import { SubmissionPanel } from "@/components/event-dashboard/submission-panel";
 import { parseDashboardTab } from "@/components/event-dashboard/tabs";
 import { TeamPanel } from "@/components/event-dashboard/team-panel";
-import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { getEventDashboard } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
@@ -56,8 +55,6 @@ export default async function EventDashboardPage({
   const h = data.hackathon;
   const review = REVIEW[data.registration.review];
   const now = new Date();
-  // Loaded with the overview tab only.
-  const certificate = tab === "overview" ? data.certificate : null;
 
   return (
     <section className="relative isolate pt-28 pb-24 sm:pt-32">
@@ -95,101 +92,7 @@ export default async function EventDashboardPage({
             </div>
 
             <div className="mt-6">
-              {tab === "overview" ? (
-                <div className="space-y-6">
-                  {data.wins.length ? (
-                    <Link
-                      href={`/hackathons/${slug}#winners`}
-                      className="border-orange/50 bg-orange-soft flex items-center gap-4 rounded-[20px] border p-6"
-                    >
-                      <Trophy className="text-orange size-8 shrink-0" strokeWidth={1.5} />
-                      <div>
-                        <p className="font-display text-paper text-2xl font-extrabold uppercase">
-                          You won!
-                        </p>
-                        <p className="text-muted text-sm">
-                          {data.wins
-                            .map((w) => `${w.prize} (${w.value}) for ${w.project}`)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                    </Link>
-                  ) : null}
-
-                  {certificate?.issued ? (
-                    <Link
-                      href={`/certificates/${certificate.id}`}
-                      className="group border-line hover:border-orange/50 flex items-center gap-4 rounded-[20px] border p-6 transition-colors"
-                    >
-                      <Award className="text-orange size-7 shrink-0" strokeWidth={1.5} />
-                      <div>
-                        <p className="text-paper group-hover:text-orange font-semibold">
-                          Your certificate is ready
-                        </p>
-                        <p className="text-muted text-sm">
-                          {certificate.wins.length ? "Achievement" : "Participation"} · download the
-                          PDF or share the link
-                        </p>
-                      </div>
-                    </Link>
-                  ) : null}
-
-                  <div>
-                    <h2 className="font-display text-paper flex items-center gap-2 text-xl font-extrabold uppercase">
-                      <Megaphone className="text-orange size-5" /> Announcements
-                    </h2>
-                    {data.announcements.length ? (
-                      <ul className="mt-4 space-y-3">
-                        {data.announcements.map((a) => (
-                          <li
-                            key={a.id}
-                            className={cn(
-                              "rounded-[20px] border p-5",
-                              a.pinned ? "border-orange/40 bg-orange-soft" : "border-line",
-                            )}
-                          >
-                            <p className="text-subtle font-mono text-[11px]">
-                              {a.pinned ? <span className="text-orange">Pinned · </span> : null}
-                              {formatStamp(a.createdAt.toISOString())}
-                            </p>
-                            <p className="text-paper mt-1 font-semibold">{a.title}</p>
-                            <p className="text-muted mt-2 text-sm whitespace-pre-line">{a.body}</p>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted mt-3 text-sm">No announcements yet.</p>
-                    )}
-                  </div>
-
-                  {data.phases.length ? (
-                    <div>
-                      <h2 className="font-display text-paper text-xl font-extrabold uppercase">
-                        Timeline
-                      </h2>
-                      <ol className="border-line mt-4 border-t">
-                        {data.phases.map((p) => {
-                          const live = now >= p.startsAt && now <= p.endsAt;
-                          return (
-                            <li
-                              key={p.id}
-                              className="border-line flex flex-wrap items-center justify-between gap-3 border-b py-4"
-                            >
-                              <span className="text-paper text-sm font-medium">
-                                {p.title} {live ? <Badge tone="orange">Live</Badge> : null}
-                              </span>
-                              <span className="text-subtle font-mono text-[11px]">
-                                {formatStamp(p.startsAt.toISOString())} →{" "}
-                                {formatStamp(p.endsAt.toISOString())}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+              {tab === "overview" ? <OverviewPanel data={data} now={now} /> : null}
 
               {tab === "team" ? (
                 <TeamPanel
