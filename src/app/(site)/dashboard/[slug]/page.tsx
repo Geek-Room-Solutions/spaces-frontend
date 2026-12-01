@@ -1,46 +1,32 @@
 import {
-  ArrowLeft,
   ArrowUpRight,
   Award,
-  CalendarClock,
-  FileText,
-  GraduationCap,
-  LayoutGrid,
   Megaphone,
   MessagesSquare,
   PartyPopper,
   Ticket,
   Trophy,
-  Users,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { WithdrawButton } from "@/components/dashboard/registration-actions";
+import { DashboardHeader } from "@/components/event-dashboard/dashboard-header";
+import { DashboardTabs } from "@/components/event-dashboard/dashboard-tabs";
 import { SubmissionPanel } from "@/components/event-dashboard/submission-panel";
+import { parseDashboardTab } from "@/components/event-dashboard/tabs";
 import { TeamPanel } from "@/components/event-dashboard/team-panel";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getEventDashboard } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
-import { formatLongRange, formatStamp } from "@/lib/dates";
+import { formatStamp } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { passCode } from "@/lib/pass";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Program dashboard", robots: { index: false } };
-
-const TABS = [
-  { id: "overview", label: "Overview", hint: "Status & updates", Icon: LayoutGrid },
-  { id: "team", label: "Team", hint: "Invite & manage", Icon: Users },
-  { id: "submissions", label: "Submissions", hint: "Every round", Icon: FileText },
-  { id: "mentors", label: "Mentors", hint: "Get unstuck", Icon: GraduationCap },
-  { id: "events", label: "Events", hint: "Sessions & resources", Icon: CalendarClock },
-] as const;
-type Tab = (typeof TABS)[number]["id"];
 
 const REVIEW = {
   approved: { tone: "success", label: "You're in", text: "Your registration is confirmed." },
@@ -71,7 +57,7 @@ export default async function EventDashboardPage({
   const { slug } = await params;
   const { tab: rawTab, registered, code } = await searchParams;
   const session = await requireSession(`/dashboard/${slug}`);
-  const tab: Tab = TABS.some((t) => t.id === rawTab) ? (rawTab as Tab) : "overview";
+  const tab = parseDashboardTab(rawTab);
   const data = await getEventDashboard(slug, tab);
   if (!data) notFound();
   if (!data.registration) redirect(`/hackathons/${slug}`);
@@ -87,43 +73,7 @@ export default async function EventDashboardPage({
   return (
     <section className="pt-28 pb-24 sm:pt-32">
       <Container>
-        <Link
-          href="/dashboard"
-          className="text-muted hover:text-orange inline-flex items-center gap-2 text-sm"
-        >
-          <ArrowLeft className="size-4" /> My programs
-        </Link>
-
-        {/* Header */}
-        <div className="border-line bg-ink-2 relative isolate mt-6 overflow-hidden rounded-[24px] border p-6 sm:p-8">
-          <Image
-            src={h.banner}
-            alt=""
-            fill
-            sizes="100vw"
-            className="-z-10 object-cover opacity-15"
-          />
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={review.tone}>{review.label}</Badge>
-                <span className="text-subtle font-mono text-[11px]">
-                  by {h.organizerLabel ?? h.organization.name}
-                </span>
-              </div>
-              <h1 className="font-display text-paper mt-4 text-3xl leading-none font-extrabold uppercase [font-stretch:110%] sm:text-5xl">
-                {h.title}
-              </h1>
-              <p className="text-muted mt-3 text-sm">
-                {formatLongRange(h.startDate.toISOString(), h.endDate.toISOString())} · {h.mode}
-                {data.registration.team ? ` · Team ${data.registration.team.name}` : ""}
-              </p>
-            </div>
-            <ButtonLink href={`/hackathons/${slug}`} variant="ghost" size="sm">
-              Program page <ArrowUpRight className="size-3.5" />
-            </ButtonLink>
-          </div>
-        </div>
+        <DashboardHeader hackathon={h} review={review} now={now} />
 
         {registered ? (
           <div className="border-success/30 bg-success-soft mt-4 flex items-center gap-3 rounded-2xl border p-4">
@@ -136,39 +86,11 @@ export default async function EventDashboardPage({
           </div>
         ) : null}
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <nav aria-label="Dashboard sections" className="lg:sticky lg:top-28 lg:self-start">
-            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
-              {TABS.map(({ id, label, hint, Icon }) => (
-                <li key={id}>
-                  <Link
-                    href={`/dashboard/${slug}?tab=${id}`}
-                    aria-current={tab === id ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-2xl px-4 py-3 whitespace-nowrap transition-colors",
-                      tab === id
-                        ? "bg-paper text-ink"
-                        : "text-muted hover:bg-ink-2 hover:text-paper",
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    <span>
-                      <span className="block text-sm font-semibold">{label}</span>
-                      <span
-                        className={cn(
-                          "hidden text-[11px] lg:block",
-                          tab === id ? "text-ink/60" : "text-subtle",
-                        )}
-                      >
-                        {hint}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="sticky top-[76px] z-30 -mx-1 mt-6 sm:top-[84px]">
+          <DashboardTabs slug={slug} active={tab} />
+        </div>
 
+        <div className="mt-6">
           <div className="min-w-0">
             {tab === "overview" ? (
               <div className="space-y-6">
