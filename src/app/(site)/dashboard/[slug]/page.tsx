@@ -1,10 +1,13 @@
-import { ArrowUpRight, PartyPopper } from "lucide-react";
+import { Lock, PartyPopper } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { DashboardHeader } from "@/components/event-dashboard/dashboard-header";
 import { DashboardTabs } from "@/components/event-dashboard/dashboard-tabs";
+import { MentorsPanel } from "@/components/event-dashboard/mentors-panel";
 import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
+import { PanelNotice } from "@/components/event-dashboard/panel-notice";
+import { SessionsPanel } from "@/components/event-dashboard/sessions-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
 import { SubmissionPanel } from "@/components/event-dashboard/submission-panel";
 import { parseDashboardTab } from "@/components/event-dashboard/tabs";
@@ -12,7 +15,6 @@ import { TeamPanel } from "@/components/event-dashboard/team-panel";
 import { Container } from "@/components/ui/container";
 import { getEventDashboard } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
-import { formatStamp } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +57,7 @@ export default async function EventDashboardPage({
   const h = data.hackathon;
   const review = REVIEW[data.registration.review];
   const now = new Date();
+  const approved = data.registration.review === "approved";
 
   return (
     <section className="relative isolate pt-28 pb-24 sm:pt-32">
@@ -109,130 +112,18 @@ export default async function EventDashboardPage({
 
               {tab === "submissions" ? <SubmissionPanel data={data} now={now} /> : null}
 
-              {(tab === "mentors" || tab === "events") &&
-              data.registration.review !== "approved" ? (
-                <p className="text-muted text-sm">
+              {(tab === "mentors" || tab === "events") && !approved ? (
+                <PanelNotice Icon={Lock} title="Opens once you're approved">
                   {data.registration.review === "rejected"
                     ? "Mentors, sessions and resources are for approved participants."
                     : "Mentors, sessions and resources open up once the organisers approve your registration."}
-                </p>
+                </PanelNotice>
               ) : null}
 
-              {tab === "mentors" && data.registration.review === "approved" ? (
-                data.mentors.length ? (
-                  <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {data.mentors.map((m) => (
-                      <li key={m.id} className="border-line rounded-[20px] border p-5">
-                        {m.image && /^(https:\/\/|\/uploads\/)/i.test(m.image) ? (
-                          // Organizer photos are served from the uploads CDN.
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={m.image}
-                            alt=""
-                            loading="lazy"
-                            className="mb-3 size-14 rounded-full object-cover"
-                          />
-                        ) : null}
-                        <p className="text-paper font-semibold">{m.name}</p>
-                        {m.industry ? (
-                          <p className="text-orange mt-0.5 font-mono text-[11px] uppercase">
-                            {m.industry}
-                          </p>
-                        ) : null}
-                        {m.about ? <p className="text-muted mt-2 text-sm">{m.about}</p> : null}
-                        <a
-                          href={`mailto:${m.email}`}
-                          className="text-paper hover:text-orange mt-3 inline-block text-sm underline underline-offset-4"
-                        >
-                          {m.email}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-muted text-sm">
-                    Mentors will appear here once the organisers add them.
-                  </p>
-                )
-              ) : null}
+              {tab === "mentors" && approved ? <MentorsPanel mentors={data.mentors} /> : null}
 
-              {tab === "events" && data.registration.review === "approved" ? (
-                <div className="space-y-8">
-                  <div>
-                    <h2 className="font-display text-paper text-xl font-extrabold uppercase">
-                      Sessions
-                    </h2>
-                    {data.events.length ? (
-                      <ul className="border-line mt-4 border-t">
-                        {data.events.map((e) => (
-                          <li
-                            key={e.id}
-                            className="border-line flex flex-wrap items-center justify-between gap-3 border-b py-4"
-                          >
-                            <span>
-                              <span className="text-paper block text-sm font-semibold">
-                                {e.title}
-                              </span>
-                              {e.description ? (
-                                <span className="text-muted block text-xs">{e.description}</span>
-                              ) : null}
-                            </span>
-                            <span className="flex items-center gap-4">
-                              <span className="text-subtle font-mono text-[11px]">
-                                {formatStamp(e.startsAt.toISOString())}
-                              </span>
-                              {e.link ? (
-                                <a
-                                  href={e.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-orange text-xs"
-                                >
-                                  Join →
-                                </a>
-                              ) : null}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted mt-3 text-sm">No sessions scheduled yet.</p>
-                    )}
-                  </div>
-                  <div>
-                    <h2 className="font-display text-paper text-xl font-extrabold uppercase">
-                      Resources
-                    </h2>
-                    {data.resources.length ? (
-                      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        {data.resources.map((r) => (
-                          <li key={r.id}>
-                            <a
-                              href={r.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="group border-line hover:border-orange/50 flex h-full items-start justify-between gap-3 rounded-[20px] border p-5"
-                            >
-                              <span>
-                                <span className="text-paper block text-sm font-semibold">
-                                  {r.title}
-                                </span>
-                                {r.description ? (
-                                  <span className="text-muted mt-1 block text-xs">
-                                    {r.description}
-                                  </span>
-                                ) : null}
-                              </span>
-                              <ArrowUpRight className="text-subtle group-hover:text-orange size-4 shrink-0" />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted mt-3 text-sm">No resources shared yet.</p>
-                    )}
-                  </div>
-                </div>
+              {tab === "events" && approved ? (
+                <SessionsPanel events={data.events} resources={data.resources} />
               ) : null}
             </div>
           </div>
