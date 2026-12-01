@@ -1,6 +1,8 @@
+import { FileText, Lock } from "lucide-react";
 import Link from "next/link";
 
 import { submitAction } from "@/app/(site)/dashboard/actions";
+import { PanelNotice } from "@/components/event-dashboard/panel-notice";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { fieldClass, QuestionField } from "@/components/forms/question-field";
 import { Badge } from "@/components/ui/badge";
@@ -24,16 +26,16 @@ export function SubmissionPanel({ data, now = new Date() }: { data: Ready; now?:
 
   if (!rounds.length) {
     return (
-      <p className="text-muted text-sm">
-        This program has no submission rounds yet. Check back once the organisers publish them.
-      </p>
+      <PanelNotice Icon={FileText} title="No submission rounds yet">
+        Check back once the organisers publish them.
+      </PanelNotice>
     );
   }
   if (data.registration.review !== "approved") {
     return (
-      <p className="text-muted text-sm">
+      <PanelNotice Icon={Lock} title="Submissions are locked">
         Submissions unlock once the organisers approve your registration.
-      </p>
+      </PanelNotice>
     );
   }
 
@@ -45,9 +47,9 @@ export function SubmissionPanel({ data, now = new Date() }: { data: Ready; now?:
   const shortTeam = participation === "team" && teamMin > 1 && size < teamMin;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {shortTeam ? (
-        <p className="border-orange/30 bg-orange-soft text-paper rounded-xl border px-4 py-3 text-sm">
+        <p className="border-orange/30 bg-orange-soft text-paper rounded-2xl border px-4 py-3 text-sm">
           Teams need at least {teamMin} members to submit; yours has {size}.{" "}
           <Link
             href={`/dashboard/${slug}?tab=team`}
@@ -63,13 +65,13 @@ export function SubmissionPanel({ data, now = new Date() }: { data: Ready; now?:
         const open = !gate && now >= round.startsAt && now <= round.endsAt;
         const state = now < round.startsAt ? "Opens" : now > round.endsAt ? "Closed" : "Closes";
         return (
-          <section key={round.id} className="border-line rounded-[20px] border p-6">
+          <section key={round.id} className="surface rounded-[28px] p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="font-display text-paper text-xl font-extrabold uppercase [font-stretch:108%]">
+                <h3 className="text-paper text-xl font-semibold tracking-[-0.03em]">
                   {round.title}
                 </h3>
-                <p className="text-subtle mt-1 font-mono text-[11px]">
+                <p className="text-subtle mt-1 text-[12.5px]">
                   {state}{" "}
                   {formatStamp(
                     state === "Opens" ? round.startsAt.toISOString() : round.endsAt.toISOString(),
@@ -128,15 +130,15 @@ export function SubmissionPanel({ data, now = new Date() }: { data: Ready; now?:
                 </div>
               </ActionForm>
             ) : existing ? (
-              <dl className="mt-5 space-y-3 text-sm">
+              <dl className="bg-ink-3/50 mt-5 space-y-3 rounded-[22px] p-5 text-sm">
                 <div>
-                  <dt className="text-subtle font-mono text-[11px] uppercase">Title</dt>
+                  <dt className="text-subtle text-[12px]">Title</dt>
                   <dd className="text-paper">{existing.title}</dd>
                 </div>
                 {round.questions.map((q) =>
                   existing.answers[q.id] ? (
                     <div key={q.id}>
-                      <dt className="text-subtle font-mono text-[11px] uppercase">{q.label}</dt>
+                      <dt className="text-subtle text-[12px]">{q.label}</dt>
                       <dd className="text-muted break-words whitespace-pre-line">
                         {existing.answers[q.id]}
                       </dd>
