@@ -142,6 +142,16 @@ export async function deleteOrganizationAction(_: FormState, formData: FormData)
   redirect("/organizer");
 }
 
+/**
+ * Imports an event announced elsewhere (multipart: banner, optional logo). Form events land on
+ * their form builder, registration events on their dashboard.
+ */
+export async function importEventAction(_: FormState, formData: FormData): Promise<FormState> {
+  const result = await withOrg(formData, "/events/import");
+  if (result.error) return { error: result.error };
+  redirect(result.data?.redirect ?? orgPath(field(formData, "orgId"), "events"));
+}
+
 export async function createHackathonAction(_: FormState, formData: FormData): Promise<FormState> {
   // Multipart (logo, banner) with the original field names; the API validates in the
   // original order (fields, location, audience, files) before the organization check.
