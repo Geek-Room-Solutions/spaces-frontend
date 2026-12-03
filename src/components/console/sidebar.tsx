@@ -31,6 +31,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Shuffle,
   SquarePen,
   Timer,
   Trophy,
@@ -129,6 +130,24 @@ export const CONSOLE_NAV: { group: string; items: Item[] }[] = [
         Icon: BadgeCheck,
         keywords: "who can take part",
       },
+      {
+        label: "Entry type",
+        path: "form",
+        Icon: Shuffle,
+        keywords: "submission form switch registration",
+      },
+    ],
+  },
+  {
+    group: "Submission form",
+    items: [
+      {
+        label: "Form builder",
+        path: "form",
+        Icon: ClipboardList,
+        keywords: "questions submission entry",
+      },
+      { label: "Responses", path: "form/responses", Icon: Inbox, keywords: "submissions export" },
     ],
   },
   {
@@ -146,6 +165,26 @@ export const CONSOLE_NAV: { group: string; items: Item[] }[] = [
     ],
   },
 ];
+
+/** Sections that only mean something when people register (empty on form events). */
+const REGISTRATION_ONLY = new Set([
+  "participants",
+  "teams",
+  "checkin",
+  "submissions",
+  "referrals",
+  "content/eligibility",
+]);
+
+/** The sidebar for an event's entry mode: registration sections, or the form's. */
+export function consoleNavFor(entryMode: "registration" | "form" = "registration") {
+  if (entryMode === "form")
+    return CONSOLE_NAV.filter((g) => g.group !== "Registration").map((g) => ({
+      ...g,
+      items: g.items.filter((i) => !REGISTRATION_ONLY.has(i.path)),
+    }));
+  return CONSOLE_NAV.filter((g) => g.group !== "Submission form");
+}
 
 /** Whether the viewer can make changes in the console section at `path`. */
 export function canEditPath(path: string, permissions: readonly Permission[], isAdmin: boolean) {
@@ -166,6 +205,7 @@ export function ConsoleSidebar({
   permissions,
   isAdmin,
   counts = {},
+  entryMode = "registration",
 }: {
   base: string;
   orgHref: string;
@@ -175,6 +215,8 @@ export function ConsoleSidebar({
   isAdmin: boolean;
   /** Pending work per section path, shown as a count. */
   counts?: Record<string, number>;
+  /** Form events swap the registration sections for the form's. */
+  entryMode?: "registration" | "form";
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -183,18 +225,20 @@ export function ConsoleSidebar({
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const search = useRef<HTMLInputElement>(null);
 
+  const navGroups = useMemo(() => consoleNavFor(entryMode), [entryMode]);
   const href = (path: string) => (path ? `${base}/${path}` : base);
   // The longest matching path wins, so Emails isn't highlighted on Email automation.
   const activePath = useMemo(() => {
-    const matches = CONSOLE_NAV.flatMap((g) => g.items)
+    const matches = navGroups
+      .flatMap((g) => g.items)
       .map((i) => i.path)
       .filter((p) =>
         p ? pathname === href(p) || pathname.startsWith(`${href(p)}/`) : pathname === base,
       );
     return matches.sort((a, b) => b.length - a.length)[0];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, base]);
-  const activeGroup = CONSOLE_NAV.find((g) => g.items.some((i) => i.path === activePath))?.group;
+  }, [pathname, base, navGroups]);
+  const activeGroup = navGroups.find((g) => g.items.some((i) => i.path === activePath))?.group;
 
   useEffect(() => {
     try {
@@ -246,7 +290,7 @@ export function ConsoleSidebar({
 
   const q = query.trim().toLowerCase();
   const results = q
-    ? CONSOLE_NAV.flatMap((g) =>
+    ? navGroups.flatMap((g) =>
         g.items
           .filter((i) => `${i.label} ${g.group} ${i.keywords ?? ""}`.toLowerCase().includes(q))
           .map((i) => ({ ...i, group: g.group })),
@@ -342,7 +386,7 @@ export function ConsoleSidebar({
             <p className="text-subtle px-2.5 py-2 text-[13px]">Nothing matches “{query}”.</p>
           )
         ) : (
-          CONSOLE_NAV.map(({ group, items }) => {
+          navGroups.map(({ group, items }) => {
             const expanded = isOpen(group);
             const pending = items.reduce(
               (n, i) => n + (QUIET_COUNTS.has(i.path) ? 0 : (counts[i.path] ?? 0)),
