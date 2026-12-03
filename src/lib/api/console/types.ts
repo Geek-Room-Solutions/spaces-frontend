@@ -24,6 +24,7 @@ export type EventReview =
   | "approved"
   | "rejected";
 export type HackathonMode = "online" | "offline" | "hybrid";
+export type EntryMode = "registration" | "form";
 export type QuestionType = "text" | "textarea" | "url" | "select" | "number";
 
 export type ReviewRequest = {
@@ -81,6 +82,8 @@ export type HackathonRow = {
   dateLabel: string | null;
   registrationDeadline: Date | null;
   participation: "individual" | "team";
+  /** How builders take part: registering, or one response to the entry form. */
+  entryMode: EntryMode;
   teamMin: number;
   teamMax: number;
   capacity: number | null;

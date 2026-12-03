@@ -26,6 +26,7 @@ export function LocationFields({
   mode: controlled,
   onModeChange,
   strict = false,
+  platformOptional = false,
 }: {
   defaults?: {
     mode?: Mode;
@@ -40,6 +41,8 @@ export function LocationFields({
   onModeChange?: (mode: Mode | null) => void;
   /** New events: state and venue are required too. */
   strict?: boolean;
+  /** Imported events may not have announced their online platform yet. */
+  platformOptional?: boolean;
 }) {
   const [own, setOwn] = useState<Mode | null>(defaults.mode ?? null);
   const mode = controlled !== undefined ? controlled : own;
@@ -64,7 +67,7 @@ export function LocationFields({
         <Field
           label="Online platform"
           htmlFor="onlinePlatform"
-          required
+          required={!platformOptional}
           hint={
             mode === "hybrid"
               ? "Where the online rounds run."
@@ -76,7 +79,7 @@ export function LocationFields({
             name="onlinePlatform"
             list="platform-suggestions"
             maxLength={80}
-            required
+            required={!platformOptional}
             defaultValue={defaults.onlinePlatform ?? ""}
             placeholder="Discord"
           />

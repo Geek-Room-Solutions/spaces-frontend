@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -59,9 +59,14 @@ export default async function OrgHackathonsPage({
         description={`Every event in ${org.name}'s bucket, live or past. Open one to run registrations, teams, submissions and judging.`}
         actions={
           canCreate ? (
-            <ButtonLink href={`${base}/new`} variant="accent" size="sm">
-              <Plus className="size-3.5" /> New event
-            </ButtonLink>
+            <>
+              <ButtonLink href={`${base}/import`} variant="ghost" size="sm">
+                <Download className="size-3.5" /> Import event
+              </ButtonLink>
+              <ButtonLink href={`${base}/new`} variant="accent" size="sm">
+                <Plus className="size-3.5" /> New event
+              </ButtonLink>
+            </>
           ) : null
         }
       />

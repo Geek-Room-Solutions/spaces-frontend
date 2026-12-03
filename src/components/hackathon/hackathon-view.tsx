@@ -518,7 +518,7 @@ export function HackathonView({
                 {program.title}
               </p>
               <p className="text-subtle truncate text-[12px]">
-                {target.kind === "platform"
+                {target.kind === "platform" || target.kind === "form"
                   ? `Closes ${formatStamp(target.closesAt)}`
                   : (program.dateLabel ?? formatLongRange(program.startDate, program.endDate))}
               </p>
@@ -526,6 +526,7 @@ export function HackathonView({
             <RegisterButton
               target={target}
               slug={program.slug}
+              form={program.entryMode === "form"}
               size="sm"
               className="w-auto shrink-0"
             />
