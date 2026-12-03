@@ -67,6 +67,8 @@ export default async function RegisterPage({
   const [form] = await Promise.all([getRegistrationForm(slug), getSession()]);
   if (!form) notFound();
   const { program } = form;
+  // Form events take entries through their form, not registration.
+  if (program.entryMode === "form") redirect(`/hackathons/${slug}/submit`);
 
   const target = getRegistrationTarget(program);
   const here = `/hackathons/${slug}/register${code ? `?code=${encodeURIComponent(code)}` : ""}`;

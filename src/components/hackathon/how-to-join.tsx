@@ -19,19 +19,25 @@ export function joinSteps(program: Program): Step[] {
           body: `Registration runs on the organizer's site. Sign up there before ${deadline}.`,
           Icon: PenLine,
         }
-      : {
-          title: "Register",
-          body: `Sign in to Geek Space and fill in the short form before ${deadline}.`,
-          Icon: PenLine,
-        },
-    program.requireApproval
+      : program.entryMode === "form"
+        ? {
+            title: "Submit the form",
+            body: `Sign in to Geek Space and submit the entry form before ${deadline}. Each account submits once, so check your answers first.`,
+            Icon: PenLine,
+          }
+        : {
+            title: "Register",
+            body: `Sign in to Geek Space and fill in the short form before ${deadline}.`,
+            Icon: PenLine,
+          },
+    program.requireApproval && program.entryMode !== "form"
       ? {
           title: "Get approved",
           body: "The organizers review every application. You'll get an email and see the decision on your dashboard.",
           Icon: ClipboardCheck,
         }
       : null,
-    program.teamSize && target.kind !== "external"
+    program.teamSize && target.kind !== "external" && program.entryMode !== "form"
       ? {
           title: "Form your team",
           body:

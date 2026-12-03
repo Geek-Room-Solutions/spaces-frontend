@@ -79,6 +79,8 @@ export interface Program {
   organization?: { slug: string; name: string };
   status?: "draft" | "published" | "archived";
   participation?: "individual" | "team";
+  /** How builders take part: registering here, or one response to the organizer's form. */
+  entryMode?: "registration" | "form";
   /** ISO timestamp; registrations close at this point (defaults to the end date). */
   registrationDeadline?: string;
   requireApproval?: boolean;
@@ -150,6 +152,8 @@ export interface Program {
 export interface MyRegistration {
   signedIn: boolean;
   registration: { review: "pending" | "approved" | "rejected" | "waitlisted" } | null;
+  /** On form events: when this builder submitted the form (null until they do). */
+  submission?: { submittedAt: string } | null;
   /** Computed from the database just now, so it beats a cached page. */
   target: RegistrationTarget;
   /** Null when there are no rules, or the profile doesn't say enough to judge. */
