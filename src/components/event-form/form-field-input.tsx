@@ -15,7 +15,8 @@ type Props = {
   error?: string;
   /** Preview only: shows the question without making it part of a real form. */
   preview?: boolean;
-  /** Restores the builder's answer after a failed submit. */
+  allowClear?: boolean;
+  /** Prefills a saved answer or restores it after a failed submit. */
   defaultValue?: string | string[];
 };
 
@@ -24,7 +25,13 @@ type Props = {
  * the public form and the console builder's live preview, so organizers see exactly what
  * builders will.
  */
-export function FormFieldInput({ field, error, preview = false, defaultValue }: Props) {
+export function FormFieldInput({
+  field,
+  error,
+  preview = false,
+  allowClear = false,
+  defaultValue,
+}: Props) {
   const name = answerKey(field.id);
   const id = preview ? `preview-${field.id}` : name;
   const describedBy = [field.helpText ? `${id}-hint` : null, error ? `${id}-error` : null]
@@ -38,6 +45,7 @@ export function FormFieldInput({ field, error, preview = false, defaultValue }: 
     "aria-describedby": describedBy || undefined,
   };
   const single = typeof defaultValue === "string" ? defaultValue : undefined;
+  const canClear = allowClear && !field.required;
   const many = Array.isArray(defaultValue) ? defaultValue : single ? [single] : [];
 
   const heading =
@@ -82,10 +90,10 @@ export function FormFieldInput({ field, error, preview = false, defaultValue }: 
             className="mt-2"
             {...common}
             aria-label={field.label}
-            defaultValue={single ?? ""}
+            defaultValue={single && field.options.includes(single) ? single : ""}
           >
-            <option value="" disabled>
-              Choose one
+            <option value="" disabled={!canClear}>
+              {canClear ? "No answer" : "Choose one"}
             </option>
             {field.options.map((o) => (
               <option key={o} value={o}>
@@ -95,18 +103,18 @@ export function FormFieldInput({ field, error, preview = false, defaultValue }: 
           </GlassSelect>
         ) : (
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {field.options.map((o, i) => (
+            {(canClear ? [...field.options, ""] : field.options).map((o, i) => (
               <label key={o} className={choiceClass}>
                 <input
                   type="radio"
                   name={common.name}
                   value={o}
                   required={common.required}
-                  defaultChecked={single === o}
+                  defaultChecked={o ? single === o : !single || !field.options.includes(single)}
                   aria-describedby={i === 0 ? common["aria-describedby"] : undefined}
                   className="accent-orange mt-1 size-4 shrink-0"
                 />
-                <span className="min-w-0 break-words">{o}</span>
+                <span className="min-w-0 break-words">{o || "No answer"}</span>
               </label>
             ))}
           </div>
