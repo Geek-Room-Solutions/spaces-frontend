@@ -6,6 +6,7 @@ import {
   Clock,
   Globe2,
   Lock,
+  Pencil,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -32,7 +33,7 @@ const CLOSED_TEXT: Record<ClosedReason, string> = {
   ended: "This edition has wrapped, so the form no longer takes responses.",
   deadline: "The deadline for this form has passed.",
   paused:
-    "The organizers have paused new submissions for now. Check back soon, or reach out to them if you have questions.",
+    "The organizers have paused submissions for now. Check back soon, or reach out to them if you have questions.",
   full: "This form no longer takes responses.",
 };
 
@@ -64,20 +65,22 @@ function Notice({
 
 /**
  * The entry form of a form event: the event's banner, poster and name, then its questions.
- * Each account submits once; afterwards this page shows the submission, read-only.
+ * Each account submits once. Events that allow edits reuse this form for revisions.
  */
 export default async function SubmitPage({
   params,
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ submitted?: string }>;
+  searchParams: Promise<{ submitted?: string; edit?: string; updated?: string }>;
 }) {
   const { slug } = await params;
-  const { submitted } = await searchParams;
+  const { submitted, edit, updated } = await searchParams;
   const form = await getEventForm(slug);
   if (!form) notFound();
-  const { program, target, fields, response } = form;
+  const { program, target, fields, response, allowsResponseEdits } = form;
+  const canEdit = allowsResponseEdits && target.kind === "form" && fields.length > 0;
+  const editing = canEdit && edit === "1" && !!response;
   const here = `/hackathons/${slug}/submit`;
   // An open form needs an account (one response each); a closed one can explain itself.
   const session = target.kind === "form" ? await requireSession(here) : await getSession();
@@ -102,7 +105,9 @@ export default async function SubmitPage({
             </div>
           ) : null}
           <div className="min-w-0">
-            <p className="eyebrow">{response ? "Your submission" : "Submission form"}</p>
+            <p className="eyebrow">
+              {editing ? "Edit submission" : response ? "Your submission" : "Submission form"}
+            </p>
             <h1 className="text-paper mt-1.5 text-[clamp(1.75rem,5vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
               {program.title}
             </h1>
@@ -124,30 +129,52 @@ export default async function SubmitPage({
   );
 
   let body: ReactNode;
-  if (response) {
+  if (editing && response) {
+    body = (
+      <section className="surface mt-6 rounded-[28px] p-6 sm:p-8">
+        <EventSubmitForm
+          key={response.id}
+          slug={program.slug}
+          fields={fields}
+          eventTitle={program.title}
+          response={response}
+        />
+      </section>
+    );
+  } else if (response) {
     body = (
       <>
-        {submitted ? (
+        {submitted || updated ? (
           <div
             role="status"
             className="bg-success-soft text-success mt-6 flex items-start gap-3 rounded-[20px] px-5 py-4 text-[15px]"
           >
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
             <p>
-              <span className="font-semibold">Response submitted.</span> Thanks for taking part.
-              Your answers are below, and you can come back to them anytime.
+              <span className="font-semibold">
+                {updated ? "Changes saved." : "Response submitted."}
+              </span>{" "}
+              {updated ? "Your updated answers are below." : "Thanks for taking part."}
             </p>
           </div>
         ) : null}
         <section className="surface mt-6 rounded-[28px] p-6 sm:p-8">
           <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-5">
             <p className="text-paper flex items-center gap-2 font-semibold tracking-tight">
-              <Lock className="text-subtle size-4" /> Submitted, can&apos;t be edited
+              <CheckCircle2 className="text-subtle size-4" /> Submitted
             </p>
+            {canEdit ? (
+              <ButtonLink href={`${here}?edit=1`} variant="accent" size="sm">
+                <Pencil className="size-3.5" /> Edit submission
+              </ButtonLink>
+            ) : null}
             <p className="text-subtle flex items-center gap-1.5 text-[13px]">
               <Clock className="size-3.5" /> {formatStamp(response.submittedAt)} IST
             </p>
           </div>
+          {allowsResponseEdits && target.kind === "closed" ? (
+            <p className="text-muted mt-5 text-[13px]">{CLOSED_TEXT[target.reason]}</p>
+          ) : null}
           <AnswerList answers={response.answers} className="mt-5" />
         </section>
       </>
@@ -176,7 +203,12 @@ export default async function SubmitPage({
   } else {
     body = (
       <section className="surface mt-6 rounded-[28px] p-6 sm:p-8">
-        <EventSubmitForm slug={program.slug} fields={fields} eventTitle={program.title} />
+        <EventSubmitForm
+          slug={program.slug}
+          fields={fields}
+          eventTitle={program.title}
+          allowsResponseEdits={allowsResponseEdits}
+        />
       </section>
     );
   }
@@ -196,7 +228,7 @@ export default async function SubmitPage({
                 </>
               )}
             </p>
-            {target.kind === "form" && !response ? (
+            {target.kind === "form" && (!response || editing) ? (
               <p className="text-subtle">Closes {formatStamp(target.closesAt)} IST</p>
             ) : null}
           </div>

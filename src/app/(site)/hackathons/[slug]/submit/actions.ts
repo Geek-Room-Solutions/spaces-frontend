@@ -9,29 +9,38 @@ export type SubmitFormState = { error?: string; fieldErrors?: FieldErrors };
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
-/**
- * Sends the builder's one response. The API checks the session, that the form is open, every
- * answer, and that this account hasn't submitted before; the page then shows the submission.
- */
 export async function submitEventFormAction(
   _prev: SubmitFormState,
   formData: FormData,
 ): Promise<SubmitFormState> {
+  return saveEventForm(formData);
+}
+
+export async function updateEventFormAction(
+  responseId: string,
+  _prev: SubmitFormState,
+  formData: FormData,
+): Promise<SubmitFormState> {
+  return saveEventForm(formData, responseId);
+}
+
+async function saveEventForm(formData: FormData, responseId?: string): Promise<SubmitFormState> {
   const slug = formData.get("programSlug");
   if (typeof slug !== "string" || !SLUG.test(slug)) return { error: "Unknown event." };
   formData.delete("programSlug");
-  const result = await submit(
-    `/api/v1/programs/${encodeURIComponent(slug)}/form/responses`,
-    formData,
-  );
+
+  const path = `/api/v1/programs/${encodeURIComponent(slug)}/form/responses`;
+  const result = responseId
+    ? await submit(`${path}/${encodeURIComponent(responseId)}`, formData, { method: "PUT" })
+    : await submit(path, formData);
+  const here = `/hackathons/${slug}/submit`;
   if (!result.ok) {
-    // Already submitted (another tab, a double click): show what's on file.
-    if (result.status === 409) redirect(`/hackathons/${slug}/submit`);
+    if (!responseId && result.status === 409) redirect(here);
     return {
       error: result.error,
       ...(result.fieldErrors ? { fieldErrors: result.fieldErrors } : {}),
     };
   }
-  revalidatePath(`/hackathons/${slug}/submit`);
-  redirect(`/hackathons/${slug}/submit?submitted=1`);
+  revalidatePath(here);
+  redirect(`${here}?${responseId ? "updated" : "submitted"}=1`);
 }

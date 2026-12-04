@@ -14,6 +14,7 @@ export type EventForm = {
   target: RegistrationTarget;
   fields: FormField[];
   signedIn: boolean;
+  allowsResponseEdits: boolean;
   /** The signed-in builder's own response, without their account details. */
   response: FormResponse | null;
 };
