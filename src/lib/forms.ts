@@ -41,8 +41,12 @@ export type FormResponse = {
   id: string;
   hackathonId: string;
   submittedAt: string;
+  /** When an organizer last corrected the answers (null: never). */
+  editedAt?: string | null;
   answers: FormAnswer[];
   user?: Respondent;
+  /** The organizer who last corrected it (console only). */
+  editedBy?: string | null;
 };
 
 export type Respondent = { id: string; name: string; email: string; image: string | null };

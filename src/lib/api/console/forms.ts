@@ -21,9 +21,17 @@ export type FormResponsesPage = EventPage & {
   questions: number;
 };
 
-/** `GET …/form/responses/{id}`: one response with the respondent. */
+/**
+ * `GET …/form/responses/{id}`: one response with the respondent, and `fields`: the questions
+ * an organizer edits it against (those it answered, as asked, then questions added since).
+ */
 export type FormResponsePage = EventPage & {
-  response: Omit<FormResponse, "submittedAt"> & { submittedAt: Date; user: Respondent };
+  response: Omit<FormResponse, "submittedAt" | "editedAt"> & {
+    submittedAt: Date;
+    editedAt: Date | null;
+    user: Respondent;
+  };
+  fields: FormField[];
 };
 
 const signIn = (orgId: string, hackathonId: string, sub: string) =>
