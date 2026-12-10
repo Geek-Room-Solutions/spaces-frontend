@@ -42,6 +42,9 @@ function standardQuestions(h: { participation: "team" | "individual" }) {
     { label: "Full name and email", detail: "From their account" },
     { label: "Who they are", detail: "Student, working professional, founder or other" },
     { label: "College or company", detail: "Short text" },
+    { label: "Country they're based in", detail: "From a list" },
+    { label: "Gender", detail: '"Prefer not to say" counts as an answer' },
+    { label: "Phone", detail: "For event-day updates" },
     {
       label: "Year they graduate",
       detail: "Students only. Checked against your graduation-year limits, if you set any.",
@@ -55,6 +58,7 @@ function standardQuestions(h: { participation: "team" | "individual" }) {
     ...(h.participation === "team"
       ? [{ label: "Team", detail: "Create a team, join with a code, or go solo, with a team name" }]
       : []),
+    { label: "What they want to build", detail: "A sentence or two" },
     { label: "Accept the rules and code of conduct", detail: "Checkbox" },
   ];
 }
