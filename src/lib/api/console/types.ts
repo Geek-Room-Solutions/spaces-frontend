@@ -24,7 +24,6 @@ export type EventReview =
   | "approved"
   | "rejected";
 export type HackathonMode = "online" | "offline" | "hybrid";
-export type EntryMode = "registration" | "form";
 export type QuestionType = "text" | "textarea" | "url" | "select" | "number";
 
 export type ReviewRequest = {
@@ -83,7 +82,6 @@ export type HackathonRow = {
   registrationDeadline: Date | null;
   participation: "individual" | "team";
   /** How builders take part: registering, or one response to the entry form. */
-  entryMode: EntryMode;
   teamMin: number;
   teamMax: number;
   capacity: number | null;
@@ -149,17 +147,8 @@ export type PhaseRow = {
   position: number;
   createdAt: Date;
   updatedAt: Date;
-};
-
-export type SubmissionQuestionRow = {
-  id: string;
-  phaseId: string;
-  label: string;
-  helpText: string | null;
-  type: QuestionType;
-  required: boolean;
-  options: string[] | null;
-  position: number;
+  /** When participants could first see this round's decisions (null: not published). */
+  resultsPublishedAt?: Date | null;
 };
 
 export type RegistrationQuestionRow = {

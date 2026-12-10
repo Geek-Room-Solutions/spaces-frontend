@@ -36,7 +36,7 @@ import {
   type FormField,
 } from "@/lib/forms";
 import { cn } from "@/lib/utils";
-import { saveFormAction } from "@/server/console/actions/forms";
+import { saveRoundFieldsAction } from "@/server/console/actions/rounds";
 
 import { Checkbox, Field, Input } from "./ui";
 
@@ -125,16 +125,18 @@ function problemOf(d: Draft): string | null {
 }
 
 /**
- * The entry form builder: add questions, choose what each one takes, mark the required ones,
- * reorder and preview the whole form exactly as builders will see it. Nothing is stored
- * until "Save form"; leaving with unsaved changes asks first.
+ * A round form's question builder: add questions, choose what each one takes, mark the
+ * required ones, reorder and preview the whole form exactly as teams will see it. Nothing is
+ * stored until "Save questions"; leaving with unsaved changes asks first.
  */
 export function FormBuilder({
   hackathonId,
+  formId,
   fields,
   responses,
 }: {
   hackathonId: string;
+  formId: string;
   fields: FormField[];
   responses: number;
 }) {
@@ -201,8 +203,9 @@ export function FormBuilder({
       <div className={cn("min-w-0", tab === "preview" && "hidden xl:block")}>
         {responses > 0 ? (
           <p className="border-orange/30 bg-orange-soft text-paper mb-4 rounded-xl border px-4 py-3 text-[13px] leading-relaxed">
-            {responses === 1 ? "1 person has" : `${responses} people have`} already submitted. Their
-            answers are kept exactly as they sent them; changes here apply to new responses only.
+            {responses === 1 ? "1 team has" : `${responses} teams have`} already answered. Their
+            answers keep the questions exactly as they were asked; a team that edits its response
+            later answers the questions as they are then.
           </p>
         ) : null}
 
@@ -291,7 +294,7 @@ export function FormBuilder({
           <div className="border-line rounded-xl border border-dashed px-6 py-10 text-center">
             <p className="text-paper text-sm font-semibold">No questions yet</p>
             <p className="text-subtle mt-1 text-xs">
-              Pick what your first question takes. Builders answer them in this order.
+              Pick what your first question takes. Teams answer them in this order.
             </p>
           </div>
         )}
@@ -339,13 +342,13 @@ export function FormBuilder({
         </div>
 
         <ActionForm
-          action={saveFormAction}
-          hidden={{ hackathonId, fields: json }}
+          action={saveRoundFieldsAction}
+          hidden={{ hackathonId, formId, fields: json }}
           manualStatus
           className="border-line bg-ink-2 sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 border-t py-4"
         >
           <SubmitButton variant="accent" disabled={firstProblem !== -1}>
-            Save form
+            Save questions
           </SubmitButton>
           <FormStatus
             fallback={
@@ -367,7 +370,7 @@ export function FormBuilder({
             <div className="border-line flex items-center gap-2 border-b px-4 py-3">
               <Eye className="text-subtle size-4" />
               <p className="text-paper text-sm font-medium">Live preview</p>
-              <span className="text-subtle ml-auto text-xs">What builders see</span>
+              <span className="text-subtle ml-auto text-xs">What teams see</span>
             </div>
             <div className="max-h-[75vh] space-y-6 overflow-y-auto p-5" inert>
               {drafts.length ? (
@@ -526,8 +529,8 @@ function QuestionEditor({
             Options <span className="text-orange">*</span>
           </p>
           <p className="text-subtle mt-0.5 text-xs">
-            {d.type === "single_choice" ? "Builders pick one." : "Builders pick any number."} Press
-            Enter to add another.
+            {d.type === "single_choice" ? "Teams pick one." : "Teams pick any number."} Press Enter
+            to add another.
           </p>
           <ol ref={list} className="mt-2 space-y-2">
             {d.options.map((o, i) => (
@@ -581,8 +584,8 @@ function QuestionEditor({
         label="Required"
         hint={
           d.type === "checkbox"
-            ? "Builders must tick it to submit."
-            : "Builders can't submit without answering."
+            ? "Teams must tick it to submit."
+            : "Teams can't submit without answering."
         }
         checked={d.required}
         onChange={(e) => onChange({ required: e.currentTarget.checked })}

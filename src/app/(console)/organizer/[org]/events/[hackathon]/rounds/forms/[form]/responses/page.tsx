@@ -1,32 +1,33 @@
-import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ClickableRows } from "@/components/console/clickable-rows";
 import { RestrictedSection } from "@/components/console/restricted-section";
 import { ConsoleHeader, EmptyState, Input, Table, Th } from "@/components/console/ui";
-import { getFormResponses } from "@/lib/api/console/forms";
+import { getRoundResponses } from "@/lib/api/console/rounds";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Responses" };
 
-/** Everyone who submitted the entry form, newest first, searchable by name or email. */
-export default async function FormResponsesPage({
+/** Every team's answers to one round form, newest first, searchable by team, name or email. */
+export default async function RoundResponsesPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ org: string; hackathon: string }>;
+  params: Promise<{ org: string; hackathon: string; form: string }>;
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const { org, hackathon: id } = await params;
+  const { org, hackathon: id, form: formId } = await params;
   const { q, page: rawPage } = await searchParams;
-  const data = await getFormResponses(org, id, { q, page: rawPage });
+  const data = await getRoundResponses(org, id, formId, { q, page: rawPage });
   if (!data) return <RestrictedSection title="Responses" permission="participants" />;
-  const { responses, total, page, pageSize, questions } = data;
+  const { round, form, responses, total, page, pageSize } = data;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const base = consolePath(org, id, "form/responses");
+  const builder = consolePath(org, id, `rounds/forms/${form.id}`);
+  const base = `${builder}/responses`;
   const pageHref = (n: number) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
@@ -37,15 +38,21 @@ export default async function FormResponsesPage({
 
   return (
     <div className="space-y-6">
+      <Link
+        href={consolePath(org, id, "rounds")}
+        className="text-muted hover:text-paper inline-flex items-center gap-1.5 text-sm"
+      >
+        <ArrowLeft className="size-4" /> Rounds &amp; forms
+      </Link>
       <ConsoleHeader
-        title="Responses"
-        description={`${formatNumber(total)} ${q ? "matching" : "submitted"} · ${questions} ${
-          questions === 1 ? "question" : "questions"
+        title={`${form.title} · Responses`}
+        description={`${round.title} · ${formatNumber(total)} ${q ? "matching" : total === 1 ? "team answered" : "teams answered"} · ${form.questions} ${
+          form.questions === 1 ? "question" : "questions"
         } on the form`}
         actions={
           <>
             <Link
-              href={consolePath(org, id, "form")}
+              href={builder}
               className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
             >
               Edit form
@@ -66,7 +73,7 @@ export default async function FormResponsesPage({
           <Input
             name="q"
             defaultValue={q}
-            placeholder="Search by name or email"
+            placeholder="Search by team, name or email"
             aria-label="Search responses"
             className="pl-9"
             maxLength={200}
@@ -79,9 +86,10 @@ export default async function FormResponsesPage({
           <Table>
             <thead>
               <tr>
-                <Th>Name</Th>
-                <Th>Email</Th>
+                <Th>Team</Th>
+                <Th>Submitted by</Th>
                 <Th>Submitted</Th>
+                <Th>Last changed</Th>
                 <Th className="text-right">
                   <span className="sr-only">Open</span>
                 </Th>
@@ -90,10 +98,26 @@ export default async function FormResponsesPage({
             <tbody>
               {responses.map((r) => (
                 <tr key={r.id}>
-                  <td className="text-paper font-medium">{r.user.name}</td>
-                  <td className="text-muted">{r.user.email}</td>
+                  <td className="text-paper font-medium">
+                    {r.teamName ?? r.submittedBy?.name ?? "Solo"}
+                  </td>
+                  <td className="text-muted">
+                    {r.submittedBy ? (
+                      <>
+                        {r.submittedBy.name}
+                        <span className="text-subtle block text-xs">{r.submittedBy.email}</span>
+                      </>
+                    ) : (
+                      "Account deleted"
+                    )}
+                  </td>
                   <td className="text-muted whitespace-nowrap tabular-nums">
                     {formatStamp(r.submittedAt.toISOString())}
+                  </td>
+                  <td className="text-muted whitespace-nowrap tabular-nums">
+                    {r.updatedAt.getTime() - r.submittedAt.getTime() > 1000
+                      ? formatStamp(r.updatedAt.toISOString())
+                      : "—"}
                   </td>
                   <td className="text-right">
                     <Link
@@ -112,9 +136,9 @@ export default async function FormResponsesPage({
       ) : (
         <EmptyState title={q ? "No responses match" : "No responses yet"}>
           {q ? (
-            <p>Try another name or email.</p>
+            <p>Try another team, name or email.</p>
           ) : (
-            <p>Responses show up here as soon as builders submit the form.</p>
+            <p>Responses show up here as soon as teams submit the form.</p>
           )}
         </EmptyState>
       )}

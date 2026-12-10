@@ -36,7 +36,6 @@ export default async function HackathonConsoleLayout({
         permissions={access.permissions}
         isAdmin={isAdmin}
         counts={counts}
-        entryMode={access.hackathon.entryMode}
       />
       <div className="min-w-0 flex-1">
         <HackathonTopbar

@@ -9,6 +9,8 @@ export const PAGE_SIZE = 30;
 export const PROGRESS_STATES = [
   { value: "submitted", label: "Submitted" },
   { value: "not_submitted", label: "Not submitted" },
+  { value: "eligible", label: "Eligible" },
+  { value: "incomplete", label: "Forms incomplete" },
   { value: "awaiting", label: "Under review" },
   { value: "shortlisted", label: "Selected" },
   { value: "waitlisted", label: "Waitlisted" },
@@ -57,6 +59,10 @@ export type Round = {
   elimination: boolean;
   startsAt: Date;
   endsAt: Date;
+  /** The forms a team must answer to be eligible here. */
+  requiredForms: number;
+  /** When participants could first see this round's decisions (null: not published). */
+  resultsPublishedAt: Date | null;
 };
 
 /** A submission round with how many builders are in it, for the round sidebar. */

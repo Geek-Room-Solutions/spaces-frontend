@@ -3,13 +3,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { moveItemAction } from "@/server/console/actions/order";
 
-type Kind =
-  | "track"
-  | "resource"
-  | "registrationQuestion"
-  | "prize"
-  | "sponsor"
-  | "submissionQuestion";
+type Kind = "track" | "resource" | "registrationQuestion" | "prize" | "sponsor" | "roundForm";
 
 /** Up/down arrows that reorder an item within its list. */
 export function MoveButtons({

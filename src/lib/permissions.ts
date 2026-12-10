@@ -64,11 +64,13 @@ export function permissionForPath(path: string): Permission | "admin" | null {
   if (path === "communications/automation" || path.startsWith("communications/automation/"))
     return "communications_automation";
   if (path === "communications" || path.startsWith("communications/")) return "communications";
-  // Responses carry people's details; the form itself is program setup.
-  if (path === "form/responses" || path.startsWith("form/responses/")) return "participants";
+  // Responses carry people's details; the forms themselves are program setup.
+  if (/^rounds\/forms\/[^/]+\/responses(\/|$)/.test(path)) return "participants";
   const first = path.split("/")[0] ?? "";
   if (first === "content" || first === "certificates") return "content";
-  if (["phases", "tracks", "resources", "events", "people", "registration", "form"].includes(first))
+  if (
+    ["phases", "rounds", "tracks", "resources", "events", "people", "registration"].includes(first)
+  )
     return "program";
   if (["participants", "teams", "referrals", "checkin"].includes(first)) return "participants";
   if (first === "submissions" || first === "results") return "submissions";
