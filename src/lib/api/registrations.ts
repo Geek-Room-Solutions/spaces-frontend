@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { RegistrationTarget } from "@/lib/programs";
-import type { QuestionCondition } from "@/lib/registration-logic";
+import type { QuestionCondition, QuestionType } from "@/lib/registration-logic";
 import type { Gender } from "@/lib/validation/registration";
 import type { ParticipantRole, Program, ProgramMode } from "@/types/program";
 
@@ -121,7 +121,7 @@ export type RegistrationQuestion = {
   id: string;
   label: string;
   helpText: string | null;
-  type: "text" | "textarea" | "url" | "select" | "number";
+  type: QuestionType;
   required: boolean;
   options: string[];
   /** Ask only for some answers to an earlier question (or some roles); null = always. */

@@ -7,6 +7,7 @@ import type { ParticipantRow } from "@/lib/api/console/participants";
 import type { RegistrationQuestionRow } from "@/lib/api/console/types";
 import { countryName } from "@/lib/countries";
 import { formatStamp } from "@/lib/dates";
+import { splitChoices } from "@/lib/registration-logic";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
 
 const ROLE_LABEL: Record<string, string> = Object.fromEntries(
@@ -243,6 +244,8 @@ export function ParticipantProfile({
                   {answer ? (
                     q.type === "url" ? (
                       <ExternalLink href={answer}>{answer}</ExternalLink>
+                    ) : q.type === "multiselect" ? (
+                      splitChoices(answer).join(", ")
                     ) : (
                       answer
                     )

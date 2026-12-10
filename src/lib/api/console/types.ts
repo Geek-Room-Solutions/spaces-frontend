@@ -1,4 +1,4 @@
-import type { QuestionCondition } from "@/lib/registration-logic";
+import type { QuestionCondition, QuestionType } from "@/lib/registration-logic";
 import type { Permission } from "@/lib/permissions";
 import type {
   CityCode,
@@ -25,7 +25,7 @@ export type EventReview =
   | "approved"
   | "rejected";
 export type HackathonMode = "online" | "offline" | "hybrid";
-export type QuestionType = "text" | "textarea" | "url" | "select" | "number";
+export type { QuestionType };
 
 export type ReviewRequest = {
   audience: ("students" | "professionals" | "founders" | "everyone")[];
