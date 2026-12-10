@@ -1,12 +1,13 @@
-import { Eye, FileText, UserRound, UsersRound } from "lucide-react";
+import { Eye, FileText, MousePointerClick, UserRound, UsersRound } from "lucide-react";
 
 import { Funnel, HBars } from "@/components/console/charts";
 import { MetricTile } from "@/components/console/metric-tile";
 import { ConsoleHeader, Panel } from "@/components/console/ui";
-import { ActivityTimeline, Columns, Donut } from "@/components/console/viz";
+import { ActivityTimeline, Columns, Donut, Timeline } from "@/components/console/viz";
 import { foldSlices } from "@/lib/console/viz";
 import { CountryList, WorldMap } from "@/components/console/world-map";
 import { countryName } from "@/lib/countries";
+import { formatDay } from "@/lib/dates";
 import { formatNumber } from "@/lib/utils";
 import type { AnalyticsData } from "@/lib/api/console/dashboard";
 import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
@@ -42,6 +43,8 @@ export default async function AnalyticsPage({
     cities,
     countries,
     activity,
+    // Defaults keep the page working against an API from before visitor tracking.
+    traffic = [],
     demographics: d,
   } = await consoleGet<AnalyticsData>(hackathonApiPath(id, "/analytics"), {
     query: { orgId: org },
@@ -60,6 +63,20 @@ export default async function AnalyticsPage({
     (best, x) => (!best || x.participants > best.participants ? x : best),
     null,
   );
+
+  // Page traffic: impressions and the people behind them, with the registrations they led to.
+  // (Colours are the --viz-* tokens; viz.tsx is a client module, so its VIZ array can't be
+  // read here on the server.)
+  const trafficSeries = [
+    { key: "views", label: "Impressions", color: "var(--viz-1)" },
+    { key: "visitors", label: "Unique visitors", color: "var(--viz-2)" },
+    { key: "registered", label: "Registered", color: "var(--viz-3)" },
+  ] as const;
+  const busiest = traffic.reduce<(typeof traffic)[number] | null>(
+    (best, x) => (!best || x.visitors > best.visitors ? x : best),
+    null,
+  );
+  const since = stats.trackedSince ? formatDay(stats.trackedSince) : null;
 
   const genders = foldSlices(
     d.genders.map((g) => ({ label: GENDER[g.key] ?? g.key, value: g.value })),
@@ -88,12 +105,18 @@ export default async function AnalyticsPage({
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <MetricTile
           icon={<Eye />}
-          label="Views"
+          label="Impressions"
           value={formatNumber(stats.views)}
-          hint={`${stats.conversion}% registered`}
+          hint="Event page opens"
+        />
+        <MetricTile
+          icon={<MousePointerClick />}
+          label="Unique visitors"
+          value={formatNumber(stats.visitors ?? 0)}
+          hint={since ? `${stats.conversion}% registered` : "From the next visit"}
         />
         <MetricTile
           icon={<UserRound />}
@@ -118,6 +141,23 @@ export default async function AnalyticsPage({
           hint={`${stats.submissionRate}% of entries`}
         />
       </div>
+
+      <Panel
+        title="Event page traffic"
+        description={
+          since
+            ? busiest?.visitors
+              ? `Impressions and unique visitors per day since ${since} · busiest day ${dateShort(busiest.day)} with ${formatNumber(busiest.visitors)} visitors`
+              : `Impressions and unique visitors per day since ${since}`
+            : "Impressions and unique visitors per day appear here from the next visit to the event page"
+        }
+      >
+        <Timeline
+          data={traffic}
+          series={trafficSeries}
+          label="Impressions, unique visitors and registrations per day"
+        />
+      </Panel>
 
       <Panel
         title="Activity timeline"

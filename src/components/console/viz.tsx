@@ -122,13 +122,16 @@ export function Donut({
 
 /* ------------------------------------------------------------- Timeline */
 
-type Day = { day: string; participants: number; teams: number; submissions: number };
-const SERIES = [
+/** One line of a timeline: which numeric field of each day it plots. */
+export type TimelineSeries<K extends string> = { key: K; label: string; color: string };
+type Day<K extends string> = { day: string } & Record<K, number>;
+
+const ACTIVITY = [
   { key: "participants", label: "Participants", color: VIZ[0]! },
   { key: "teams", label: "Teams", color: VIZ[1]! },
   { key: "submissions", label: "Submissions", color: VIZ[2]! },
 ] as const;
-type SeriesKey = (typeof SERIES)[number]["key"];
+type ActivityKey = (typeof ACTIVITY)[number]["key"];
 
 const short = (day: string) =>
   new Date(`${day}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -159,9 +162,37 @@ function smooth(points: [number, number][]) {
  * New participants, teams and submissions per day, as soft areas with a crosshair tooltip.
  * The tabs show one series or all three on the same axis (they're all daily counts).
  */
-export function ActivityTimeline({ data, teams = true }: { data: Day[]; teams?: boolean }) {
-  const series = SERIES.filter((s) => teams || s.key !== "teams");
-  const [only, setOnly] = useState<SeriesKey | "all">("all");
+export function ActivityTimeline({
+  data,
+  teams = true,
+}: {
+  data: Day<ActivityKey>[];
+  teams?: boolean;
+}) {
+  return (
+    <Timeline
+      data={data}
+      series={ACTIVITY.filter((s) => teams || s.key !== "teams")}
+      label="New participants, teams and submissions per day"
+    />
+  );
+}
+
+/**
+ * Daily counts as soft areas with a crosshair tooltip, any number of series on one axis.
+ * The legend totals each series; the tabs show one series or all of them.
+ */
+export function Timeline<K extends string>({
+  data,
+  series,
+  label,
+}: {
+  data: Day<K>[];
+  series: readonly TimelineSeries<K>[];
+  /** Accessible name of the chart. */
+  label: string;
+}) {
+  const [only, setOnly] = useState<K | "all">("all");
   const [hover, setHover] = useState<number | null>(null);
   const gid = useId().replace(/:/g, "");
   const shown = only === "all" ? series : series.filter((s) => s.key === only);
@@ -247,7 +278,7 @@ export function ActivityTimeline({ data, teams = true }: { data: Day[]; teams?: 
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full touch-none overflow-visible"
           role="img"
-          aria-label="New participants, teams and submissions per day"
+          aria-label={label}
           onPointerMove={onMove}
           onPointerLeave={() => setHover(null)}
         >

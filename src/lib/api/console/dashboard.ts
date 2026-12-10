@@ -42,10 +42,19 @@ export type HackathonSummary = {
 
 /** getDashboardStats. */
 export type DashboardStats = {
+  /** Every page view of the public event page (impressions), all time. */
   views: number;
+  /** Unique visitors (distinct browsers) since `trackedSince`. */
+  visitors: number;
+  /** IST day unique visitors were first counted (`YYYY-MM-DD`), or null before any. */
+  trackedSince: string | null;
   participants: number;
   teams: number;
   submissions: number;
+  /**
+   * Registrations out of unique visitors (since `trackedSince`), in %; out of page views for
+   * events from before visitor tracking.
+   */
   conversion: number;
   submissionRate: number;
   /** Teams plus solo builders: who could submit. */
@@ -111,6 +120,11 @@ export type AnalyticsData = {
   countries: { code: string | null; value: number }[];
   /** New participants, teams and submissions per IST day, oldest first. */
   activity: { day: string; participants: number; teams: number; submissions: number }[];
+  /**
+   * Page views, unique visitors and registrations per IST day, oldest first, from the first
+   * counted visit (at least 14 days). Days before visitor tracking carry registrations only.
+   */
+  traffic: { day: string; views: number; visitors: number; registered: number }[];
   demographics: {
     genders: { key: string; value: number }[];
     years: { key: string; value: number }[];
