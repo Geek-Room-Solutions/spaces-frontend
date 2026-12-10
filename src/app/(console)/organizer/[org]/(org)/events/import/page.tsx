@@ -22,7 +22,7 @@ export default async function ImportEventPage({ params }: { params: Promise<{ or
     <div className="max-w-4xl">
       <ConsoleHeader
         title="Import an event"
-        description={`For an event already announced elsewhere. Fill in its details, then choose whether people register on Geek Space or answer your form. It's saved as a draft under ${org.name}.`}
+        description={`For an event already announced elsewhere. Fill in its details, then choose whether people register on Spaces or answer your form. It's saved as a draft under ${org.name}.`}
       />
       <div className="mt-8">
         <ImportEventForm orgId={org.id} defaultEmail={defaultEmail} />

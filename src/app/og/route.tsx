@@ -4,7 +4,7 @@ import { SLASH_PATH } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 
 /**
- * 1200×630 social card: the page title on the light Geek Space backdrop. Output depends only on
+ * 1200×630 social card: the page title on the light Spaces backdrop. Output depends only on
  * the query string, so CDNs and link-preview bots cache it for good.
  */
 export function GET(request: Request) {

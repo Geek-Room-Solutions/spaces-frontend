@@ -6,7 +6,7 @@ export const privacyPolicy: LegalDoc = {
   title: "Privacy Policy",
   updated: "2026-10-17",
   intro:
-    "This policy explains what information Geek Room collects when you use Geek Space, its program platform, how we use it and the choices you have. By using the platform you agree to this policy.",
+    "This policy explains what information Geek Room collects when you use Spaces, its program platform, how we use it and the choices you have. By using the platform you agree to this policy.",
   sections: [
     {
       title: "Information we collect",
@@ -70,7 +70,7 @@ export const termsAndConditions: LegalDoc = {
   title: "Terms & Conditions",
   updated: "2026-10-17",
   intro:
-    "These terms govern your use of Geek Space, the Geek Room program platform, including browsing, creating an account and taking part in programs. By using the platform you agree to them.",
+    "These terms govern your use of Spaces, the Geek Room program platform, including browsing, creating an account and taking part in programs. By using the platform you agree to them.",
   sections: [
     {
       title: "Eligibility and accounts",

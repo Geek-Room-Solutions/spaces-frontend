@@ -22,11 +22,9 @@ export function Footer() {
         <div className="surface rounded-[32px] p-8 sm:p-12">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_repeat(3,1fr)]">
             <div className="max-w-sm">
-              <Link href="/" className="flex items-center gap-2.5" aria-label="Geek Space home">
+              <Link href="/" className="flex items-center gap-2.5" aria-label="Spaces home">
                 <LogoMark className="h-7" />
-                <span className="text-paper text-lg font-semibold tracking-[-0.02em]">
-                  Geek Space
-                </span>
+                <span className="text-paper text-lg font-semibold tracking-[-0.02em]">Spaces</span>
               </Link>
               <p className="text-muted mt-5 text-[15px] leading-relaxed">
                 A global builder community and program platform: hackathons, meetups, workshops,
@@ -103,7 +101,7 @@ export function Footer() {
         aria-hidden="true"
         className="pointer-events-none mt-4 -mb-[0.2em] bg-[linear-gradient(to_bottom,var(--gr-line-strong),transparent_85%)] bg-clip-text text-center text-[min(17vw,20rem)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
       >
-        Geek Space
+        Spaces
       </p>
     </footer>
   );

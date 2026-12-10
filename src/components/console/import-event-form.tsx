@@ -32,7 +32,7 @@ const ENTRY: { value: Entry; title: string; text: string; Icon: typeof UserPlus 
   {
     value: "registration",
     title: "Start registration",
-    text: "Anyone can register on Geek Space with their profile and team. You review, email and check them in from the console.",
+    text: "Anyone can register on Spaces with their profile and team. You review, email and check them in from the console.",
     Icon: UserPlus,
   },
   {

@@ -25,7 +25,7 @@ const base = pageMetadata({
 
 export const metadata: Metadata = {
   ...base,
-  // The home page keeps the full brand title instead of "<page> | Geek Space".
+  // The home page keeps the full brand title instead of "<page> | Spaces".
   title: {
     absolute: `${siteConfig.name} by ${siteConfig.organization}: Hackathons, Programs & Builder Community`,
   },

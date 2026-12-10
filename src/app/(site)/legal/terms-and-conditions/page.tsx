@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "The terms that govern your use of Geek Space and Geek Room programs.",
+  description: "The terms that govern your use of Spaces and Geek Room programs.",
   path: "/legal/terms-and-conditions",
   eyebrow: "Legal",
 });

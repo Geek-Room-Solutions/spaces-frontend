@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.shortName,
   keywords: [
-    "Geek Space",
-    "Geekspace",
+    "Spaces",
+    "Spaces by Geek Room",
     "Geek Room",
     "hackathon",
     "hackathons India",

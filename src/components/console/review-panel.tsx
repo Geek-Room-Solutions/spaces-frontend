@@ -69,7 +69,7 @@ export function ReviewPanel({
   return (
     <Panel
       title="Platform review"
-      description="The Geek Space team reviews every hosted event before it's listed on the platform."
+      description="The Spaces team reviews every hosted event before it's listed on the platform."
     >
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={badge.tone}>{badge.label}</Badge>
@@ -109,7 +109,7 @@ export function ReviewPanel({
       {h.review === "rejected" ? (
         <p className="text-muted mt-3 text-sm">
           This event can&apos;t be listed right now. Reply to the review email if you&apos;d like it
-          reconsidered; the Geek Space team can reopen it for you to resubmit.
+          reconsidered; the Spaces team can reopen it for you to resubmit.
         </p>
       ) : null}
 
@@ -129,7 +129,7 @@ export function ReviewPanel({
             <Check className="text-success size-3.5" /> Request sent
           </span>
           <span className="text-subtle inline-flex items-center gap-1.5 text-xs">
-            <Lock className="size-3" /> Locked until the Geek Space team responds.
+            <Lock className="size-3" /> Locked until the Spaces team responds.
           </span>
         </div>
       ) : null}

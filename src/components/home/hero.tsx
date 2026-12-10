@@ -32,8 +32,8 @@ export function Hero() {
         </h1>
 
         <p className="text-muted animate-fade-up mt-7 max-w-2xl text-lg leading-relaxed tracking-[-0.01em] text-pretty [animation-delay:160ms] sm:text-xl">
-          Geek Space is Geek Room&apos;s home for hackathons, meetups, workshops, sessions and
-          hiring challenges. One account for every event, individually or with your team.
+          Spaces is Geek Room&apos;s home for hackathons, meetups, workshops, sessions and hiring
+          challenges. One account for every event, individually or with your team.
         </p>
 
         <div className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">

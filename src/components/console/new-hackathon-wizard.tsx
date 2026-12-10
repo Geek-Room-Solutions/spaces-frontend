@@ -867,7 +867,7 @@ function WizardForm({
           <p className="text-muted text-sm">
             It starts as a <strong className="text-paper">draft</strong> with a registration phase,
             and a final submission round with standard questions. Edit everything, then submit it
-            for review. It&apos;s listed once the Geek Space team approves it.
+            for review. It&apos;s listed once the Spaces team approves it.
           </p>
         </fieldset>
 
