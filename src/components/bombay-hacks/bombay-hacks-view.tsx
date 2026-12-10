@@ -173,7 +173,17 @@ export function BombayHacksView({
       ? `${program.teamSize.max}`
       : `${program.teamSize.min}–${program.teamSize.max}`
     : null;
+  // Everyone registered, each team member counted.
   const joined = registrations ?? program.registered;
+  const open = target.kind === "platform";
+  // The departure board announces the head count too.
+  const messages = joined
+    ? [
+        boardMessages[0],
+        `${joined.toLocaleString("en-IN")} BUILDERS ABOARD`,
+        ...boardMessages.slice(1),
+      ]
+    : boardMessages;
   let sectionNo = 0;
   const no = () => String(++sectionNo).padStart(2, "0");
 
@@ -299,6 +309,22 @@ export function BombayHacksView({
 
               <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-4 [animation-delay:380ms]">
                 {register("lg", primary)}
+                {joined ? (
+                  <p className="bh-sticker inline-flex items-baseline gap-2 border-2 border-[#0e0e0e] bg-[#fff8e1] px-4 py-2 text-[#0e0e0e]">
+                    <span className="bh-display text-[1.9rem] leading-none tabular-nums">
+                      {joined.toLocaleString("en-IN")}
+                    </span>
+                    <span className="bh-mono text-[11px] leading-tight">
+                      {joined === 1 ? "bhidu" : "bhidus"} already aboard
+                      {open ? (
+                        <>
+                          <br />
+                          <span className="text-[#ff2e93]">Chal, tu bhi aa.</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </p>
+                ) : null}
                 <a
                   href="#mumbai"
                   className="bh-mono inline-flex min-h-12 items-center gap-2 border-2 border-[#fff8e1]/30 px-5 text-[12px] text-[#fff8e1]/85 transition-colors hover:border-[#ffd400] hover:text-[#ffd400]"
@@ -333,7 +359,7 @@ export function BombayHacksView({
         {/* Departure board. */}
         <Container className="relative mt-12 pb-6">
           <div className="border-2 border-[#ffd400] bg-[#121212] shadow-[8px_8px_0_#ff2e93]">
-            <LedBoard messages={boardMessages} className="m-3 rounded-none sm:m-4" />
+            <LedBoard messages={messages} className="m-3 rounded-none sm:m-4" />
             <div className="grid grid-cols-1 gap-px bg-[#ffd400]/20 lg:grid-cols-[auto_1fr]">
               <div className="bg-[#121212] p-5 sm:p-7">
                 {countdown && !preview ? (
