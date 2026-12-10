@@ -109,6 +109,13 @@ export const perks = [
   { label: "Prizes", note: "Announcing soon" },
 ] as const;
 
+/** ICIT's numbers, shown on its co-organiser card like Geek Room's impact stats. */
+export const icitStats = [
+  { value: "1L+", label: "Students" },
+  { value: "30+", label: "Branches" },
+  { value: "5", label: "University tie-ups" },
+] as const;
+
 export const venue = {
   name: "BLA Business Park",
   area: "Goregaon East, Mumbai",

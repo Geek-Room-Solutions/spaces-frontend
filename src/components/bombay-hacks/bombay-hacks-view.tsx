@@ -40,6 +40,7 @@ import {
   audiences,
   boardMessages,
   bombaySections,
+  icitStats,
   perks,
   stations,
   tourStops,
@@ -635,17 +636,29 @@ export function BombayHacksView({
                   ))}
                 </dl>
               </div>
-              <div className="flex items-center gap-5 border-2 border-dashed border-[#ffd400]/40 p-6">
-                <Image
-                  src="/images/programs/bombay-hacks/icit.png"
-                  alt="ICIT India"
-                  width={1303}
-                  height={753}
-                  className="h-16 w-auto shrink-0"
-                />
-                <p className="text-muted text-[15px] leading-relaxed">
-                  Co-organising Bombay Hacks with Geek Room.
-                </p>
+              <div className="border-2 border-dashed border-[#ffd400]/40 p-6 sm:p-7">
+                <div className="flex items-center gap-5">
+                  <Image
+                    src="/images/programs/bombay-hacks/icit.png"
+                    alt="ICIT India"
+                    width={1303}
+                    height={753}
+                    className="h-16 w-auto shrink-0"
+                  />
+                  <p className="text-muted text-[15px] leading-relaxed">
+                    Co-organising Bombay Hacks with Geek Room.
+                  </p>
+                </div>
+                <dl className="mt-7 grid grid-cols-3 gap-x-4">
+                  {icitStats.map((s) => (
+                    <div key={s.label} className="flex flex-col">
+                      <dt className="text-subtle order-2 mt-1.5 text-[13px] leading-snug">
+                        {s.label}
+                      </dt>
+                      <dd className="bh-display text-[2.4rem] text-[#ffd400]">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
           </div>
