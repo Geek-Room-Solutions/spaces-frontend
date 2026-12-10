@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { RegistrationTarget } from "@/lib/programs";
+import type { QuestionCondition } from "@/lib/registration-logic";
 import type { Gender } from "@/lib/validation/registration";
 import type { ParticipantRole, Program, ProgramMode } from "@/types/program";
 
@@ -67,6 +68,9 @@ export type UserRegistration = {
   country: string | null;
   phone: string | null;
   graduationYear: number | null;
+  /** What a working professional gave when registering. */
+  jobTitle: string | null;
+  experienceYears: number | null;
   motivation: string | null;
   answers: Answers;
   referral: string | null;
@@ -120,6 +124,8 @@ export type RegistrationQuestion = {
   type: "text" | "textarea" | "url" | "select" | "number";
   required: boolean;
   options: string[];
+  /** Ask only for some answers to an earlier question (or some roles); null = always. */
+  showIf: QuestionCondition | null;
 };
 
 /** `GET /programs/{slug}/registration-form`; the last fields are defaults unless relevant. */

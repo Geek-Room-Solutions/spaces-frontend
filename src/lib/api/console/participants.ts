@@ -36,7 +36,10 @@ export type ParticipantRow = {
   teamName: string | null;
   checkedInAt: Date | null;
   graduationYear: number | null;
+  /** The designation given at registration, else the profile's job title. */
   jobTitle: string | null;
+  /** A working professional's years of experience, from registration. */
+  experienceYears: number | null;
   skills: string[];
   city: string | null;
   country: string | null;

@@ -391,6 +391,7 @@ export default async function ProfilePage() {
                   degree={user.degree}
                   graduationYear={user.graduationYear}
                   jobTitle={user.jobTitle}
+                  experienceYears={user.experienceYears}
                 />
               </SettingsSection>
 

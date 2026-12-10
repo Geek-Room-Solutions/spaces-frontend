@@ -7,19 +7,24 @@ import { graduationYears } from "@/lib/profile";
 import { PARTICIPANT_ROLES } from "@/lib/validation/registration";
 import type { ParticipantRole } from "@/types/program";
 
-/** "What do you do?" plus the fields that apply to it: college details or a job title. */
+/**
+ * "What do you do?" plus the fields that apply to it: college details, or a job title and
+ * years of experience. Registration forms start from these.
+ */
 export function RoleFields({
   role: initial,
   organisation,
   degree,
   graduationYear,
   jobTitle,
+  experienceYears,
 }: {
   role?: ParticipantRole | null;
   organisation?: string | null;
   degree?: string | null;
   graduationYear?: number | null;
   jobTitle?: string | null;
+  experienceYears?: number | null;
 }) {
   const [role, setRole] = useState(initial ?? "");
   const student = role === "student";
@@ -62,9 +67,23 @@ export function RoleFields({
           </Field>
         </>
       ) : (
-        <Field label="Job title" htmlFor="jobTitle" hint="e.g. Backend engineer, Co-founder">
-          <Input id="jobTitle" name="jobTitle" defaultValue={jobTitle ?? ""} maxLength={80} />
-        </Field>
+        <>
+          <Field label="Job title" htmlFor="jobTitle" hint="e.g. Backend engineer, Co-founder">
+            <Input id="jobTitle" name="jobTitle" defaultValue={jobTitle ?? ""} maxLength={80} />
+          </Field>
+          <Field label="Years of experience" htmlFor="experienceYears" hint="Whole years, 0 to 60">
+            <Input
+              id="experienceYears"
+              name="experienceYears"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={60}
+              step={1}
+              defaultValue={experienceYears ?? ""}
+            />
+          </Field>
+        </>
       )}
     </div>
   );
