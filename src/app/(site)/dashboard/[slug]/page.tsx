@@ -8,11 +8,13 @@ import { MentorsPanel } from "@/components/event-dashboard/mentors-panel";
 import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
 import { PanelNotice } from "@/components/event-dashboard/panel-notice";
 import { SessionsPanel } from "@/components/event-dashboard/sessions-panel";
+import { CurrentRoundCard } from "@/components/event-dashboard/current-round-card";
+import { RoundsPanel } from "@/components/event-dashboard/rounds-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
-import { SubmissionPanel } from "@/components/event-dashboard/submission-panel";
 import { parseDashboardTab } from "@/components/event-dashboard/tabs";
 import { TeamPanel } from "@/components/event-dashboard/team-panel";
 import { Container } from "@/components/ui/container";
+import { getRoundProgress } from "@/lib/api/forms";
 import { getEventDashboard } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -53,6 +55,9 @@ export default async function EventDashboardPage({
   const data = await getEventDashboard(slug, tab);
   if (!data) notFound();
   if (!data.registration) redirect(`/hackathons/${slug}`);
+  // The rounds: where the team is, what it still has to submit, published results.
+  const progress =
+    tab === "overview" || tab === "submissions" ? await getRoundProgress(slug) : null;
 
   const h = data.hackathon;
   const review = REVIEW[data.registration.review];
@@ -95,7 +100,12 @@ export default async function EventDashboardPage({
             </div>
 
             <div className="mt-6">
-              {tab === "overview" ? <OverviewPanel data={data} now={now} /> : null}
+              {tab === "overview" ? (
+                <div className="space-y-6">
+                  {progress ? <CurrentRoundCard slug={slug} progress={progress} /> : null}
+                  <OverviewPanel data={data} now={now} />
+                </div>
+              ) : null}
 
               {tab === "team" ? (
                 <TeamPanel
@@ -110,7 +120,9 @@ export default async function EventDashboardPage({
                 />
               ) : null}
 
-              {tab === "submissions" ? <SubmissionPanel data={data} now={now} /> : null}
+              {tab === "submissions" && progress ? (
+                <RoundsPanel slug={slug} progress={progress} />
+              ) : null}
 
               {(tab === "mentors" || tab === "events") && !approved ? (
                 <PanelNotice Icon={Lock} title="Opens once you're approved">

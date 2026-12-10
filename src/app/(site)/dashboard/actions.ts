@@ -78,20 +78,3 @@ export async function chooseTrackAction(_: DashboardActionState, formData: FormD
   const trackId = String(formData.get("trackId") ?? "");
   return run(formData.get("programSlug"), "/team/track", { trackId }, "PUT");
 }
-
-export async function submitAction(_: DashboardActionState, formData: FormData) {
-  const phaseId = z.string().min(1).safeParse(formData.get("phaseId"));
-  const title = z
-    .string()
-    .trim()
-    .min(2, "Give your project a title")
-    .max(120)
-    .safeParse(formData.get("title"));
-  if (!phaseId.success) return { error: "Unknown phase." };
-  if (!title.success) return { error: title.error.issues[0]?.message };
-  const body: Record<string, string> = { phaseId: phaseId.data, title: title.data };
-  for (const [key, value] of formData) {
-    if (key.startsWith("q_") && typeof value === "string") body[key] = value;
-  }
-  return run(formData.get("programSlug"), "/submissions", body);
-}

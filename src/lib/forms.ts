@@ -1,7 +1,7 @@
 /**
- * Event entry forms: the question types an organizer can use and what builders answer.
- * Shared by the console builder, the public form and the response views; the API repeats
- * every rule (internal/modules/eventforms).
+ * Round forms: the question types an organizer can use and what teams answer. Shared by the
+ * console builder, the participant's form and the response views; the API repeats every rule
+ * (internal/modules/roundforms).
  */
 
 export const FIELD_TYPES = [
@@ -37,14 +37,18 @@ export type FormAnswer = {
   value: string | string[] | boolean | null;
 };
 
+/** A team's answers to a round form. The console also gets who sent it and who edited it. */
 export type FormResponse = {
   id: string;
-  hackathonId: string;
+  formId: string;
+  phaseId: string;
   submittedAt: string;
+  updatedAt: string;
   /** When an organizer last corrected the answers (null: never). */
-  editedAt?: string | null;
+  editedAt: string | null;
   answers: FormAnswer[];
-  user?: Respondent;
+  teamName?: string | null;
+  submittedBy?: Respondent | null;
   /** The organizer who last corrected it (console only). */
   editedBy?: string | null;
 };

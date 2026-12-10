@@ -11,16 +11,15 @@ import {
 } from "react";
 
 import {
-  submitEventFormAction,
-  updateEventFormAction,
-  type SubmitFormState,
-} from "@/app/(site)/hackathons/[slug]/submit/actions";
+  saveRoundFormAction,
+  type RoundFormState,
+} from "@/app/(site)/dashboard/[slug]/forms/[form]/actions";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { answerKey, type FormField, type FormResponse } from "@/lib/forms";
 
 import { FormFieldInput } from "./form-field-input";
 
-/** What the builder filled in, so a failed submit can put it back. */
+/** What the team filled in, so a failed save can put it back. */
 type Draft = Record<string, string | string[]>;
 
 function readDraft(data: FormData): Draft {
@@ -33,21 +32,31 @@ function readDraft(data: FormData): Draft {
   return out;
 }
 
-export function EventSubmitForm({
+/**
+ * A round form for the team to answer, or to change while it is open. The first submission
+ * asks for a confirmation that names the team; edits save directly.
+ */
+export function RoundFormFill({
   slug,
+  formId,
+  formTitle,
   fields,
-  eventTitle,
-  allowsResponseEdits = false,
   response,
+  teamName,
+  solo,
+  cancelHref,
 }: {
   slug: string;
+  formId: string;
+  formTitle: string;
   fields: FormField[];
-  eventTitle: string;
-  allowsResponseEdits?: boolean;
-  response?: FormResponse;
+  response?: FormResponse | null;
+  teamName: string;
+  solo: boolean;
+  cancelHref: string;
 }) {
-  const [state, run, pending] = useActionState<SubmitFormState, FormData>(
-    response ? updateEventFormAction.bind(null, response.id) : submitEventFormAction,
+  const [state, run, pending] = useActionState<RoundFormState, FormData>(
+    saveRoundFormAction.bind(null, slug, formId),
     {},
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -63,10 +72,11 @@ export function EventSubmitForm({
     }
     return values;
   });
-  // Remounts the fields with the restored answers after a failed submit.
+  // Remounts the fields with the restored answers after a failed save.
   const [attempt, setAttempt] = useState(0);
+  const editing = !!response;
 
-  // Bring the first problem into view after a failed submit.
+  // Bring the first problem into view after a failed save.
   useEffect(() => {
     if (!state.fieldErrors) return;
     const first = fields.find((f) => state.fieldErrors?.[answerKey(f.id)]?.length);
@@ -80,13 +90,9 @@ export function EventSubmitForm({
 
   const review = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    if (!form.reportValidity()) return;
-    if (response) {
-      confirm();
-    } else {
-      dialogRef.current?.showModal();
-    }
+    if (!e.currentTarget.reportValidity()) return;
+    if (editing) confirm();
+    else dialogRef.current?.showModal();
   };
 
   const confirm = () => {
@@ -101,17 +107,18 @@ export function EventSubmitForm({
     });
   };
 
+  const who = solo ? "you" : `team ${teamName}`;
+
   return (
     <>
       <form ref={formRef} onSubmit={review} className="space-y-7" aria-describedby="form-note">
-        <input type="hidden" name="programSlug" value={slug} />
         {fields.map((f) => (
           <FormFieldInput
             key={`${f.id}-${attempt}`}
             field={f}
             error={state.fieldErrors?.[answerKey(f.id)]?.[0]}
             defaultValue={draft[answerKey(f.id)]}
-            allowClear={!!response}
+            allowClear={editing}
           />
         ))}
 
@@ -126,39 +133,36 @@ export function EventSubmitForm({
 
         <div className="border-line flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p id="form-note" className="text-subtle text-[13px] leading-relaxed sm:max-w-sm">
-            <span className="text-orange">*</span> Required.
-            {!response &&
-              (allowsResponseEdits
-                ? " You can edit your answers while submissions are open."
-                : " You can submit this form once, and your answers are final.")}
+            <span className="text-orange">*</span> Required.{" "}
+            {solo
+              ? "You can edit your answers while the form is open."
+              : "One response for the whole team: any member can submit it, everyone sees it, and you can edit it while the form is open."}
           </p>
           <div className="flex flex-wrap gap-2">
-            {response ? (
-              <ButtonLink href={`/hackathons/${slug}/submit`} variant="ghost" size="lg">
-                Cancel
-              </ButtonLink>
-            ) : null}
+            <ButtonLink href={cancelHref} variant="ghost" size="lg">
+              Cancel
+            </ButtonLink>
             <Button type="submit" variant="accent" size="lg" disabled={pending}>
               {pending ? (
                 <Loader2 className="size-4 animate-spin" />
-              ) : response ? (
+              ) : editing ? (
                 <Save className="size-4" />
               ) : (
                 <Send className="size-4" />
               )}
-              {response
+              {editing
                 ? pending
                   ? "Saving…"
                   : "Save changes"
                 : pending
                   ? "Submitting…"
-                  : "Submit response"}
+                  : "Submit"}
             </Button>
           </div>
         </div>
       </form>
 
-      {!response ? (
+      {!editing ? (
         <dialog
           ref={dialogRef}
           aria-labelledby="confirm-title"
@@ -169,13 +173,11 @@ export function EventSubmitForm({
             <AlertTriangle className="size-5" />
           </span>
           <h2 id="confirm-title" className="mt-5 text-xl font-semibold tracking-[-0.025em]">
-            Submit your response?
+            Submit {formTitle}?
           </h2>
           <p id="confirm-body" className="text-muted mt-2 text-[15px] leading-relaxed">
-            This is your only submission for {eventTitle}.{" "}
-            {allowsResponseEdits
-              ? "You can edit your answers while submissions are open."
-              : "You can come back to view your answers after submitting."}
+            This is the response for {who}. {solo ? "" : "Your teammates will see it too. "}You can
+            edit it while the form is open.
           </p>
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={() => dialogRef.current?.close()}>

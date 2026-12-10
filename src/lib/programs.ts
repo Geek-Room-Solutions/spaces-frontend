@@ -73,7 +73,6 @@ export type ClosedReason = "ended" | "deadline" | "paused" | "full";
 
 export type RegistrationTarget =
   | { kind: "platform"; href: string; closesAt: string }
-  | { kind: "form"; href: string; closesAt: string }
   | { kind: "external"; href: string }
   | { kind: "closed"; reason: ClosedReason; href?: string };
 
@@ -111,17 +110,6 @@ export function isEmailAllowed(email: string, domains: string[] | undefined) {
 
 /** Where the "Register Now" button should send a builder for this program. */
 export function getRegistrationTarget(program: Program, now = new Date()): RegistrationTarget {
-  // Form events take one response to the organizer's form; seat limits and external
-  // links don't apply to them (the API's TargetAt agrees).
-  if (program.entryMode === "form") {
-    const formReason = closedReason(program, now);
-    if (formReason && formReason !== "full") return { kind: "closed", reason: formReason };
-    return {
-      kind: "form",
-      href: `/hackathons/${program.slug}/submit`,
-      closesAt: registrationClosesAt(program).toISOString(),
-    };
-  }
   const reason = closedReason(program, now);
   if (reason) return { kind: "closed", reason, href: program.externalUrl };
   if (program.externalUrl) return { kind: "external", href: program.externalUrl };
@@ -137,12 +125,4 @@ export const CLOSED_LABEL: Record<ClosedReason, string> = {
   deadline: "Registrations closed",
   paused: "Registrations paused",
   full: "Registrations full",
-};
-
-/** The same, for events that take entries through a form ("full" never applies). */
-export const FORM_CLOSED_LABEL: Record<ClosedReason, string> = {
-  ended: "Program ended",
-  deadline: "Submissions closed",
-  paused: "Submissions paused",
-  full: "Submissions closed",
 };

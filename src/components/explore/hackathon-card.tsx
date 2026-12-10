@@ -8,7 +8,6 @@ import { closesIn, formatShortRange } from "@/lib/dates";
 import {
   CATEGORY_LABELS,
   CLOSED_LABEL,
-  FORM_CLOSED_LABEL,
   getProgramStatus,
   getRegistrationTarget,
   seatsLeft,
@@ -40,8 +39,7 @@ export function HackathonCard({
   const registered = (p.participants ?? 0) + (p.registered ?? 0);
   const href = `/hackathons/${p.slug}`;
   const urgent =
-    (target.kind === "platform" || target.kind === "form") &&
-    new Date(target.closesAt).getTime() - now.getTime() < 72 * 3.6e6;
+    target.kind === "platform" && new Date(target.closesAt).getTime() - now.getTime() < 72 * 3.6e6;
 
   const meta = [
     {
@@ -129,11 +127,11 @@ export function HackathonCard({
                 target.kind === "closed" ? "text-subtle" : urgent ? "text-orange" : "text-paper",
               )}
             >
-              {target.kind === "platform" || target.kind === "form"
+              {target.kind === "platform"
                 ? closesIn(target.closesAt, now)
                 : target.kind === "external"
                   ? "Registers on partner site"
-                  : (p.entryMode === "form" ? FORM_CLOSED_LABEL : CLOSED_LABEL)[target.reason]}
+                  : CLOSED_LABEL[target.reason]}
             </p>
             {registered > 0 ? (
               <p className="text-subtle mt-0.5 text-[12px]">
@@ -174,7 +172,7 @@ export function HackathonCard({
                 "relative z-10 shrink-0",
               )}
             >
-              {target.kind === "form" ? "Submit" : "Register"}
+              Register
               {target.kind === "external" ? <ArrowUpRight className="size-3.5" /> : null}
             </Link>
           )}

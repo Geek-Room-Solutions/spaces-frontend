@@ -1,4 +1,4 @@
-import { CalendarClock, FileText, GraduationCap, LayoutGrid, Users } from "lucide-react";
+import { CalendarClock, GraduationCap, LayoutGrid, ListChecks, Users } from "lucide-react";
 
 import type { DashboardTab } from "@/lib/api/registrations";
 
@@ -6,7 +6,8 @@ import type { DashboardTab } from "@/lib/api/registrations";
 export const DASHBOARD_TABS = [
   { id: "overview", label: "Overview", Icon: LayoutGrid },
   { id: "team", label: "Team", Icon: Users },
-  { id: "submissions", label: "Submissions", Icon: FileText },
+  // The tab keeps its "submissions" id so links and the API's tab name stay valid.
+  { id: "submissions", label: "Rounds", Icon: ListChecks },
   { id: "mentors", label: "Mentors", Icon: GraduationCap },
   { id: "events", label: "Events", Icon: CalendarClock },
 ] as const satisfies readonly { id: DashboardTab; label: string; Icon: unknown }[];
