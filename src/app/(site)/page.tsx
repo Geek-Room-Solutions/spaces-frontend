@@ -65,13 +65,13 @@ const siteJsonLd = {
 };
 
 export default async function HomePage() {
-  // Platform admins choose the spotlight, its chips and the featured cards (/admin/homepage).
-  const { spotlights, featured } = await getHomepage();
+  // Platform admins choose the featured cards (/admin/homepage).
+  const { featured } = await getHomepage();
 
   return (
     <>
       <JsonLd data={siteJsonLd} />
-      <Hero spotlights={spotlights} />
+      <Hero />
       <StatsBand />
       <LogoMarquee />
       <FeaturedPrograms programs={featured} />

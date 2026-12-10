@@ -1,18 +1,12 @@
 import { ArrowRight } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
-import { HeroSpotlight } from "@/components/home/hero-spotlight";
+import { HeroVideo } from "@/components/home/hero-video";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import type { Spotlight } from "@/lib/homepage";
 
-export function Hero({
-  spotlights,
-}: {
-  /** Events under the headline, each with its floating facts; set in the homepage CMS. */
-  spotlights: Spotlight[];
-}) {
+export function Hero() {
   return (
     <section className="relative pt-36 sm:pt-44">
       <Container className="flex flex-col items-center text-center">
@@ -52,11 +46,9 @@ export function Hero({
         </div>
       </Container>
 
-      {spotlights.length ? (
-        <Container className="animate-fade-up mt-16 [animation-delay:360ms] sm:mt-20">
-          <HeroSpotlight spotlights={spotlights} />
-        </Container>
-      ) : null}
+      <Container className="animate-fade-up mt-16 [animation-delay:360ms] sm:mt-20">
+        <HeroVideo />
+      </Container>
     </section>
   );
 }
