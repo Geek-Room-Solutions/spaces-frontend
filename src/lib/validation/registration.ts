@@ -46,11 +46,15 @@ const base = z.object({
   role: z.enum(roleValues, { message: "Choose what describes you best" }),
   organisation: z.string().trim().min(2, "Enter your college or company").max(120),
   country: z.string().refine(isCountryCode, "Choose the country you're based in"),
-  gender: z
-    .enum(GENDERS.map((g) => g.value) as [Gender, ...Gender[]])
-    .optional()
-    .or(z.literal("")),
-  phone: phoneSchema.optional().or(z.literal("")),
+  // Every built-in question is required; organizers can't remove them (the API checks the same).
+  gender: z.enum(GENDERS.map((g) => g.value) as [Gender, ...Gender[]], {
+    message: "Choose your gender, or Prefer not to say",
+  }),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Enter your phone number for event-day updates")
+    .pipe(phoneSchema),
   graduationYear: graduationYearSchema,
   /** Working professionals: their designation and years of experience (checked by role below). */
   jobTitle: z.string().trim().max(80).optional().or(z.literal("")),
@@ -58,9 +62,8 @@ const base = z.object({
   motivation: z
     .string()
     .trim()
-    .max(600, "Keep it under 600 characters")
-    .optional()
-    .or(z.literal("")),
+    .min(10, "Tell us what you want to build, in a sentence or two")
+    .max(600, "Keep it under 600 characters"),
   referral: z.string().trim().max(40).optional().or(z.literal("")),
   /**
    * Registering means agreeing to this event's emails (updates, announcements, results):
