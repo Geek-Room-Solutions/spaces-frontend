@@ -32,7 +32,7 @@ import { siteConfig } from "@/config/site";
 import { formatLongRange, formatStamp, toDate } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import { CATEGORY_LABELS, getProgramStatus, getRegistrationTarget } from "@/lib/programs";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
 import type { Program } from "@/types/program";
 import { placeLabel } from "@/lib/location";
@@ -98,6 +98,27 @@ export function eventJsonLd(program: Program) {
     },
     organizer: { "@type": "Organization", name: program.organizer, url: siteConfig.mainSite },
   };
+}
+
+/**
+ * Social proof next to the share button: everyone registered, each team member counted. A
+ * pulsing dot while registrations are open.
+ */
+function RegisteredCount({ count, open }: { count: number; open: boolean }) {
+  return (
+    <p className="border-teal/30 bg-teal-soft text-paper inline-flex min-h-11 items-center gap-2.5 rounded-full border px-4 text-sm font-medium">
+      <span className="relative flex size-2">
+        {open ? (
+          <span className="bg-teal absolute inset-0 animate-ping rounded-full opacity-60" />
+        ) : null}
+        <span className="bg-teal relative size-2 rounded-full" />
+      </span>
+      <span>
+        <span className="font-semibold tabular-nums">{formatNumber(count)}</span>{" "}
+        {count === 1 ? "builder has" : "builders have"} registered
+      </span>
+    </p>
+  );
 }
 
 /** Public hackathon page body, shared by the live page and the organizer's draft preview. */
@@ -257,6 +278,9 @@ export function HackathonView({
           </ul>
 
           <div className="animate-fade-up mt-5 flex flex-wrap items-center gap-3 [animation-delay:280ms]">
+            {registrations ? (
+              <RegisteredCount count={registrations} open={target.kind === "platform"} />
+            ) : null}
             <ShareButton title={program.title} text={program.tagline} />
             {closedHref ? (
               <ButtonLink href={closedHref} external variant="ghost" size="lg">
