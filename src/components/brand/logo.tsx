@@ -26,13 +26,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      aria-label="Geek Space home"
-      className={cn("flex items-center gap-2.5", className)}
-    >
+    <Link href="/" aria-label="Spaces home" className={cn("flex items-center gap-2.5", className)}>
       <LogoMark />
-      <span className="text-paper text-[15px] font-semibold tracking-[-0.02em]">Geek Space</span>
+      <span className="text-paper text-[15px] font-semibold tracking-[-0.02em]">Spaces</span>
     </Link>
   );
 }

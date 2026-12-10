@@ -1,12 +1,12 @@
 export const siteConfig = {
   /** The platform. */
-  name: "Geek Space",
-  shortName: "Geek Space",
+  name: "Spaces",
+  shortName: "Spaces",
   /** The community and company that runs it. */
   organization: "Geek Room",
   tagline: "Learn. Connect. Grow.",
   description:
-    "Geek Space is Geek Room's home for hackathons, meetups, workshops, sessions and hiring challenges. Find your next event and join a community of 150K+ developers.",
+    "Spaces is Geek Room's home for hackathons, meetups, workshops, sessions and hiring challenges. Find your next event and join a community of 150K+ developers.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://platform.geekroom.co.in",
   mainSite: "https://geekroom.co.in",
   email: "team@geekroom.co.in",

@@ -5,7 +5,7 @@ import { CONSOLE_THEME_COOKIE, parseConsoleTheme } from "@/lib/console-theme";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { default: "Organizer", template: "%s · Organizer | Geek Space" },
+  title: { default: "Organizer", template: "%s · Organizer | Spaces" },
   robots: { index: false, follow: false },
 };
 

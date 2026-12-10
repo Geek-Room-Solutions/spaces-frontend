@@ -818,7 +818,7 @@ export function BombayHacksView({
         <section className="pb-20">
           <Container>
             <div className="flex items-end justify-between gap-4">
-              <p className="bh-mono text-[11px] text-[#ff2e93]">More on Geek Space</p>
+              <p className="bh-mono text-[11px] text-[#ff2e93]">More on Spaces</p>
               <Link
                 href="/hackathons"
                 className="bh-mono inline-flex items-center gap-1 text-[11px] text-[#fff8e1]/70 hover:text-[#ffd400]"

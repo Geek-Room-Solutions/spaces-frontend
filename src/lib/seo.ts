@@ -18,7 +18,7 @@ export function ogImageUrl(title: string, eyebrow?: string) {
 }
 
 type PageMetadataInput = {
-  /** Page title; the layout template appends " | Geek Space". */
+  /** Page title; the layout template appends " | Spaces". */
   title: string;
   description: string;
   /** Path of the canonical URL, e.g. "/about-us". */

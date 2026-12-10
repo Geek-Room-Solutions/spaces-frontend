@@ -1,18 +1,12 @@
 import { ArrowRight } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
-import { HeroSpotlight } from "@/components/home/hero-spotlight";
+import { HeroVideo } from "@/components/home/hero-video";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import type { Spotlight } from "@/lib/homepage";
 
-export function Hero({
-  spotlights,
-}: {
-  /** Events under the headline, each with its floating facts; set in the homepage CMS. */
-  spotlights: Spotlight[];
-}) {
+export function Hero() {
   return (
     <section className="relative pt-36 sm:pt-44">
       <Container className="flex flex-col items-center text-center">
@@ -38,8 +32,8 @@ export function Hero({
         </h1>
 
         <p className="text-muted animate-fade-up mt-7 max-w-2xl text-lg leading-relaxed tracking-[-0.01em] text-pretty [animation-delay:160ms] sm:text-xl">
-          Geek Space is Geek Room&apos;s home for hackathons, meetups, workshops, sessions and
-          hiring challenges. One account for every event, individually or with your team.
+          Spaces is Geek Room&apos;s home for hackathons, meetups, workshops, sessions and hiring
+          challenges. One account for every event, individually or with your team.
         </p>
 
         <div className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
@@ -52,11 +46,9 @@ export function Hero({
         </div>
       </Container>
 
-      {spotlights.length ? (
-        <Container className="animate-fade-up mt-16 [animation-delay:360ms] sm:mt-20">
-          <HeroSpotlight spotlights={spotlights} />
-        </Container>
-      ) : null}
+      <Container className="animate-fade-up mt-16 [animation-delay:360ms] sm:mt-20">
+        <HeroVideo />
+      </Container>
     </section>
   );
 }

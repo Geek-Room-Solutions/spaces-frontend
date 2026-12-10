@@ -21,7 +21,7 @@ export function joinSteps(program: Program): Step[] {
         }
       : {
           title: "Register",
-          body: `Sign in to Geek Space and fill in the short form before ${deadline}.`,
+          body: `Sign in to Spaces and fill in the short form before ${deadline}.`,
           Icon: PenLine,
         },
     program.requireApproval

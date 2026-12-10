@@ -25,7 +25,7 @@ const base = pageMetadata({
 
 export const metadata: Metadata = {
   ...base,
-  // The home page keeps the full brand title instead of "<page> | Geek Space".
+  // The home page keeps the full brand title instead of "<page> | Spaces".
   title: {
     absolute: `${siteConfig.name} by ${siteConfig.organization}: Hackathons, Programs & Builder Community`,
   },
@@ -65,13 +65,13 @@ const siteJsonLd = {
 };
 
 export default async function HomePage() {
-  // Platform admins choose the spotlight, its chips and the featured cards (/admin/homepage).
-  const { spotlights, featured } = await getHomepage();
+  // Platform admins choose the featured cards (/admin/homepage).
+  const { featured } = await getHomepage();
 
   return (
     <>
       <JsonLd data={siteJsonLd} />
-      <Hero spotlights={spotlights} />
+      <Hero />
       <StatsBand />
       <LogoMarquee />
       <FeaturedPrograms programs={featured} />

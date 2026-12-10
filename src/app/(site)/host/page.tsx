@@ -24,7 +24,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Host an event",
   description:
-    "Host a meetup, workshop, speaker session or hackathon on Geek Space. Manage your event page, registrations, agenda, check-in and analytics in one console.",
+    "Host a meetup, workshop, speaker session or hackathon on Spaces. Manage your event page, registrations, agenda, check-in and analytics in one console.",
   path: "/host",
   eyebrow: "For organisers",
 });
@@ -44,7 +44,7 @@ const STEPS = [
   },
   {
     title: "Get reviewed, then share",
-    text: "Submit for a quick review by the Geek Space team. Once approved it's listed, and referral links track every channel.",
+    text: "Submit for a quick review by the Spaces team. Once approved it's listed, and referral links track every channel.",
   },
   {
     title: "Run the show",
@@ -214,7 +214,7 @@ export default async function HostPage() {
         <Container className="flex flex-col items-center text-center">
           <p className="eyebrow animate-fade-up">For organisers</p>
           <h1 className="font-display text-paper animate-fade-up mt-4 max-w-4xl text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.05em] text-balance [animation-delay:80ms]">
-            Host your event <span className="text-gradient">on Geek Space.</span>
+            Host your event <span className="text-gradient">on Spaces.</span>
           </h1>
           <p className="text-muted animate-fade-up mt-6 max-w-2xl text-lg leading-relaxed text-pretty [animation-delay:160ms] sm:text-xl">
             Bring your meetup, workshop, speaker session or hackathon to a 150K+ builder community.
