@@ -42,7 +42,8 @@ function FieldError({ errors }: { errors?: string[] }) {
 
 const invalid = (errors?: string[]) => (errors?.length ? true : undefined);
 
-function Optional({ children = "optional" }: { children?: ReactNode }) {
+/** A short aside after a label, like "(for event-day updates)". */
+function Note({ children }: { children: ReactNode }) {
   return <span className="text-subtle font-normal">({children})</span>;
 }
 
@@ -259,7 +260,9 @@ export function RegistrationForm({
       onSubmit={onSubmit}
       onChange={() => setDraftRevision((n) => n + 1)}
       noValidate
-      className="space-y-4"
+      // A flex gap, not space-y: the steps sit in a `display: contents` fieldset, which
+      // space-y can't reach, so they would touch.
+      className="flex flex-col gap-4"
     >
       <p role="status" className="text-subtle text-sm">
         {draftStatus}
@@ -413,7 +416,7 @@ export function RegistrationForm({
             ) : null}
             <div>
               <label className={labelClass} htmlFor="gender">
-                Gender <Optional />
+                Gender
               </label>
               <GlassSelect
                 className="mt-2"
@@ -422,7 +425,9 @@ export function RegistrationForm({
                 defaultValue={draftFields.gender ?? user.gender ?? ""}
                 aria-invalid={invalid(errors?.gender)}
               >
-                <option value="">Select one</option>
+                <option value="" disabled>
+                  Select one
+                </option>
                 {GENDERS.map((g) => (
                   <option key={g.value} value={g.value}>
                     {g.label}
@@ -433,7 +438,7 @@ export function RegistrationForm({
             </div>
             <div>
               <label className={labelClass} htmlFor="phone">
-                Phone <Optional>optional, for event-day updates</Optional>
+                Phone <Note>for event-day updates</Note>
               </label>
               <input
                 id="phone"
@@ -481,7 +486,8 @@ export function RegistrationForm({
                       setDraftRevision((n) => n + 1);
                     }}
                     className={cn(
-                      "relative rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-300",
+                      // Top-aligned, so every card's icon and title line up whatever its hint's length.
+                      "relative flex flex-col items-start rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-300",
                       on
                         ? "border-orange bg-orange-soft ring-orange/15 ring-4"
                         : "border-line-strong hover:border-paper/30 hover:bg-ink-3/50",
@@ -580,13 +586,14 @@ export function RegistrationForm({
 
         <Step n={next()} title="Confirm">
           <label className={labelClass} htmlFor="motivation">
-            What do you want to build? <Optional />
+            What do you want to build? <Note>a sentence or two</Note>
           </label>
           <textarea
             id="motivation"
             name="motivation"
             defaultValue={draftFields.motivation ?? ""}
             rows={4}
+            minLength={10}
             maxLength={600}
             aria-invalid={invalid(errors?.motivation)}
             className={cn(input, "resize-y")}
