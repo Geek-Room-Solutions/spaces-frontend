@@ -55,6 +55,8 @@ export type OrgStats = {
   past: number;
   drafts: number;
   views: number;
+  /** Unique visitors across the organization's event pages (each browser once). */
+  visitors: number;
   participants: number;
   teams: number;
   submissions: number;

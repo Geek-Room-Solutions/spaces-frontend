@@ -41,6 +41,13 @@ export function yearOf(value: string) {
   return year.format(toDate(value));
 }
 
+const dayMonth = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: TZ });
+
+/** "10 Dec", for an IST calendar day (`YYYY-MM-DD`) or a timestamp. */
+export function formatDay(value: string) {
+  return dayMonth.format(toDate(value));
+}
+
 /** "Oct 8 - Oct 31" (same as card chips on the reference platform). */
 export function formatShortRange(start: string, end: string) {
   const s = toDate(start);

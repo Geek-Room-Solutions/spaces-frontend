@@ -11,6 +11,7 @@ import {
   PartyPopper,
   Pencil,
   PenLine,
+  MousePointerClick,
   ShieldCheck,
   UserRound,
   UsersRound,
@@ -24,7 +25,7 @@ import { Donut } from "@/components/console/viz";
 import { BannerImage } from "@/components/ui/banner-image";
 import { consoleGet, hackathonApiPath } from "@/lib/api/console/read";
 import type { DashboardData } from "@/lib/api/console/dashboard";
-import { closesIn, formatLongRange, formatStamp } from "@/lib/dates";
+import { closesIn, formatDay, formatLongRange, formatStamp } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
 import { consolePath } from "@/lib/routes";
 import { cn, formatNumber } from "@/lib/utils";
@@ -57,6 +58,14 @@ export default async function HackathonDashboard({
   const now = new Date();
   const live = h.status === "published" && h.startDate <= now && h.endDate >= now;
   const closesAt = h.registrationDeadline ?? h.endDate;
+  // Conversion is out of unique visitors once they're counted; older events use page views.
+  // (`?? 0` keeps the page working against an API from before visitor tracking.)
+  const visitors = stats.visitors ?? 0;
+  const tracked = visitors > 0;
+  const reach = tracked ? visitors : stats.views;
+  const converted = tracked
+    ? Math.min(reach, Math.round((stats.conversion / 100) * reach))
+    : Math.min(stats.participants, stats.views);
 
   const relative = (d: Date) => {
     const hours = Math.round(Math.abs(d.getTime() - now.getTime()) / 3_600_000);
@@ -222,9 +231,17 @@ export default async function HackathonDashboard({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <MetricTile
             icon={<Eye />}
-            label="Views"
+            label="Impressions"
             value={formatNumber(stats.views)}
-            hint="Event page visits"
+            hint="Event page opens"
+          />
+          <MetricTile
+            icon={<MousePointerClick />}
+            label="Unique visitors"
+            value={formatNumber(visitors)}
+            hint={
+              stats.trackedSince ? `Since ${formatDay(stats.trackedSince)}` : "From the next visit"
+            }
           />
           <MetricTile
             icon={<UserRound />}
@@ -256,7 +273,7 @@ export default async function HackathonDashboard({
           />
           <Link
             href={`${base}/analytics`}
-            className="group border-line bg-ink-2 hover:bg-ink-3/60 flex items-center gap-4 rounded-2xl border px-5 py-4 transition-colors sm:col-span-2"
+            className="group border-line bg-ink-2 hover:bg-ink-3/60 flex items-center gap-4 rounded-2xl border px-5 py-4 transition-colors"
           >
             <span className="bg-ink-3 text-paper grid size-11 shrink-0 place-items-center rounded-xl">
               <BarChart3 className="size-5" />
@@ -264,7 +281,7 @@ export default async function HackathonDashboard({
             <span className="min-w-0 flex-1">
               <span className="text-paper block font-semibold">View full analytics</span>
               <span className="text-subtle block text-sm">
-                Activity timeline, demographics, funnel, locations &amp; more
+                Traffic, activity, demographics, funnel &amp; more
               </span>
             </span>
             <ArrowRight className="text-muted group-hover:text-paper size-4 transition-transform group-hover:translate-x-0.5" />
@@ -277,7 +294,9 @@ export default async function HackathonDashboard({
                 <p className="text-subtle text-[11px] font-semibold tracking-[0.08em] uppercase">
                   Conversion rate
                 </p>
-                <p className="text-muted mt-0.5 text-xs">Participants from page views</p>
+                <p className="text-muted mt-0.5 text-xs">
+                  {tracked ? "Unique visitors who registered" : "Participants from page views"}
+                </p>
               </div>
               <p className="text-paper text-2xl font-semibold tracking-[-0.03em] tabular-nums">
                 {stats.conversion}%
@@ -286,12 +305,12 @@ export default async function HackathonDashboard({
             <div className="mt-4">
               <Donut
                 size={150}
-                centerLabel="views"
+                centerLabel={tracked ? "visitors" : "views"}
                 slices={[
-                  { label: "Registered", value: Math.min(stats.participants, stats.views) },
+                  { label: "Registered", value: converted },
                   {
                     label: "Didn't register",
-                    value: Math.max(0, stats.views - stats.participants),
+                    value: Math.max(0, reach - converted),
                     color: "var(--viz-muted)",
                   },
                 ]}

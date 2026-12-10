@@ -156,9 +156,9 @@ export default async function OrganizationOverview({
           icon={<FileText className="size-5" />}
         />
         <StatCard
-          label="Page views"
+          label="Impressions"
           value={formatNumber(stats.views)}
-          hint="Public event pages"
+          hint={`${formatNumber(stats.visitors ?? 0)} unique ${stats.visitors === 1 ? "visitor" : "visitors"}`}
           icon={<Eye className="size-5" />}
         />
       </div>
