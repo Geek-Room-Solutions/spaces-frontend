@@ -1,16 +1,17 @@
 import { GlassSelect } from "@/components/ui/glass-select";
-import type { QuestionCondition } from "@/lib/registration-logic";
+import type { QuestionCondition, QuestionType } from "@/lib/registration-logic";
 import { cn } from "@/lib/utils";
 
-import { fieldClass } from "./field-class";
+import { choiceClass, fieldClass } from "./field-class";
+import { MultipleChoice } from "./multiple-choice";
 
-export { fieldClass };
+export { choiceClass, fieldClass };
 
 export type QuestionView = {
   id: string;
   label: string;
   helpText?: string | null;
-  type: "text" | "textarea" | "url" | "select" | "number";
+  type: QuestionType;
   required: boolean;
   options?: string[] | null;
   /** Ask only for some answers to an earlier question (or some roles); null = always. */
@@ -21,7 +22,10 @@ export const labelClass = "text-paper text-[13px] font-medium tracking-tight";
 
 export const errorClass = "mt-1.5 text-[13px] text-red-600 dark:text-red-400";
 
-/** Renders an organizer-defined question; the input is named `${prefix}${id}`. */
+/**
+ * Renders an organizer-defined question; the answer is posted as `${prefix}${id}`. A multiple
+ * choice answer is posted as one value, its picked options joined by CHOICE_SEPARATOR.
+ */
 export function QuestionField({
   question,
   prefix = "q_",
@@ -33,10 +37,12 @@ export function QuestionField({
   prefix?: string;
   defaultValue?: string;
   error?: string;
-  /** Called with the new answer as the builder types or picks (for conditional questions). */
+  /** Called with the new answer as the builder types or picks (for dependent questions). */
   onAnswer?: (value: string) => void;
 }) {
   const name = `${prefix}${question.id}`;
+  const options = question.options ?? [];
+  const choice = question.type === "radio" || question.type === "multiselect";
   const common = {
     id: name,
     name,
@@ -47,15 +53,57 @@ export function QuestionField({
       ? (e: { currentTarget: { value: string } }) => onAnswer(e.currentTarget.value)
       : undefined,
   };
+  const title = (
+    <>
+      {question.label}
+      {question.required ? <span className="text-orange"> *</span> : null}
+    </>
+  );
+  const hint = question.helpText ? (
+    <p className="text-subtle mt-0.5 text-[13px]">{question.helpText}</p>
+  ) : null;
+
+  if (choice)
+    return (
+      <fieldset aria-invalid={error ? true : undefined}>
+        <legend className={labelClass}>{title}</legend>
+        {hint}
+        {question.type === "radio" ? (
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {options.map((o) => (
+              <label key={o} className={choiceClass}>
+                <input
+                  type="radio"
+                  name={name}
+                  value={o}
+                  required={question.required}
+                  defaultChecked={defaultValue === o}
+                  onChange={() => onAnswer?.(o)}
+                  className="accent-orange mt-1 size-4 shrink-0"
+                />
+                <span className="min-w-0 break-words">{o}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <MultipleChoice
+            name={name}
+            options={options}
+            required={question.required}
+            defaultValue={defaultValue}
+            onAnswer={onAnswer}
+          />
+        )}
+        {error ? <p className={errorClass}>{error}</p> : null}
+      </fieldset>
+    );
+
   return (
     <div>
       <label htmlFor={name} className={labelClass}>
-        {question.label}
-        {question.required ? <span className="text-orange"> *</span> : null}
+        {title}
       </label>
-      {question.helpText ? (
-        <p className="text-subtle mt-0.5 text-[13px]">{question.helpText}</p>
-      ) : null}
+      {hint}
       {question.type === "textarea" ? (
         <textarea
           rows={4}
@@ -68,7 +116,7 @@ export function QuestionField({
           <option value="" disabled>
             Select one
           </option>
-          {(question.options ?? []).map((o) => (
+          {options.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>

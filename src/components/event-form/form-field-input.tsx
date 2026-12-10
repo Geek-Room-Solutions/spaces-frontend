@@ -1,13 +1,10 @@
-import { errorClass, fieldClass, labelClass } from "@/components/forms/question-field";
+import { choiceClass, errorClass, fieldClass, labelClass } from "@/components/forms/question-field";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { FORM_LIMITS, answerKey, type FormField } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 
 /** Up to this many options show as radio cards; more use a searchable dropdown. */
 const MAX_RADIO_CARDS = 6;
-
-const choiceClass =
-  "border-line-strong bg-ink-2 hover:border-paper/25 has-[:checked]:border-orange has-[:checked]:bg-orange-soft text-paper flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-[15px] transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-orange/15";
 
 type Props = {
   field: Pick<FormField, "id" | "label" | "helpText" | "type" | "required" | "options">;

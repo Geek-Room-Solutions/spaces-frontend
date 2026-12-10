@@ -3,7 +3,11 @@ import Link from "next/link";
 
 import { ItemRow } from "@/components/console/item-row";
 import { MoveButtons } from "@/components/console/move-buttons";
-import { QuestionBuilder, type ConditionSource } from "@/components/console/question-builder";
+import {
+  describeCondition,
+  QuestionBuilder,
+  type ConditionSource,
+} from "@/components/console/question-builder";
 import { RemoveButton } from "@/components/console/remove-button";
 import { Checkbox, ConsoleHeader, Field, Input, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
@@ -11,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { getContentPage } from "@/lib/api/console/content";
 import { formatStamp } from "@/lib/dates";
 import { ROLE_LABELS } from "@/lib/eligibility";
-import { parentQuestion, ROLE_FIELD } from "@/lib/registration-logic";
+import { isChoice, parentQuestion, ROLE_FIELD } from "@/lib/registration-logic";
 import { formatNumber, toLocalInput } from "@/lib/utils";
 import {
   addRegistrationQuestionAction,
@@ -27,8 +31,10 @@ const TYPE_LABEL = {
   textarea: "Long text",
   url: "Link",
   select: "Dropdown",
+  radio: "Single choice",
+  multiselect: "Multiple choice",
   number: "Number",
-};
+} as const;
 
 /** The built-in questions builders must answer, for this event's settings. */
 function standardQuestions(h: { participation: "team" | "individual" }) {
@@ -56,6 +62,7 @@ function standardQuestions(h: { participation: "team" | "individual" }) {
 const ROLE_SOURCE: ConditionSource = {
   field: ROLE_FIELD,
   label: "Who they are",
+  multiple: false,
   options: (Object.keys(ROLE_LABELS) as (keyof typeof ROLE_LABELS)[]).map((r) => ({
     value: r,
     label: ROLE_LABELS[r],
@@ -90,25 +97,36 @@ export default async function RegistrationPage({
   const pct = h.capacity ? Math.min(100, Math.round((seats / h.capacity) * 100)) : 0;
   const hid = { hackathonId: h.id };
   const standard = standardQuestions(h);
-  // Questions can depend on who the builder is or on an earlier dropdown (never on themselves;
-  // the API also refuses loops).
-  const dropdowns: ConditionSource[] = questions
-    .filter((q) => q.type === "select" && q.options?.length)
+  // A question can depend on who the builder is or on any choice question, but never on
+  // itself or a question below it in its own chain (the API refuses loops too).
+  const choiceSources: ConditionSource[] = questions
+    .filter((q) => isChoice(q.type) && q.options?.length)
     .map((q) => ({
       field: `q_${q.id}`,
       label: q.label,
+      multiple: q.type === "multiselect",
       options: (q.options ?? []).map((o) => ({ value: o, label: o })),
     }));
+  const parentOf = new Map(questions.map((q) => [q.id, parentQuestion(q.showIf)]));
+  const dependsOn = (id: string, ancestor: string) => {
+    const seen = new Set<string>();
+    for (let p = parentOf.get(id); p && !seen.has(p); p = parentOf.get(p)) {
+      if (p === ancestor) return true;
+      seen.add(p);
+    }
+    return false;
+  };
   const sourcesFor = (id?: string) => [
     ROLE_SOURCE,
-    ...dropdowns.filter((d) => d.field !== `q_${id}`),
+    ...choiceSources.filter(
+      (s) => !id || (s.field !== `q_${id}` && !dependsOn(s.field.slice(2), id)),
+    ),
   ];
   const conditionText = (c: (typeof questions)[number]["showIf"]) => {
     if (!c) return null;
-    const src = c.field === ROLE_FIELD ? ROLE_SOURCE : dropdowns.find((d) => d.field === c.field);
-    if (!src) return null;
-    const labels = c.values.map((v) => src.options.find((o) => o.value === v)?.label ?? v);
-    return `Shown when “${src.label}” is ${labels.join(" or ")}`;
+    const src =
+      c.field === ROLE_FIELD ? ROLE_SOURCE : choiceSources.find((d) => d.field === c.field);
+    return src ? describeCondition(src, c) : null;
   };
   const dependents = (id: string) =>
     questions.filter((q) => parentQuestion(q.showIf) === id).map((q) => `“${q.label}”`);
@@ -252,7 +270,7 @@ export default async function RegistrationPage({
                     </p>
                     <p className="text-subtle mt-0.5 text-xs">
                       {TYPE_LABEL[q.type]} · {q.required ? "Required" : "Optional"}
-                      {q.options?.length ? ` · ${q.options.join(", ")}` : ""}
+                      {isChoice(q.type) && q.options?.length ? ` · ${q.options.join(", ")}` : ""}
                     </p>
                     {q.helpText ? <p className="text-muted mt-1 text-xs">{q.helpText}</p> : null}
                     {conditionText(q.showIf) ? (
@@ -266,8 +284,9 @@ export default async function RegistrationPage({
             ) : (
               <p className="text-subtle mt-3 text-xs">
                 No questions of your own yet. Ask for GitHub, year of study, T-shirt size or
-                anything your judges need. A question can also be asked only for some answers: only
-                to students, or only after a &ldquo;Yes&rdquo; to an earlier dropdown.
+                anything your judges need. Turn on &ldquo;Dependent question&rdquo; to ask one only
+                after certain answers to another, like &ldquo;Which OS?&rdquo; only after a
+                &ldquo;Yes&rdquo; to &ldquo;Bringing a laptop?&rdquo;.
               </p>
             )}
           </div>
