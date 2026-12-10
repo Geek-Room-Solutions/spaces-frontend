@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { HackathonView } from "@/components/hackathon/hackathon-view";
 import { ViewBeacon } from "@/components/hackathon/view-beacon";
+import { partnerLanding } from "@/components/partner-landing";
 import { getProgramPage } from "@/lib/api/programs";
 import { pageMetadata } from "@/lib/seo";
 
@@ -42,17 +43,29 @@ export default async function HackathonPage({ params }: { params: Promise<Params
   // (computed by the API, together with up to four other programs and the extras).
   const { program, more, winners, people } = page;
   const registrations = page.registrations ?? undefined;
+  // Partner events with their own branded landing; every other event uses the standard page.
+  const Landing = partnerLanding(program.slug);
 
   return (
     <>
       <ViewBeacon slug={program.slug} />
-      <HackathonView
-        program={program}
-        registrations={registrations}
-        more={more}
-        winners={winners}
-        people={people}
-      />
+      {Landing ? (
+        <Landing
+          program={program}
+          registrations={registrations}
+          more={more}
+          winners={winners}
+          people={people}
+        />
+      ) : (
+        <HackathonView
+          program={program}
+          registrations={registrations}
+          more={more}
+          winners={winners}
+          people={people}
+        />
+      )}
     </>
   );
 }

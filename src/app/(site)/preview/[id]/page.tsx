@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { HackathonView } from "@/components/hackathon/hackathon-view";
+import { partnerLanding } from "@/components/partner-landing";
 import { getProgramPreview } from "@/lib/api/programs";
 import { requireSession } from "@/lib/auth";
 import { consolePath } from "@/lib/routes";
@@ -19,6 +20,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const preview = await getProgramPreview(id);
   if (!preview) notFound();
   const { program, people, winners } = preview;
+  const Landing = partnerLanding(program.slug);
 
   return (
     <>
@@ -32,7 +34,11 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           Back to console
         </Link>
       </div>
-      <HackathonView program={program} more={[]} preview people={people} winners={winners} />
+      {Landing ? (
+        <Landing program={program} more={[]} preview people={people} winners={winners} />
+      ) : (
+        <HackathonView program={program} more={[]} preview people={people} winners={winners} />
+      )}
     </>
   );
 }

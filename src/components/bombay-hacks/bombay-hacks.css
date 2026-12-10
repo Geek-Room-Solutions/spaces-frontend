@@ -1,0 +1,333 @@
+/*
+ * Bombay Hacks: a Bombay street poster on top of the site's dark tokens. Kaali-peeli taxi
+ * yellow on black, hot-pink kite and sunset orange, Anton headlines, Space Mono signage and a
+ * hand-lettered Devanagari sticker. `.bombay` sits on a `.dark` wrapper so shared components
+ * inside (buttons, accordions, countdown) pick the palette up unchanged.
+ */
+.bombay.dark {
+  --app-sans: var(--font-bh-sans);
+  --app-display: var(--font-bh-display);
+  --app-mono: var(--font-bh-mono);
+
+  --gr-ink: #0e0e0e;
+  --gr-ink-2: #161616;
+  --gr-ink-3: #1f1f1f;
+  --gr-ink-4: #2a2a2a;
+  --gr-paper: #fff8e1;
+  --gr-muted: rgb(255 248 225 / 0.72);
+  --gr-subtle: rgb(255 248 225 / 0.5);
+  --gr-line: rgb(255 212 0 / 0.14);
+  --gr-line-strong: rgb(255 212 0 / 0.28);
+  --gr-orange: #ffd400;
+  --gr-orange-deep: #f0b800;
+  --gr-orange-soft: rgb(255 212 0 / 0.14);
+  --gr-teal: #ff2e93;
+  --gr-teal-soft: rgb(255 46 147 / 0.14);
+
+  --bh-yellow: #ffd400;
+  --bh-pink: #ff2e93;
+  --bh-orange: #ff5a1f;
+  --bh-black: #0e0e0e;
+
+  font-family: var(--font-bh-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.bombay ::selection {
+  background: var(--bh-pink);
+  color: #fff;
+}
+
+.bh-display {
+  font-family: var(--font-bh-display), "Impact", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  line-height: 0.88;
+}
+.bh-mono {
+  font-family: var(--font-bh-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.bh-deva {
+  font-family: var(--font-bh-deva), sans-serif;
+}
+
+/* Outlined poster type ("HACKS"). */
+.bh-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--bh-yellow);
+}
+
+/* Black-and-yellow taxi checker strip, rolling sideways. */
+.bh-checker {
+  height: 14px;
+  background-color: var(--bh-yellow);
+  background-image:
+    linear-gradient(45deg, #0e0e0e 25%, transparent 25%, transparent 75%, #0e0e0e 75%),
+    linear-gradient(45deg, #0e0e0e 25%, transparent 25%, transparent 75%, #0e0e0e 75%);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    7px 7px;
+  animation: bh-roll 6s linear infinite;
+}
+@keyframes bh-roll {
+  to {
+    background-position:
+      140px 0,
+      147px 7px;
+  }
+}
+
+/* Halftone dots, like a printed poster. */
+.bh-halftone {
+  background-image: radial-gradient(rgb(255 212 0 / 0.09) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+
+/* Pink sticker, slightly askew, that wobbles once on load. */
+.bh-sticker {
+  transform: rotate(-3deg);
+  box-shadow: 6px 6px 0 var(--bh-yellow);
+  animation: bh-slap 0.7s var(--ease-spring) 0.5s both;
+}
+@keyframes bh-slap {
+  from {
+    transform: rotate(-14deg) scale(1.4);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-3deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Gateway scene. */
+.bh-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bh-rise 2.2s var(--ease-out-expo) 0.2s both;
+}
+@keyframes bh-rise {
+  from {
+    transform: translateY(55%);
+    opacity: 0.2;
+  }
+}
+.bh-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bh-spin 60s linear infinite;
+}
+@keyframes bh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bh-bird {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    bh-flap 0.9s ease-in-out infinite,
+    bh-drift var(--bh-drift, 14s) ease-in-out infinite alternate;
+}
+@keyframes bh-flap {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes bh-drift {
+  to {
+    translate: 40px -14px;
+  }
+}
+.bh-kite {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bh-sway 4.5s ease-in-out infinite;
+}
+@keyframes bh-sway {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(9deg) translateY(-10px);
+  }
+}
+.bh-boat {
+  animation: bh-bob 3.2s ease-in-out infinite;
+  animation-delay: var(--bh-delay, 0s);
+}
+@keyframes bh-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(1.2deg);
+  }
+}
+.bh-sail {
+  animation: bh-sail var(--bh-sail, 40s) linear infinite;
+}
+@keyframes bh-sail {
+  from {
+    transform: translateX(-30px);
+  }
+  50% {
+    transform: translateX(60px);
+  }
+  to {
+    transform: translateX(-30px);
+  }
+}
+.bh-waves {
+  animation: bh-waves 5s linear infinite;
+}
+@keyframes bh-waves {
+  to {
+    transform: translateX(-80px);
+  }
+}
+.bh-caret {
+  animation: bh-blink 1s steps(1) infinite;
+}
+@keyframes bh-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.bh-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bh-draw 2.4s var(--ease-out-expo) 0.4s forwards;
+}
+@keyframes bh-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* LED platform board. */
+.bh-led {
+  background: #120a00;
+  box-shadow:
+    inset 0 0 0 2px #2a1a00,
+    inset 0 0 40px rgb(255 140 0 / 0.08);
+}
+.bh-led-text {
+  color: #ffb020;
+  text-shadow:
+    0 0 6px rgb(255 160 30 / 0.85),
+    0 0 18px rgb(255 120 0 / 0.45);
+}
+.bh-led-dots {
+  background-image: radial-gradient(rgb(0 0 0 / 0.55) 30%, transparent 32%);
+  background-size: 3px 3px;
+}
+
+/* Split-flap tiles. */
+.bh-flap {
+  background: linear-gradient(180deg, #1c1c1c 0 49%, #0b0b0b 49% 51%, #161616 51%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 6px 0 #000;
+}
+.bh-flap-in {
+  animation: bh-flip 0.45s var(--ease-out-expo);
+}
+@keyframes bh-flip {
+  from {
+    transform: perspective(300px) rotateX(-80deg);
+    filter: brightness(1.8);
+  }
+}
+
+/* Poster card with a hard offset shadow that pops on hover. */
+.bh-card {
+  border: 2px solid var(--bh-yellow);
+  background: #141414;
+  box-shadow: 6px 6px 0 var(--bh-yellow);
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s var(--ease-spring);
+}
+.bh-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--bh-pink);
+}
+
+/* Train ticket with perforated sides. */
+.bh-ticket {
+  position: relative;
+  background: #fff3c4;
+  color: #141414;
+  -webkit-mask:
+    radial-gradient(circle 10px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 10px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  transition: transform 0.35s var(--ease-spring);
+}
+.bh-ticket:hover {
+  transform: rotate(-1.2deg) translateY(-4px);
+}
+
+/* Route map train. */
+.bh-train {
+  transition: left 1.8s var(--ease-out-expo);
+}
+.bh-rail-fill {
+  transform-origin: left;
+  transform: scaleX(var(--bh-progress, 0));
+  transition: transform 1.8s var(--ease-out-expo);
+}
+.bh-stop-live {
+  animation: bh-ping 1.8s var(--ease-out-expo) infinite;
+}
+@keyframes bh-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 46 147 / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgb(255 46 147 / 0);
+  }
+}
+
+/* Road guide: equaliser bars, the auto's bounce and its honk. */
+@keyframes bh-eq {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+@keyframes bh-bump {
+  50% {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+}
+@keyframes bh-honk {
+  25% {
+    transform: translateX(-2px) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(2px) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-sun,
+  .bh-sticker {
+    animation: none;
+  }
+  .bh-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

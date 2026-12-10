@@ -28,8 +28,17 @@ const contentSecurityPolicy = [
     : []),
 ].join("; ");
 
+/**
+ * Bombay Hacks plays its anthem through YouTube's privacy-enhanced embed (loaded only when the
+ * visitor presses play), so that one page may frame youtube-nocookie.com. Everything else in
+ * the policy is unchanged, and every other page keeps `frame-src 'none'`.
+ */
+const bombayHacksPolicy = contentSecurityPolicy.replace(
+  "frame-src 'none'",
+  "frame-src https://www.youtube-nocookie.com",
+);
+
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -74,6 +83,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The default policy everywhere except Bombay Hacks, which gets its own. The rules don't
+      // overlap, so the result doesn't depend on how the host orders duplicate headers.
+      // The home page is listed on its own: the pattern below needs at least one character.
+      { source: "/", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }] },
+      {
+        source: "/:path((?!hackathons/bombay-hacks$).+)",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      },
+      {
+        source: "/hackathons/bombay-hacks",
+        headers: [{ key: "Content-Security-Policy", value: bombayHacksPolicy }],
+      },
       // Next config headers otherwise override the token route's stricter response headers.
       {
         source: "/email/unsubscribe",

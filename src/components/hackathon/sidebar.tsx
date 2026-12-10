@@ -45,7 +45,7 @@ export function happeningLabel(program: Program) {
 }
 
 /** What the countdown counts to: the registration deadline, the start, or the end. */
-function countdownFor(program: Program) {
+export function countdownFor(program: Program) {
   const status = getProgramStatus(program);
   if (status === "ended") return null;
   const open = getRegistrationTarget(program).kind !== "closed";

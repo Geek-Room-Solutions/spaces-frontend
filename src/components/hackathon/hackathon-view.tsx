@@ -52,7 +52,7 @@ import { ShareButton } from "./share-button";
 import { happeningLabel, KeyFacts, KeyFactsStatus, SidebarExtras } from "./sidebar";
 import { Sponsors } from "./sponsors";
 
-function eventJsonLd(program: Program) {
+export function eventJsonLd(program: Program) {
   const online = program.mode === "online";
   return {
     "@context": "https://schema.org",
