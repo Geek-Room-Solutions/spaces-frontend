@@ -211,17 +211,6 @@ export type DashboardHackathon = {
   organization: { name: string; slug: string };
 };
 
-export type SubmissionQuestion = {
-  id: string;
-  phaseId: string;
-  label: string;
-  helpText: string | null;
-  type: RegistrationQuestion["type"];
-  required: boolean;
-  options: string[];
-  position: number;
-};
-
 export type Phase = {
   id: string;
   hackathonId: string;
@@ -236,7 +225,10 @@ export type Phase = {
   position: number;
   createdAt: Date;
   updatedAt: Date;
-  questions: SubmissionQuestion[];
+  /** Rounds only: when the round's results were published (null: not yet). */
+  resultsPublishedAt: Date | null;
+  /** Rounds only: how many forms a team must answer to be eligible. */
+  requiredForms: number;
 };
 
 export type Submission = {
@@ -247,7 +239,7 @@ export type Submission = {
   teamId: string | null;
   submittedBy: string;
   title: string;
-  answers: Answers;
+  /** What the team may see: a decision only once its round's results are published. */
   status: SubmissionStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -341,9 +333,7 @@ type ApiHackathon = Wire<
 type ApiDashboard = {
   hackathon: ApiHackathon | null;
   registration: ApiRegistration | null;
-  phases?: (Wire<Omit<Phase, "questions">, "startsAt" | "endsAt" | "createdAt" | "updatedAt"> & {
-    questions: SubmissionQuestion[];
-  })[];
+  phases?: Wire<Phase, "startsAt" | "endsAt" | "createdAt" | "updatedAt" | "resultsPublishedAt">[];
   submissions?: Wire<Submission, "createdAt" | "updatedAt">[];
   announcements?: Wire<Announcement, "createdAt" | "updatedAt">[];
   mentors?: Wire<DashboardPerson, "createdAt">[];
@@ -389,11 +379,11 @@ export const getEventDashboard = cache(
         endsAt: toDate(p.endsAt),
         createdAt: toDate(p.createdAt),
         updatedAt: toDate(p.updatedAt),
-        questions: p.questions ?? [],
+        resultsPublishedAt: toDateOrNull(p.resultsPublishedAt),
+        requiredForms: p.requiredForms ?? 0,
       })),
       submissions: (data.submissions ?? []).map((s) => ({
         ...s,
-        answers: s.answers ?? {},
         createdAt: toDate(s.createdAt),
         updatedAt: toDate(s.updatedAt),
       })),

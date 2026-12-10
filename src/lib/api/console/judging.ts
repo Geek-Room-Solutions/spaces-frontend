@@ -1,11 +1,6 @@
-import type {
-  AnnouncementRow,
-  CollaboratorRow,
-  EventPage,
-  PhaseRow,
-  PrizeRow,
-  SubmissionQuestionRow,
-} from "./types";
+import type { FormAnswer } from "@/lib/forms";
+
+import type { AnnouncementRow, CollaboratorRow, EventPage, PhaseRow, PrizeRow } from "./types";
 
 /** Shapes of the judging, announcements and event settings page reads. */
 
@@ -39,7 +34,17 @@ export type SubmissionsPage = EventPage & {
 
 type Person = { name: string; email: string };
 
-/** getSubmissionDetail. */
+/** One of the round's forms with the team's answers (null when it didn't answer). */
+export type EntryForm = {
+  id: string;
+  title: string;
+  required: boolean;
+  submittedAt: Date | null;
+  updatedAt: Date | null;
+  answers: FormAnswer[] | null;
+};
+
+/** A team's round entry (getSubmissionDetail). */
 export type SubmissionDetail = {
   id: string;
   phaseId: string;
@@ -48,7 +53,6 @@ export type SubmissionDetail = {
   teamId: string | null;
   submittedBy: string;
   title: string;
-  answers: Record<string, string>;
   status: SubmissionStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -62,7 +66,8 @@ export type SubmissionDetail = {
     trackId: string | null;
     createdAt: Date;
   } | null;
-  phase: PhaseRow & { questions: SubmissionQuestionRow[] };
+  phase: PhaseRow;
+  forms: EntryForm[];
   members: Person[];
 };
 

@@ -20,11 +20,7 @@ export default async function SubmissionDetailPage({
     { signIn },
   );
   const { hackathon: h, submission } = page;
-  // Rounds without questions come back without the list.
-  const s = {
-    ...submission,
-    phase: { ...submission.phase, questions: submission.phase.questions ?? [] },
-  };
+  const s = { ...submission, forms: submission.forms ?? [] };
   const base = consolePath(org, h.id, "submissions");
   // Same order as the list, so previous/next walks the round (the detail read has no count).
   const { all: round } = await consoleGet<SubmissionsPage>(eventPagePath(org, id, "/submissions"), {

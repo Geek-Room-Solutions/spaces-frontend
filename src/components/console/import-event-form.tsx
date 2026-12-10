@@ -37,8 +37,8 @@ const ENTRY: { value: Entry; title: string; text: string; Icon: typeof UserPlus 
   },
   {
     value: "form",
-    title: "Make a form",
-    text: "Build your own questions next. The event page shows a Submit button, and each person can submit once.",
+    title: "Registration + a form",
+    text: "People register, then fill the entry form on their dashboard (one response per team, editable while open). You build its questions next.",
     Icon: ClipboardList,
   },
 ];
@@ -250,7 +250,7 @@ export function ImportEventForm({ orgId, defaultEmail }: { orgId: string; defaul
               label="Entries close"
               htmlFor="closesAt"
               required
-              hint="Registrations or form submissions stop at this time. It can be before the event starts."
+              hint="Registrations and the entry form close at this time. It can be before the event starts."
             >
               <Input id="closesAt" name="closesAt" type="datetime-local" required />
             </Field>
@@ -368,7 +368,7 @@ export function ImportEventForm({ orgId, defaultEmail }: { orgId: string; defaul
         </div>
         {entry ? <input type="hidden" name="entryMode" value={entry} /> : null}
 
-        {entry === "registration" ? (
+        {entry ? (
           <div className="border-line grid grid-cols-1 gap-5 border-t pt-6 sm:grid-cols-2">
             <Field label="Seat limit" htmlFor="capacity" hint="Leave empty for no limit.">
               <Input
@@ -405,10 +405,12 @@ export function ImportEventForm({ orgId, defaultEmail }: { orgId: string; defaul
               </div>
             </div>
           </div>
-        ) : entry === "form" ? (
-          <p className="bg-ink-3/50 text-muted rounded-xl px-4 py-3 text-sm leading-relaxed">
-            Next you&apos;ll add the questions. The event stays a draft until you publish it, so
-            nobody sees the form before it&apos;s ready.
+        ) : null}
+        {entry === "form" ? (
+          <p className="bg-ink-3/50 text-muted mt-5 rounded-xl px-4 py-3 text-sm leading-relaxed">
+            The registration phase becomes a round with an empty &ldquo;Submission form&rdquo;; next
+            you&apos;ll add its questions. The event stays a draft until you publish it, so nobody
+            sees the form before it&apos;s ready.
           </p>
         ) : null}
       </fieldset>

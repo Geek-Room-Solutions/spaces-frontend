@@ -178,13 +178,7 @@ export function BombayHacksView({
   const no = () => String(++sectionNo).padStart(2, "0");
 
   const register = (size: "sm" | "md" | "lg" = "lg", className?: string) => (
-    <RegisterButton
-      target={target}
-      slug={program.slug}
-      form={program.entryMode === "form"}
-      size={size}
-      className={className}
-    />
+    <RegisterButton target={target} slug={program.slug} size={size} className={className} />
   );
   const primary =
     "rounded-none border-2 border-[#0e0e0e] bg-[#ffd400] font-bold text-[#0e0e0e] shadow-[5px_5px_0_#ff2e93] hover:bg-[#ffe14d] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0_#ff2e93]";
@@ -795,7 +789,7 @@ export function BombayHacksView({
               <p className="mx-auto mt-4 max-w-md text-lg font-medium">
                 {signupsOver
                   ? "This one's wrapped. Catch the next local."
-                  : target.kind === "platform" || target.kind === "form"
+                  : target.kind === "platform"
                     ? `Registrations close ${formatStamp(target.closesAt)}. Free entry, solo or in a team.`
                     : when}
               </p>
@@ -855,9 +849,7 @@ export function BombayHacksView({
             <div className="min-w-0 flex-1">
               <p className="bh-display truncate text-lg text-[#ffd400]">{program.title}</p>
               <p className="truncate text-[12px] text-[#fff8e1]/60">
-                {target.kind === "platform" || target.kind === "form"
-                  ? `Closes ${formatStamp(target.closesAt)}`
-                  : when}
+                {target.kind === "platform" ? `Closes ${formatStamp(target.closesAt)}` : when}
               </p>
             </div>
             {register(

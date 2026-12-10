@@ -64,7 +64,8 @@ const ROLE_LABEL = {
 };
 /** Result tabs inside a round; "everyone" clears the result filter. */
 const ROUND_TABS = [
-  { value: "not_submitted", label: "Not submitted" },
+  { value: "incomplete", label: "Forms incomplete" },
+  { value: "eligible", label: "Eligible" },
   { value: "awaiting", label: "Under review" },
   { value: "shortlisted", label: "Selected" },
   { value: "waitlisted", label: "Waitlisted" },
@@ -310,7 +311,7 @@ export default async function ParticipantsPage({
         title="Participants"
         description={
           rounds.length
-            ? `Select registrations under All participants to move them into ${rounds[0]!.title}; in each round, select who moves on. Deciding never emails anyone: open the Selected, Waitlisted or Rejected tab and send the matching email.`
+            ? `Select registrations under All participants to move them into ${rounds[0]!.title}; in each round, select who moves on from the eligible teams (they answered the round's required forms). Participants see a round's decisions once you publish its results in Rounds & forms. Deciding never emails anyone: open the Selected, Waitlisted or Rejected tab and send the matching email.`
             : "Select, waitlist or reject registrations. Deciding never emails anyone: open the Selected, Waitlisted or Rejected tab and send the matching email."
         }
         actions={
@@ -347,17 +348,40 @@ export default async function ParticipantsPage({
                     {formatShortRange(round.startsAt.toISOString(), round.endsAt.toISOString())} ·{" "}
                     {roundIndex === 0
                       ? "Selected under All participants"
-                      : `Selected in ${rounds[roundIndex - 1]!.title}`}
+                      : `Selected in ${rounds[roundIndex - 1]!.title}`}{" "}
+                    ·{" "}
+                    {round.requiredForms
+                      ? `Eligible once a team answers ${round.requiredForms === 1 ? "the required form" : `all ${round.requiredForms} required forms`}`
+                      : "No required form: every team here is eligible"}
+                  </p>
+                  <p
+                    className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                      round.resultsPublishedAt
+                        ? "text-success bg-emerald-500/10"
+                        : "bg-ink-3 text-muted"
+                    }`}
+                  >
+                    {round.resultsPublishedAt
+                      ? "Results published: participants see their result"
+                      : "Results not published: participants don't see decisions yet"}
                   </p>
                 </div>
-                {can(access, "submissions") ? (
+                <div className="flex flex-wrap gap-2">
                   <Link
-                    href={`${consolePath(org, h.id, "submissions")}?phase=${round.id}`}
+                    href={consolePath(org, h.id, "rounds")}
                     className={buttonStyles({ variant: "ghost", size: "sm" })}
                   >
-                    Review submissions
+                    Forms &amp; publish results
                   </Link>
-                ) : null}
+                  {can(access, "submissions") ? (
+                    <Link
+                      href={`${consolePath(org, h.id, "submissions")}?phase=${round.id}`}
+                      className={buttonStyles({ variant: "ghost", size: "sm" })}
+                    >
+                      Review entries
+                    </Link>
+                  ) : null}
+                </div>
               </div>
               <div
                 className="flex flex-wrap gap-1.5"
@@ -605,8 +629,17 @@ export default async function ParticipantsPage({
                                     {ROUND_RESULT_LABEL[r.roundStatus]}
                                   </Badge>
                                 ) : (
-                                  <span className="text-subtle block">Not submitted</span>
+                                  <span className="text-subtle block">
+                                    {r.eligible ? "Eligible" : "Not eligible yet"}
+                                  </span>
                                 )}
+                                {r.round.requiredForms ? (
+                                  <span
+                                    className={`block text-[11px] ${r.eligible ? "text-success" : "text-subtle"}`}
+                                  >
+                                    {r.formsDone}/{r.round.requiredForms} required forms
+                                  </span>
+                                ) : null}
                               </>
                             ) : null}
                           </td>

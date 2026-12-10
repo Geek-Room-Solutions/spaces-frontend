@@ -16,18 +16,3 @@ export async function updatePhaseAction(_: FormState, formData: FormData): Promi
 export async function deletePhaseAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, `/phases/${field(formData, "phaseId")}`, { method: "DELETE" });
 }
-
-export async function addQuestionAction(_: FormState, formData: FormData): Promise<FormState> {
-  return hackathonAction(formData, `/phases/${field(formData, "phaseId")}/questions`);
-}
-
-const questionPath = (formData: FormData) =>
-  `/phases/${field(formData, "phaseId")}/questions/${field(formData, "questionId")}`;
-
-export async function updateQuestionAction(_: FormState, formData: FormData): Promise<FormState> {
-  return hackathonAction(formData, questionPath(formData), { method: "PUT" });
-}
-
-export async function deleteQuestionAction(_: FormState, formData: FormData): Promise<FormState> {
-  return hackathonAction(formData, questionPath(formData), { method: "DELETE" });
-}

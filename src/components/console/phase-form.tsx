@@ -81,14 +81,14 @@ export function PhaseFields({
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <Checkbox
           name="acceptsSubmissions"
-          label="Submission round"
-          hint="Teams submit projects in this phase"
+          label="Round"
+          hint="Teams fill this phase's forms and you select who moves on"
           defaultChecked={p.acceptsSubmissions}
         />
         <Checkbox
           name="elimination"
           label="Elimination round"
-          hint="Only teams you shortlist here can submit to the next round"
+          hint="Only teams you select here take part in the next round"
           defaultChecked={p.elimination}
         />
         <Checkbox

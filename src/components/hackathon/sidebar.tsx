@@ -203,12 +203,7 @@ export function KeyFacts({
       ) : null}
 
       <div className="relative mt-5">
-        <RegisterButton
-          target={target}
-          slug={program.slug}
-          form={program.entryMode === "form"}
-          className="w-full sm:w-full"
-        />
+        <RegisterButton target={target} slug={program.slug} className="w-full sm:w-full" />
       </div>
     </div>
   );

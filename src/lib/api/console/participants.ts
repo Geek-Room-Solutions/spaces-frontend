@@ -50,8 +50,11 @@ export type ParticipantRow = {
   hasResume: boolean;
   createdAt: Date;
   /** The round of a round view, else the one they're working on now. */
-  round: { id: string; title: string; elimination: boolean } | null;
+  round: { id: string; title: string; elimination: boolean; requiredForms: number } | null;
   roundStatus: string | null;
+  /** How many of the round's required forms the team answered, and whether that's all. */
+  formsDone: number;
+  eligible: boolean;
 };
 
 /** `GET /api/v1/hackathons/{id}/participants?…`. */
@@ -70,7 +73,13 @@ export type ParticipantsData = {
   questions: RegistrationQuestionRow[];
   counts: Partial<Record<ReviewState, number>> & { all: number; withdrawn: number };
   results: Record<
-    "not_submitted" | "awaiting" | "shortlisted" | "waitlisted" | "rejected",
+    | "not_submitted"
+    | "eligible"
+    | "incomplete"
+    | "awaiting"
+    | "shortlisted"
+    | "waitlisted"
+    | "rejected",
     number
   > | null;
 };

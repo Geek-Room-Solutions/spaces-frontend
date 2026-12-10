@@ -5,22 +5,23 @@ import Link from "next/link";
 import { RestrictedSection } from "@/components/console/restricted-section";
 import { ResponseEditForm } from "@/components/console/response-edit-form";
 import { ConsoleHeader, Panel } from "@/components/console/ui";
-import { getFormResponse } from "@/lib/api/console/forms";
+import { getRoundResponse } from "@/lib/api/console/rounds";
 import { consolePath } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Edit response" };
 
-/** An organizer corrects someone's answers (a wrong link, a typo…). */
-export default async function EditFormResponsePage({
+/** An organizer corrects a team's answers (a wrong link, a typo…). */
+export default async function EditRoundResponsePage({
   params,
 }: {
-  params: Promise<{ org: string; hackathon: string; response: string }>;
+  params: Promise<{ org: string; hackathon: string; form: string; response: string }>;
 }) {
-  const { org, hackathon: id, response: responseId } = await params;
-  const data = await getFormResponse(org, id, responseId);
+  const { org, hackathon: id, form: formId, response: responseId } = await params;
+  const data = await getRoundResponse(org, id, formId, responseId);
   if (!data) return <RestrictedSection title="Edit response" permission="participants" />;
-  const { response, fields } = data;
-  const back = consolePath(org, id, `form/responses/${responseId}`);
+  const { form, response, fields } = data;
+  const back = consolePath(org, id, `rounds/forms/${form.id}/responses/${response.id}`);
+  const who = response.teamName ?? response.submittedBy?.name ?? "this team";
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -30,12 +31,17 @@ export default async function EditFormResponsePage({
       >
         <ArrowLeft className="size-4" /> Back to response
       </Link>
-      <ConsoleHeader title={`Edit ${response.user.name}'s response`} />
-      <p className="text-muted -mt-3 text-[13px]">{response.user.email}</p>
+      <ConsoleHeader title={`Edit ${who}'s answers`} description={form.title} />
+      {response.submittedBy ? (
+        <p className="text-muted -mt-3 text-[13px]">
+          Submitted by {response.submittedBy.name} · {response.submittedBy.email}
+        </p>
+      ) : null}
       <Panel>
         <ResponseEditForm
           orgId={org}
           hackathonId={id}
+          formId={form.id}
           responseId={response.id}
           fields={fields}
           answers={response.answers}

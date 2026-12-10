@@ -1,5 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
-
+import { AnswerList } from "@/components/event-form/answer-list";
 import { Badge } from "@/components/ui/badge";
 import { formatStamp } from "@/lib/dates";
 import type { SubmissionDetail } from "@/lib/api/console/judging";
@@ -14,23 +13,7 @@ export const SUBMISSION_STATUS = {
   waitlisted: { tone: "teal", label: "Waitlisted" },
 } as const;
 
-function Answer({ value }: { value: string }) {
-  if (/^https?:\/\/\S+$/.test(value)) {
-    return (
-      <a
-        href={value}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-orange inline-flex items-center gap-1 break-all underline underline-offset-4"
-      >
-        {value} <ArrowUpRight className="size-3 shrink-0" />
-      </a>
-    );
-  }
-  return <span className="break-words whitespace-pre-line">{value}</span>;
-}
-
-/** A submission's answers and team, for reviewing in the console. */
+/** A team's round entry: its answers to each of the round's forms, and the team. */
 export function SubmissionReview({
   s,
   showContacts,
@@ -55,20 +38,34 @@ export function SubmissionReview({
           </div>
           <Badge tone={status.tone}>{status.label}</Badge>
         </div>
-        <dl className="mt-6 space-y-5 text-sm">
-          {s.phase.questions.map((q) => (
-            <div key={q.id}>
-              <dt className="text-subtle text-xs font-medium">{q.label}</dt>
-              <dd className="text-paper mt-1">
-                {s.answers[q.id] ? (
-                  <Answer value={s.answers[q.id]!} />
+        <div className="mt-6 space-y-6">
+          {s.forms.length ? (
+            s.forms.map((f) => (
+              <section key={f.id} className="border-line border-t pt-5 first:border-t-0 first:pt-0">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-paper text-sm font-semibold">
+                    {f.title}
+                    {f.required ? null : (
+                      <span className="text-subtle font-normal"> · optional</span>
+                    )}
+                  </h3>
+                  <span className="text-subtle text-xs">
+                    {f.submittedAt
+                      ? `submitted ${formatStamp(f.submittedAt.toISOString())}`
+                      : "not answered"}
+                  </span>
+                </div>
+                {f.answers ? (
+                  <AnswerList answers={f.answers} />
                 ) : (
-                  <span className="text-subtle">—</span>
+                  <p className="text-subtle text-sm">The team hasn&apos;t answered this form.</p>
                 )}
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </section>
+            ))
+          ) : (
+            <p className="text-subtle text-sm">This round has no forms.</p>
+          )}
+        </div>
       </Panel>
       <Panel
         title="Team"

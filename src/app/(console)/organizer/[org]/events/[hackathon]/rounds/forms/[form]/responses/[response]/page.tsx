@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Clock, Mail, Pencil } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Mail, Pencil, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,58 +6,67 @@ import { AnswerList } from "@/components/event-form/answer-list";
 import { RestrictedSection } from "@/components/console/restricted-section";
 import { ConsoleHeader, Panel } from "@/components/console/ui";
 import { ButtonLink } from "@/components/ui/button";
-import { getFormResponse } from "@/lib/api/console/forms";
+import { getRoundResponse } from "@/lib/api/console/rounds";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Response" };
 
 /**
- * One response: who sent it, when, and every question as it was asked with the answer.
- * Organizers can correct the answers from here.
+ * One team's answers to a round form: who sent it, when, and every question as it was asked
+ * with the answer. Organizers can correct the answers from here.
  */
-export default async function FormResponsePage({
+export default async function RoundResponsePage({
   params,
   searchParams,
 }: {
-  params: Promise<{ org: string; hackathon: string; response: string }>;
+  params: Promise<{ org: string; hackathon: string; form: string; response: string }>;
   searchParams: Promise<{ updated?: string }>;
 }) {
-  const { org, hackathon: id, response: responseId } = await params;
+  const { org, hackathon: id, form: formId, response: responseId } = await params;
   const { updated } = await searchParams;
-  const data = await getFormResponse(org, id, responseId);
+  const data = await getRoundResponse(org, id, formId, responseId);
   if (!data) return <RestrictedSection title="Response" permission="participants" />;
-  const { response } = data;
+  const { round, form, response } = data;
+  const list = consolePath(org, id, `rounds/forms/${form.id}/responses`);
+  const who = response.teamName ?? response.submittedBy?.name ?? "Response";
+  const changed = response.updatedAt.getTime() - response.submittedAt.getTime() > 1000;
 
   return (
     <div className="max-w-3xl space-y-6">
       <Link
-        href={consolePath(org, id, "form/responses")}
+        href={list}
         className="text-muted hover:text-paper inline-flex items-center gap-1.5 text-sm"
       >
-        <ArrowLeft className="size-4" /> All responses
+        <ArrowLeft className="size-4" /> {form.title} · all responses
       </Link>
       <ConsoleHeader
-        title={response.user.name}
+        title={who}
+        description={`${round.title} · ${form.title}`}
         actions={
-          <ButtonLink
-            href={consolePath(org, id, `form/responses/${response.id}/edit`)}
-            variant="ghost"
-          >
+          <ButtonLink href={`${list}/${response.id}/edit`} variant="ghost">
             <Pencil className="size-4" /> Edit answers
           </ButtonLink>
         }
       />
       <div className="text-muted -mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-        <a
-          href={`mailto:${response.user.email}`}
-          className="hover:text-paper inline-flex items-center gap-1.5"
-        >
-          <Mail className="size-3.5" /> {response.user.email}
-        </a>
+        {response.teamName ? (
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-3.5" /> Team {response.teamName}
+          </span>
+        ) : null}
+        {response.submittedBy ? (
+          <a
+            href={`mailto:${response.submittedBy.email}`}
+            className="hover:text-paper inline-flex items-center gap-1.5"
+          >
+            <Mail className="size-3.5" /> {response.submittedBy.name} · {response.submittedBy.email}
+          </a>
+        ) : null}
         <span className="inline-flex items-center gap-1.5">
           <Clock className="size-3.5" /> Submitted {formatStamp(response.submittedAt.toISOString())}{" "}
           IST
+          {changed ? ` · last changed ${formatStamp(response.updatedAt.toISOString())} IST` : ""}
         </span>
         {response.editedAt ? (
           <span className="inline-flex items-center gap-1.5">

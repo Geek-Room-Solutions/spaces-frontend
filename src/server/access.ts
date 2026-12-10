@@ -12,7 +12,6 @@ import type {
   HackathonStatus,
   OrganizationRow,
   OrgRole,
-  EntryMode,
 } from "@/lib/api/console/types";
 import { getSession, requireSession, type Session } from "@/lib/auth";
 import type { Permission } from "@/lib/permissions";
@@ -68,7 +67,6 @@ type ConsoleContext = {
     status: HackathonStatus;
     review: EventReview;
     /** Registration or form: picks the sidebar's entry sections. */
-    entryMode?: EntryMode;
   };
   org: { id: string; name: string };
   /** Org role, or "collaborator" for per-hackathon access. */

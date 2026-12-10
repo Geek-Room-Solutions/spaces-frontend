@@ -6,7 +6,7 @@ import { startTransition, useActionState, useEffect, useState, type FormEvent } 
 import { FormFieldInput } from "@/components/event-form/form-field-input";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { answerKey, type FormAnswer, type FormField } from "@/lib/forms";
-import { editFormResponseAction, type EditResponseState } from "@/server/console/actions/forms";
+import { editRoundResponseAction, type EditResponseState } from "@/server/console/actions/rounds";
 
 type Draft = Record<string, string | string[]>;
 
@@ -30,12 +30,13 @@ function readDraft(data: FormData): Draft {
 }
 
 /**
- * An organizer's correction of someone's response: every question it answered (and any added
+ * An organizer's correction of a team's response: every question it answered (and any added
  * to the form since), prefilled, checked by the API like a submission.
  */
 export function ResponseEditForm({
   orgId,
   hackathonId,
+  formId,
   responseId,
   fields,
   answers,
@@ -43,13 +44,14 @@ export function ResponseEditForm({
 }: {
   orgId: string;
   hackathonId: string;
+  formId: string;
   responseId: string;
   fields: FormField[];
   answers: FormAnswer[];
   cancelHref: string;
 }) {
   const [state, run, pending] = useActionState<EditResponseState, FormData>(
-    editFormResponseAction.bind(null, orgId, responseId),
+    editRoundResponseAction.bind(null, orgId, formId, responseId),
     {},
   );
   const [draft, setDraft] = useState<Draft>(() => initialDraft(answers));

@@ -9,7 +9,6 @@ import type {
   ResourceRow,
   SideEventRow,
   SponsorRow,
-  SubmissionQuestionRow,
   TrackRow,
 } from "./types";
 
@@ -23,7 +22,8 @@ export type RegistrationPage = EventPage & {
   seats: number;
 };
 export type PhasesPage = EventPage & {
-  phases: (PhaseRow & { questions: SubmissionQuestionRow[] })[];
+  /** A round's `forms` count (its forms are on the rounds pages). */
+  phases: (PhaseRow & { forms: number })[];
   submissionsIn: Record<string, number>;
 };
 export type TracksPage = EventPage & { tracks: TrackRow[]; teamsOn: Record<string, number> };
