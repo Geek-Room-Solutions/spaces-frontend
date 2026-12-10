@@ -27,6 +27,8 @@ export type AppUser = {
   degree: string | null;
   graduationYear: number | null;
   jobTitle: string | null;
+  /** A working professional's years of experience. */
+  experienceYears: number | null;
   skills: string[];
   portfolioUrl: string | null;
   twitterUrl: string | null;

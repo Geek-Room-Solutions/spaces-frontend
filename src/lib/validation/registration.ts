@@ -52,6 +52,9 @@ const base = z.object({
     .or(z.literal("")),
   phone: phoneSchema.optional().or(z.literal("")),
   graduationYear: graduationYearSchema,
+  /** Working professionals: their designation and years of experience (checked by role below). */
+  jobTitle: z.string().trim().max(80).optional().or(z.literal("")),
+  experienceYears: z.string().trim().optional().or(z.literal("")),
   motivation: z
     .string()
     .trim()
@@ -72,19 +75,50 @@ const base = z.object({
   }),
 });
 
-export const registrationSchema = z.discriminatedUnion("teamMode", [
-  // In team events going solo still means a named team of one (checked on the server, which
-  // knows the event); individual events send no team name.
-  base.extend({
-    teamMode: z.literal("solo"),
-    teamName: z.string().trim().max(40).optional().or(z.literal("")),
-  }),
-  base.extend({
-    teamMode: z.literal("create"),
-    teamName: z.string().trim().min(2, "Team name must be at least 2 characters").max(40),
-  }),
-  base.extend({ teamMode: z.literal("join"), inviteCode: inviteCodeSchema }),
-]);
+/** Each role answers its own details; the API checks the same with the same messages. */
+function roleDetails(
+  v: { role: string; graduationYear?: number; jobTitle?: string; experienceYears?: string },
+  ctx: z.RefinementCtx,
+) {
+  if (v.role === "student" && v.graduationYear === undefined)
+    ctx.addIssue({
+      code: "custom",
+      path: ["graduationYear"],
+      message: "Choose the year you graduate",
+    });
+  if (v.role !== "professional") return;
+  if ((v.jobTitle ?? "").length < 2)
+    ctx.addIssue({ code: "custom", path: ["jobTitle"], message: "Enter your designation" });
+  const years = v.experienceYears ?? "";
+  if (!years)
+    ctx.addIssue({
+      code: "custom",
+      path: ["experienceYears"],
+      message: "Enter your years of experience",
+    });
+  else if (!/^\d{1,2}$/.test(years) || Number(years) > 60)
+    ctx.addIssue({
+      code: "custom",
+      path: ["experienceYears"],
+      message: "Enter whole years, from 0 to 60",
+    });
+}
+
+export const registrationSchema = z
+  .discriminatedUnion("teamMode", [
+    // In team events going solo still means a named team of one (checked on the server, which
+    // knows the event); individual events send no team name.
+    base.extend({
+      teamMode: z.literal("solo"),
+      teamName: z.string().trim().max(40).optional().or(z.literal("")),
+    }),
+    base.extend({
+      teamMode: z.literal("create"),
+      teamName: z.string().trim().min(2, "Team name must be at least 2 characters").max(40),
+    }),
+    base.extend({ teamMode: z.literal("join"), inviteCode: inviteCodeSchema }),
+  ])
+  .superRefine(roleDetails);
 
 type WithOptionalEmailChoice<T> = T extends unknown
   ? Omit<T, "eventEmails"> & { eventEmails?: boolean }

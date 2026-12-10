@@ -209,7 +209,6 @@ export default async function RegisterPage({
               requireApproval={program.requireApproval ?? false}
               hasRules={!!program.rules?.length}
               roles={program.eligibleRoles}
-              graduationRequired={!!program.graduationYears}
               questions={questions.map((q) => ({
                 id: q.id,
                 label: q.label,
@@ -217,6 +216,7 @@ export default async function RegisterPage({
                 type: q.type,
                 required: q.required,
                 options: q.options,
+                showIf: q.showIf,
               }))}
               user={{
                 name: user.name,
@@ -227,6 +227,8 @@ export default async function RegisterPage({
                 gender: user.gender,
                 phone: user.phone ?? lastPhone,
                 graduationYear: user.graduationYear,
+                jobTitle: user.jobTitle,
+                experienceYears: user.experienceYears,
               }}
             />
           </div>

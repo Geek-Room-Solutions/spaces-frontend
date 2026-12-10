@@ -1,4 +1,5 @@
 import { GlassSelect } from "@/components/ui/glass-select";
+import type { QuestionCondition } from "@/lib/registration-logic";
 import { cn } from "@/lib/utils";
 
 import { fieldClass } from "./field-class";
@@ -12,6 +13,8 @@ export type QuestionView = {
   type: "text" | "textarea" | "url" | "select" | "number";
   required: boolean;
   options?: string[] | null;
+  /** Ask only for some answers to an earlier question (or some roles); null = always. */
+  showIf?: QuestionCondition | null;
 };
 
 export const labelClass = "text-paper text-[13px] font-medium tracking-tight";
@@ -24,11 +27,14 @@ export function QuestionField({
   prefix = "q_",
   defaultValue,
   error,
+  onAnswer,
 }: {
   question: QuestionView;
   prefix?: string;
   defaultValue?: string;
   error?: string;
+  /** Called with the new answer as the builder types or picks (for conditional questions). */
+  onAnswer?: (value: string) => void;
 }) {
   const name = `${prefix}${question.id}`;
   const common = {
@@ -37,6 +43,9 @@ export function QuestionField({
     required: question.required,
     defaultValue,
     "aria-invalid": error ? true : undefined,
+    onChange: onAnswer
+      ? (e: { currentTarget: { value: string } }) => onAnswer(e.currentTarget.value)
+      : undefined,
   };
   return (
     <div>

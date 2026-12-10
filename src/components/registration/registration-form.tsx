@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { COUNTRIES } from "@/lib/countries";
 import { graduationYears } from "@/lib/profile";
+import { visibleQuestions } from "@/lib/registration-logic";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { cn } from "@/lib/utils";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
@@ -95,7 +96,6 @@ export function RegistrationForm({
   hasRules = true,
   questions = [],
   roles,
-  graduationRequired = false,
   user,
 }: {
   programSlug: string;
@@ -112,8 +112,6 @@ export function RegistrationForm({
   questions?: QuestionView[];
   /** Roles the program accepts; all of them when omitted. */
   roles?: ParticipantRole[];
-  /** The program limits students by graduation year. */
-  graduationRequired?: boolean;
   user: {
     name: string;
     email: string;
@@ -123,6 +121,8 @@ export function RegistrationForm({
     gender?: string | null;
     phone?: string | null;
     graduationYear?: number | null;
+    jobTitle?: string | null;
+    experienceYears?: number | null;
   };
 }) {
   const roleOptions = PARTICIPANT_ROLES.filter((r) => !roles || roles.includes(r.value));
@@ -140,6 +140,13 @@ export function RegistrationForm({
   const [draftRevision, setDraftRevision] = useState(0);
   const [draftStatus, setDraftStatus] = useState("Loading saved draft…");
   const draftUrl = `/api/v1/programs/${encodeURIComponent(programSlug)}/registration-draft`;
+  // Answers to the organisers' questions, so conditional ones appear as soon as they apply.
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const answer = (id: string) => (value: string) => {
+    setAnswers((a) => ({ ...a, [id]: value }));
+    setDraftRevision((n) => n + 1);
+  };
+  const asked = visibleQuestions(questions, role, answers);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,6 +159,13 @@ export function RegistrationForm({
         const { draft } = await response.json();
         if (draft) {
           setDraftFields(draft.fields);
+          setAnswers(
+            Object.fromEntries(
+              Object.entries(draft.fields as Record<string, string>)
+                .filter(([k]) => k.startsWith("q_"))
+                .map(([k, v]) => [k.slice(2), v]),
+            ),
+          );
           if (draft.fields.role) setRole(draft.fields.role);
           if (teams && ["solo", "create", "join"].includes(draft.fields.teamMode))
             setTeamMode(draft.fields.teamMode);
@@ -183,6 +197,8 @@ export function RegistrationForm({
             "organisation",
             "country",
             "graduationYear",
+            "jobTitle",
+            "experienceYears",
             "gender",
             "phone",
             "teamMode",
@@ -335,9 +351,9 @@ export function RegistrationForm({
               <FieldError errors={errors?.country} />
             </div>
             {role === "student" ? (
-              <div>
+              <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
                 <label className={labelClass} htmlFor="graduationYear">
-                  Graduation year {graduationRequired ? null : <Optional />}
+                  Year you graduate
                 </label>
                 <GlassSelect
                   className="mt-2"
@@ -355,6 +371,45 @@ export function RegistrationForm({
                 </GlassSelect>
                 <FieldError errors={errors?.graduationYear} />
               </div>
+            ) : null}
+            {role === "professional" ? (
+              <>
+                <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
+                  <label className={labelClass} htmlFor="jobTitle">
+                    Designation
+                  </label>
+                  <input
+                    id="jobTitle"
+                    name="jobTitle"
+                    defaultValue={draftFields.jobTitle ?? user.jobTitle ?? ""}
+                    maxLength={80}
+                    autoComplete="organization-title"
+                    placeholder="e.g. Backend Engineer"
+                    aria-invalid={invalid(errors?.jobTitle)}
+                    className={input}
+                  />
+                  <FieldError errors={errors?.jobTitle} />
+                </div>
+                <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
+                  <label className={labelClass} htmlFor="experienceYears">
+                    Years of experience
+                  </label>
+                  <input
+                    id="experienceYears"
+                    name="experienceYears"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={60}
+                    step={1}
+                    defaultValue={draftFields.experienceYears ?? user.experienceYears ?? ""}
+                    placeholder="e.g. 3"
+                    aria-invalid={invalid(errors?.experienceYears)}
+                    className={input}
+                  />
+                  <FieldError errors={errors?.experienceYears} />
+                </div>
+              </>
             ) : null}
             <div>
               <label className={labelClass} htmlFor="gender">
@@ -499,12 +554,26 @@ export function RegistrationForm({
           </Step>
         ) : null}
 
-        {questions.length ? (
+        {asked.size ? (
           <Step n={next()} title="A few more questions" hint="Asked by the organisers.">
             <div className="space-y-5">
-              {questions.map((q) => (
-                <QuestionField key={q.id} question={q} defaultValue={draftFields[`q_${q.id}`]} />
-              ))}
+              {/* Conditional questions appear (and vanish) with the answers they depend on. */}
+              {questions
+                .filter((q) => asked.has(q.id))
+                .map((q) => (
+                  <div
+                    key={q.id}
+                    className={
+                      q.showIf ? "animate-[fade-up_0.4s_var(--ease-out-expo)_both]" : undefined
+                    }
+                  >
+                    <QuestionField
+                      question={q}
+                      defaultValue={answers[q.id] ?? draftFields[`q_${q.id}`]}
+                      onAnswer={answer(q.id)}
+                    />
+                  </div>
+                ))}
             </div>
           </Step>
         ) : null}

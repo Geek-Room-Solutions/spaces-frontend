@@ -51,6 +51,14 @@ const profileSchema = z.object({
   degree: optionalText(120),
   graduationYear: graduationYearSchema,
   jobTitle: optionalText(80),
+  experienceYears: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || (/^\d{1,2}$/.test(v) && Number(v) <= 60),
+      "Enter whole years, from 0 to 60",
+    )
+    .optional(),
   skills: z.string().max(400).default(""),
   gender: z
     .enum(GENDERS.map((g) => g.value) as [Gender, ...Gender[]])

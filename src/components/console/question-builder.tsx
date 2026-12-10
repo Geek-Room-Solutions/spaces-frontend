@@ -4,6 +4,7 @@ import { AlignLeft, Hash, Link2, ListChecks, Plus, Type, X, type LucideIcon } fr
 import { useEffect, useRef, useState } from "react";
 
 import { ActionForm, SubmitButton, type FormState } from "@/components/forms/action-form";
+import type { QuestionCondition } from "@/lib/registration-logic";
 import { cn } from "@/lib/utils";
 
 import { Checkbox, Field, Input, Select } from "./ui";
@@ -33,6 +34,14 @@ type Defaults = {
   helpText?: string | null;
   options?: string[] | null;
   required?: boolean;
+  showIf?: QuestionCondition | null;
+};
+
+/** An answer a question can depend on: "Who they are", or an earlier dropdown question. */
+export type ConditionSource = {
+  field: string;
+  label: string;
+  options: { value: string; label: string }[];
 };
 
 /**
@@ -45,12 +54,15 @@ export function QuestionBuilder({
   defaults = {},
   submitLabel,
   resetOnSuccess,
+  sources = [],
 }: {
   action: (state: FormState, data: FormData) => Promise<FormState>;
   hidden: Record<string, string>;
   defaults?: Defaults;
   submitLabel: string;
   resetOnSuccess?: boolean;
+  /** What this question can depend on; without sources it is always asked. */
+  sources?: ConditionSource[];
 }) {
   const start = {
     label: defaults.label ?? "",
@@ -58,12 +70,17 @@ export function QuestionBuilder({
     helpText: defaults.helpText ?? "",
     options: defaults.options?.length ? defaults.options : ["", ""],
     required: defaults.required ?? false,
+    showIfField: defaults.showIf?.field ?? "",
+    showIfValues: defaults.showIf?.values ?? [],
   };
   const [label, setLabel] = useState(start.label);
   const [type, setType] = useState<QuestionType>(start.type);
   const [helpText, setHelpText] = useState(start.helpText);
   const [options, setOptions] = useState<string[]>(start.options);
   const [required, setRequired] = useState(start.required);
+  const [showIfField, setShowIfField] = useState(start.showIfField);
+  const [showIfValues, setShowIfValues] = useState<string[]>(start.showIfValues);
+  const source = sources.find((s) => s.field === showIfField);
   const anchor = useRef<HTMLInputElement>(null);
   const optionList = useRef<HTMLOListElement>(null);
 
@@ -77,6 +94,8 @@ export function QuestionBuilder({
       setHelpText(start.helpText);
       setOptions(start.options);
       setRequired(start.required);
+      setShowIfField(start.showIfField);
+      setShowIfValues(start.showIfValues);
     };
     form.addEventListener("reset", onReset);
     return () => form.removeEventListener("reset", onReset);
@@ -222,13 +241,75 @@ export function QuestionBuilder({
       <Checkbox
         name="required"
         label="Required"
-        hint="Builders can't register without answering."
+        hint={
+          showIfField
+            ? "Builders it's shown to can't register without answering."
+            : "Builders can't register without answering."
+        }
         checked={required}
         onChange={(e) => setRequired(e.currentTarget.checked)}
       />
 
+      {sources.length ? (
+        <fieldset className="border-line rounded-xl border p-4">
+          <legend className="text-paper px-1 text-sm font-medium">Show this question</legend>
+          <input type="hidden" name="showIfField" value={source ? showIfField : ""} />
+          {source
+            ? showIfValues
+                .filter((v) => source.options.some((o) => o.value === v))
+                .map((v) => <input key={v} type="hidden" name="showIfValues" value={v} />)
+            : null}
+          <Select
+            aria-label="When to show this question"
+            value={source ? showIfField : ""}
+            onChange={(e) => {
+              setShowIfField(e.target.value);
+              setShowIfValues([]);
+            }}
+          >
+            <option value="">Always</option>
+            {sources.map((s) => (
+              <option key={s.field} value={s.field}>
+                Only when “{s.label}” is…
+              </option>
+            ))}
+          </Select>
+          {source ? (
+            <div className="mt-3">
+              <p className="text-subtle text-xs">
+                Pick the answers that show it. Builders who answer anything else never see it.
+              </p>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {source.options.map((o) => (
+                  <Checkbox
+                    key={o.value}
+                    label={o.label}
+                    checked={showIfValues.includes(o.value)}
+                    onChange={(e) => {
+                      const on = e.currentTarget.checked;
+                      setShowIfValues((all) =>
+                        on ? [...all, o.value] : all.filter((v) => v !== o.value),
+                      );
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
+
       <div className="border-line rounded-xl border border-dashed p-4">
         <p className="text-subtle mb-3 text-xs font-medium">Preview</p>
+        {source && showIfValues.length ? (
+          <p className="text-teal mb-2 text-xs">
+            Shown when “{source.label}” is{" "}
+            {source.options
+              .filter((o) => showIfValues.includes(o.value))
+              .map((o) => o.label)
+              .join(" or ")}
+          </p>
+        ) : null}
         <p className="text-paper text-sm font-medium">
           {label.trim() || "Your question"}
           {required ? <span className="text-orange"> *</span> : null}

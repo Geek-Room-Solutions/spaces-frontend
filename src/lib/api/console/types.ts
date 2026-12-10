@@ -1,3 +1,4 @@
+import type { QuestionCondition } from "@/lib/registration-logic";
 import type { Permission } from "@/lib/permissions";
 import type {
   CityCode,
@@ -160,6 +161,8 @@ export type RegistrationQuestionRow = {
   required: boolean;
   options: string[] | null;
   position: number;
+  /** Ask only for some answers to an earlier question (or some roles); null = always. */
+  showIf: QuestionCondition | null;
 };
 
 export type TrackRow = {

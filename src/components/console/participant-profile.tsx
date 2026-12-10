@@ -200,7 +200,12 @@ export function ParticipantProfile({
         <Item label="Describes themselves as">{ROLE_LABEL[r.role] ?? r.role}</Item>
         <Item label="Gender">{r.gender ? (GENDER_LABEL[r.gender] ?? r.gender) : null}</Item>
         <Item label="College / company">{r.organisation}</Item>
-        <Item label="Job title">{r.jobTitle}</Item>
+        <Item label="Designation">{r.jobTitle}</Item>
+        <Item label="Experience">
+          {r.experienceYears == null
+            ? null
+            : `${r.experienceYears} ${r.experienceYears === 1 ? "year" : "years"}`}
+        </Item>
         <Item label="Degree">{r.degree}</Item>
         <Item label="Graduation year">{r.graduationYear}</Item>
         <Item label="City">{r.city}</Item>

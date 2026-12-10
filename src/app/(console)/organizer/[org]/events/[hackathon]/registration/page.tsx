@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ItemRow } from "@/components/console/item-row";
 import { MoveButtons } from "@/components/console/move-buttons";
-import { QuestionBuilder } from "@/components/console/question-builder";
+import { QuestionBuilder, type ConditionSource } from "@/components/console/question-builder";
 import { RemoveButton } from "@/components/console/remove-button";
 import { Checkbox, ConsoleHeader, Field, Input, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { getContentPage } from "@/lib/api/console/content";
 import { formatStamp } from "@/lib/dates";
 import { ROLE_LABELS } from "@/lib/eligibility";
+import { parentQuestion, ROLE_FIELD } from "@/lib/registration-logic";
 import { formatNumber, toLocalInput } from "@/lib/utils";
 import {
   addRegistrationQuestionAction,
@@ -30,24 +31,36 @@ const TYPE_LABEL = {
 };
 
 /** The built-in questions builders must answer, for this event's settings. */
-function standardQuestions(h: {
-  participation: "team" | "individual";
-  graduationYearMin: number | null;
-  graduationYearMax: number | null;
-}) {
+function standardQuestions(h: { participation: "team" | "individual" }) {
   return [
     { label: "Full name and email", detail: "From their account" },
-    { label: "Who they are", detail: "Student, professional, founder or other" },
+    { label: "Who they are", detail: "Student, working professional, founder or other" },
     { label: "College or company", detail: "Short text" },
-    ...(h.graduationYearMin || h.graduationYearMax
-      ? [{ label: "Graduation year", detail: "Students only, checked against your limits" }]
-      : []),
+    {
+      label: "Year they graduate",
+      detail: "Students only. Checked against your graduation-year limits, if you set any.",
+      badge: "Students",
+    },
+    {
+      label: "Designation and years of experience",
+      detail: "Working professionals only. Filled in from their profile when they have it.",
+      badge: "Professionals",
+    },
     ...(h.participation === "team"
       ? [{ label: "Team", detail: "Create a team, join with a code, or go solo, with a team name" }]
       : []),
     { label: "Accept the rules and code of conduct", detail: "Checkbox" },
   ];
 }
+
+const ROLE_SOURCE: ConditionSource = {
+  field: ROLE_FIELD,
+  label: "Who they are",
+  options: (Object.keys(ROLE_LABELS) as (keyof typeof ROLE_LABELS)[]).map((r) => ({
+    value: r,
+    label: ROLE_LABELS[r],
+  })),
+};
 
 export default async function RegistrationPage({
   params,
@@ -77,6 +90,28 @@ export default async function RegistrationPage({
   const pct = h.capacity ? Math.min(100, Math.round((seats / h.capacity) * 100)) : 0;
   const hid = { hackathonId: h.id };
   const standard = standardQuestions(h);
+  // Questions can depend on who the builder is or on an earlier dropdown (never on themselves;
+  // the API also refuses loops).
+  const dropdowns: ConditionSource[] = questions
+    .filter((q) => q.type === "select" && q.options?.length)
+    .map((q) => ({
+      field: `q_${q.id}`,
+      label: q.label,
+      options: (q.options ?? []).map((o) => ({ value: o, label: o })),
+    }));
+  const sourcesFor = (id?: string) => [
+    ROLE_SOURCE,
+    ...dropdowns.filter((d) => d.field !== `q_${id}`),
+  ];
+  const conditionText = (c: (typeof questions)[number]["showIf"]) => {
+    if (!c) return null;
+    const src = c.field === ROLE_FIELD ? ROLE_SOURCE : dropdowns.find((d) => d.field === c.field);
+    if (!src) return null;
+    const labels = c.values.map((v) => src.options.find((o) => o.value === v)?.label ?? v);
+    return `Shown when “${src.label}” is ${labels.join(" or ")}`;
+  };
+  const dependents = (id: string) =>
+    questions.filter((q) => parentQuestion(q.showIf) === id).map((q) => `“${q.label}”`);
 
   return (
     <div className="space-y-6">
@@ -172,7 +207,7 @@ export default async function RegistrationPage({
                     </p>
                     <p className="text-subtle mt-0.5 text-xs">{f.detail}</p>
                   </div>
-                  <Badge>Always</Badge>
+                  <Badge>{"badge" in f ? f.badge : "Always"}</Badge>
                 </li>
               ))}
             </ol>
@@ -186,6 +221,7 @@ export default async function RegistrationPage({
                         action={updateRegistrationQuestionAction}
                         hidden={{ ...hid, questionId: q.id }}
                         defaults={q}
+                        sources={sourcesFor(q.id)}
                         submitLabel="Save question"
                       />
                     }
@@ -201,7 +237,11 @@ export default async function RegistrationPage({
                         <RemoveButton
                           action={removeRegistrationQuestionAction}
                           hidden={{ ...hid, questionId: q.id }}
-                          confirm="Remove this question? Answers already given stay in the export."
+                          confirm={
+                            dependents(q.id).length
+                              ? `Remove this question? ${dependents(q.id).join(", ")} ${dependents(q.id).length === 1 ? "depends" : "depend"} on it and will be asked of everyone. Answers already given stay in the export.`
+                              : "Remove this question? Answers already given stay in the export."
+                          }
                         />
                       </>
                     }
@@ -215,13 +255,19 @@ export default async function RegistrationPage({
                       {q.options?.length ? ` · ${q.options.join(", ")}` : ""}
                     </p>
                     {q.helpText ? <p className="text-muted mt-1 text-xs">{q.helpText}</p> : null}
+                    {conditionText(q.showIf) ? (
+                      <p className="text-teal mt-1 text-xs font-medium">
+                        {conditionText(q.showIf)}
+                      </p>
+                    ) : null}
                   </ItemRow>
                 ))}
               </ul>
             ) : (
               <p className="text-subtle mt-3 text-xs">
                 No questions of your own yet. Ask for GitHub, year of study, T-shirt size or
-                anything your judges need.
+                anything your judges need. A question can also be asked only for some answers: only
+                to students, or only after a &ldquo;Yes&rdquo; to an earlier dropdown.
               </p>
             )}
           </div>
@@ -230,6 +276,7 @@ export default async function RegistrationPage({
             <QuestionBuilder
               action={addRegistrationQuestionAction}
               hidden={{ ...hid, position: String(questions.length) }}
+              sources={sourcesFor()}
               submitLabel="Add question"
               resetOnSuccess
             />
