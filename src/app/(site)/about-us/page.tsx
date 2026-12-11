@@ -26,7 +26,7 @@ export const metadata: Metadata = pageMetadata({
 const headline = [
   { value: "1,50,000+", label: "Builders" },
   { value: "4.5★", label: "Average event rating" },
-  { value: "70+", label: "Events run" },
+  { value: "80+", label: "Events run" },
   { value: "500+", label: "Companies in our hackathons" },
 ];
 

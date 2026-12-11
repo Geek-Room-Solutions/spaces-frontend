@@ -3,6 +3,7 @@ import {
   CalendarDays,
   Globe2,
   CalendarClock,
+  FileCheck2,
   Mail,
   MapPin,
   ShieldCheck,
@@ -23,6 +24,7 @@ import {
   getRegistrationTarget,
   registrationClosesAt,
   seatsLeft,
+  programCounts,
 } from "@/lib/programs";
 import { cn, formatNumber } from "@/lib/utils";
 import type { Program } from "@/types/program";
@@ -78,6 +80,9 @@ export function KeyFacts({
   const target = getRegistrationTarget(program);
   const status = getProgramStatus(program);
   const countdown = countdownFor(program);
+  // Events that registered people elsewhere: that count, with entries here as projects.
+  const counts = programCounts(program);
+  const registeredCount = counts.submitted > 0 ? counts.registered : registrations;
   const seats = seatsLeft(program);
 
   const facts = [
@@ -107,8 +112,8 @@ export function KeyFacts({
       Icon: Users,
     },
     program.prizePool ? { label: "Prize pool", value: program.prizePool, Icon: Trophy } : null,
-    registrations !== undefined && registrations > 0
-      ? { label: "Registered", value: formatNumber(registrations), Icon: UserCheck }
+    registeredCount !== undefined && registeredCount > 0
+      ? { label: "Registered", value: formatNumber(registeredCount), Icon: UserCheck }
       : program.participants
         ? {
             label: "Builders",
@@ -116,6 +121,9 @@ export function KeyFacts({
             Icon: UserCheck,
           }
         : null,
+    counts.submitted > 0
+      ? { label: "Projects submitted", value: formatNumber(counts.submitted), Icon: FileCheck2 }
+      : null,
     seats !== undefined && target.kind === "platform"
       ? { label: "Seats left", value: formatNumber(seats), Icon: Ticket }
       : null,

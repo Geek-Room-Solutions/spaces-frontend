@@ -2,7 +2,7 @@ import { Container } from "@/components/ui/container";
 
 const STATS = [
   { value: "150K+", label: "Builders in the community" },
-  { value: "70+", label: "Events run since 2021" },
+  { value: "80+", label: "Events run since 2021" },
   { value: "500+", label: "Companies in our hackathons" },
   { value: "1000+", label: "College reach globally" },
 ];

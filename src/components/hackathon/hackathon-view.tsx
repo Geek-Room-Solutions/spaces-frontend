@@ -31,7 +31,12 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
 import { formatLongRange, formatStamp, toDate } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
-import { CATEGORY_LABELS, getProgramStatus, getRegistrationTarget } from "@/lib/programs";
+import {
+  CATEGORY_LABELS,
+  getProgramStatus,
+  getRegistrationTarget,
+  programCounts,
+} from "@/lib/programs";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
 import type { Program } from "@/types/program";
@@ -143,6 +148,10 @@ export function HackathonView({
   preview?: boolean;
 }) {
   const status = getProgramStatus(program);
+  // Events that registered people elsewhere (e.g. Luma) show that count; their entries here are
+  // projects, shown in the key facts.
+  const counts = programCounts(program);
+  const shownRegistrations = counts.submitted > 0 ? counts.registered : registrations;
   const target = getRegistrationTarget(program);
   const closedHref = target.kind === "closed" ? safeHref(target.href) : undefined;
   // Past the deadline nobody new can join, so sign-up steps and the sign-up bar would mislead.
@@ -278,8 +287,8 @@ export function HackathonView({
           </ul>
 
           <div className="animate-fade-up mt-5 flex flex-wrap items-center gap-3 [animation-delay:280ms]">
-            {registrations ? (
-              <RegisteredCount count={registrations} open={target.kind === "platform"} />
+            {shownRegistrations ? (
+              <RegisteredCount count={shownRegistrations} open={target.kind === "platform"} />
             ) : null}
             <ShareButton title={program.title} text={program.tagline} />
             {closedHref ? (

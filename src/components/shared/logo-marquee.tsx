@@ -6,7 +6,7 @@ import { partners } from "@/content/partners";
 /** Endless, one-colour partner strip. */
 export function LogoMarquee({ label = "Hackathons powered by" }: { label?: string }) {
   return (
-    <section aria-label="Partners" className="py-20 sm:py-24">
+    <section aria-label="Partners" className="pt-20 pb-6 sm:pt-24 sm:pb-8">
       <h2 className="text-paper mb-10 px-6 text-center text-xl font-semibold tracking-[-0.02em] sm:mb-12 sm:text-2xl">
         {label}
       </h2>

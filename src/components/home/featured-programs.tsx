@@ -21,7 +21,7 @@ export function FeaturedPrograms({ programs }: { programs: Program[] }) {
   };
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="pt-12 pb-24 sm:pt-16 sm:pb-32">
       <Container>
         <SectionHeading
           eyebrow="Programs"

@@ -3,7 +3,7 @@ export type Stat = { value: string; label: string; trend?: "up" | "down" };
 /** "Delivered impact" band on the home page. */
 export const impactStats: Stat[] = [
   { value: "150K+", label: "Builders in the community across India and beyond", trend: "up" },
-  { value: "70+", label: "Hackathons, meetups and hiring challenges run", trend: "up" },
+  { value: "80+", label: "Hackathons, meetups and hiring challenges run", trend: "up" },
   { value: "500+", label: "Companies whose professionals build at our hackathons", trend: "up" },
   { value: "4.5★", label: "Average event rating from participants" },
 ];

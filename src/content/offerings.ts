@@ -292,7 +292,7 @@ export const offerings: Offering[] = [
       { label: "Meetup editions", value: "3" },
       { label: "Host offices", value: "3" },
       { label: "Media channels", value: "10+" },
-      { label: "Events run", value: "70+" },
+      { label: "Events run", value: "80+" },
     ],
     features: [
       {

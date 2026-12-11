@@ -4,7 +4,12 @@ import Link from "next/link";
 
 import { formatShortRange, yearOf } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
-import { CATEGORY_LABELS, getProgramStatus } from "@/lib/programs";
+import {
+  CATEGORY_LABELS,
+  CLOSED_LABEL,
+  getProgramStatus,
+  getRegistrationTarget,
+} from "@/lib/programs";
 import { cn } from "@/lib/utils";
 import type { Program } from "@/types/program";
 
@@ -20,6 +25,9 @@ export function ProgramCard({
 }) {
   const status = getProgramStatus(program);
   const ended = status === "ended";
+  const target = getRegistrationTarget(program);
+  // Still running, but nobody new can join: say so instead of "Live" and "Register now".
+  const closed = !ended && target.kind === "closed";
   const when =
     program.dateLabel ??
     `${formatShortRange(program.startDate, program.endDate)}, ${yearOf(program.startDate)}`;
@@ -40,7 +48,11 @@ export function ProgramCard({
           <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-md">
             {program.categories.map((c) => CATEGORY_LABELS[c]).join(" · ")}
           </span>
-          {status === "live" ? (
+          {closed && target.kind === "closed" ? (
+            <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
+              {CLOSED_LABEL[target.reason]}
+            </span>
+          ) : status === "live" ? (
             <span className="bg-orange inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-white">
               <span className="size-1.5 animate-pulse rounded-full bg-white" /> Live
             </span>
@@ -64,8 +76,10 @@ export function ProgramCard({
         <p className="text-muted mt-1 line-clamp-1 text-sm">{program.venue}</p>
 
         <div className="mt-auto flex items-center justify-between pt-5">
-          <span className={cn("text-sm font-medium", ended ? "text-subtle" : "text-orange")}>
-            {ended ? "View recap" : "Register now"}
+          <span
+            className={cn("text-sm font-medium", ended || closed ? "text-subtle" : "text-orange")}
+          >
+            {ended ? "View recap" : closed ? "View event" : "Register now"}
           </span>
           <span className="bg-ink-3 text-paper group-hover:bg-orange grid size-9 place-items-center rounded-full transition-colors duration-300 group-hover:text-white">
             <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
