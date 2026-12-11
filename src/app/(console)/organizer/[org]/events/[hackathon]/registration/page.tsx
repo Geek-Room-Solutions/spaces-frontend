@@ -206,7 +206,7 @@ export default async function RegistrationPage({
 
       <Panel
         title="Registration form"
-        description="Everything builders answer, in order. Add your own questions on the right."
+        description="Everything builders answer, in order. Add your own questions on the right; every one is required."
       >
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div>

@@ -88,6 +88,8 @@ export type HackathonRow = {
   capacity: number | null;
   requireApproval: boolean;
   registrationsPaused: boolean;
+  /** Problem statements (tracks) are public; while false they show as "To be announced soon". */
+  tracksRevealed: boolean;
   allowedDomains: string[];
   eligibleRoles: ParticipantRole[];
   graduationYearMin: number | null;

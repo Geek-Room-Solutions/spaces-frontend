@@ -1,4 +1,4 @@
-import { ArrowUpRight, Link2 } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Link2 } from "lucide-react";
 
 import { ItemRow } from "@/components/console/item-row";
 import { LinksField, type LinkItem } from "@/components/console/links-field";
@@ -18,6 +18,7 @@ import { ViewOnPage } from "@/components/console/view-on-page";
 import {
   addTrackAction,
   removeTrackAction,
+  setTracksRevealedAction,
   updateTrackAction,
 } from "@/server/console/actions/collections";
 
@@ -73,9 +74,43 @@ export default async function TracksPage({
     <div className="space-y-6">
       <ConsoleHeader
         title="Tracks & Themes"
-        description="Shown in the Themes section of the program page, and teams pick one on their dashboard. Leave empty to show “Revealing soon”."
+        description="Shown in the Themes section of the program page, and teams pick one on their dashboard. Until you announce them (or with none added), everyone sees “To be announced soon”."
         actions={<ViewOnPage hackathon={h} section="themes" />}
       />
+      <div className="surface flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+        <div className="min-w-0">
+          <p className="text-paper text-sm font-semibold">
+            Problem statements {h.tracksRevealed ? "are announced" : "are hidden"}
+          </p>
+          <p className="text-subtle mt-0.5 text-xs">
+            {h.tracksRevealed
+              ? "Builders see these tracks, and team leaders can pick one until the first round's submissions close."
+              : "Builders see “To be announced soon” on the program page and their dashboard. Announce when you're ready."}
+          </p>
+        </div>
+        <ActionForm
+          action={setTracksRevealedAction}
+          hidden={{ ...hid, revealed: h.tracksRevealed ? "0" : "1" }}
+          confirm={
+            h.tracksRevealed
+              ? "Hide the problem statements? Builders see “To be announced soon” until you announce them again."
+              : "Announce the problem statements? Every builder can see them and team leaders can pick one."
+          }
+          inlineStatus
+        >
+          <SubmitButton variant={h.tracksRevealed ? "ghost" : "accent"} size="sm">
+            {h.tracksRevealed ? (
+              <>
+                <EyeOff className="size-3.5" /> Hide
+              </>
+            ) : (
+              <>
+                <Eye className="size-3.5" /> Announce
+              </>
+            )}
+          </SubmitButton>
+        </ActionForm>
+      </div>
       <AddPanel label="Add track" open={!tracks.length}>
         <ActionForm
           action={addTrackAction}

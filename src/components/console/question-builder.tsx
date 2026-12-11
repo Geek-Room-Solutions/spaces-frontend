@@ -20,7 +20,7 @@ import { ActionForm, SubmitButton, type FormState } from "@/components/forms/act
 import { isChoice, type QuestionCondition, type QuestionType } from "@/lib/registration-logic";
 import { cn } from "@/lib/utils";
 
-import { Checkbox, Field, Input, Select } from "./ui";
+import { Field, Input, Select } from "./ui";
 
 export type { QuestionType };
 
@@ -100,7 +100,6 @@ export function QuestionBuilder({
     type: defaults.type ?? "text",
     helpText: defaults.helpText ?? "",
     options: defaults.options?.length ? defaults.options : ["", ""],
-    required: defaults.required ?? false,
     dependent: Boolean(defaults.showIf),
     field: defaults.showIf?.field ?? "",
     values: defaults.showIf?.values ?? [],
@@ -110,7 +109,8 @@ export function QuestionBuilder({
   const [type, setType] = useState<QuestionType>(start.type);
   const [helpText, setHelpText] = useState(start.helpText);
   const [options, setOptions] = useState<string[]>(start.options);
-  const [required, setRequired] = useState(start.required);
+  // Every custom registration question is required (the server saves it so too).
+  const required = true;
   const [dependent, setDependent] = useState(start.dependent);
   const [field, setField] = useState(start.field);
   const [values, setValues] = useState<string[]>(start.values);
@@ -128,7 +128,6 @@ export function QuestionBuilder({
       setType(start.type);
       setHelpText(start.helpText);
       setOptions(start.options);
-      setRequired(start.required);
       setDependent(start.dependent);
       setField(start.field);
       setValues(start.values);
@@ -291,17 +290,12 @@ export function QuestionBuilder({
         <p className="text-subtle bg-ink-3/40 rounded-xl px-3 py-2 text-xs">{NOTES[type]}</p>
       )}
 
-      <Checkbox
-        name="required"
-        label="Required"
-        hint={
-          dependent
-            ? "Builders it's shown to can't register without answering."
-            : "Builders can't register without answering."
-        }
-        checked={required}
-        onChange={(e) => setRequired(e.currentTarget.checked)}
-      />
+      <p className="text-subtle bg-ink-3/40 rounded-xl px-3 py-2 text-xs">
+        Required.{" "}
+        {dependent
+          ? "Builders it's shown to can't register without answering."
+          : "Builders can't register without answering."}
+      </p>
 
       <div className="border-line rounded-xl border">
         <label className="flex cursor-pointer items-start gap-3 px-4 py-3">

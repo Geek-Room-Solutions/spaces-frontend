@@ -407,10 +407,10 @@ export function HackathonView({
                     </span>
                     <div>
                       <p className="text-paper text-lg font-semibold tracking-tight">
-                        Revealing soon
+                        To be announced soon
                       </p>
                       <p className="text-muted mt-1 text-sm">
-                        Problem statements and theme tracks are being finalised. Stay tuned.
+                        Problem statements will be announced soon. Stay tuned.
                       </p>
                     </div>
                   </div>

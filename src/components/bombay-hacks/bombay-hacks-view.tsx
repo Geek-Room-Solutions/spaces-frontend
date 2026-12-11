@@ -546,7 +546,11 @@ export function BombayHacksView({
               label="Tracks"
               title="Pick your"
               accent="ticket."
-              description="Problems straight from the streets of Bombay. Choose one, or bring your own."
+              description={
+                program.themes?.length
+                  ? "Problems straight from the streets of Bombay. Choose one, or bring your own."
+                  : "Problems straight from the streets of Bombay, announced soon."
+              }
             />
             {program.themes?.length ? (
               <ul className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -571,8 +575,10 @@ export function BombayHacksView({
               </ul>
             ) : (
               <div className="bh-card reveal mt-12 p-7">
-                <p className="bh-display text-3xl text-[#ffd400]">Revealing soon</p>
-                <p className="text-muted mt-2">Tracks are being finalised. Stay tuned.</p>
+                <p className="bh-display text-3xl text-[#ffd400]">To be announced soon</p>
+                <p className="text-muted mt-2">
+                  Problem statements will be announced soon. Stay tuned.
+                </p>
               </div>
             )}
           </Container>
