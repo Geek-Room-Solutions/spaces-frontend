@@ -231,7 +231,7 @@ export function TeamPanel({
                 <ActionForm
                   action={removeMemberAction}
                   hidden={{ ...hidden, memberId: m.id }}
-                  confirm={`Remove ${m.name} from the team?`}
+                  confirm={`Remove ${m.name} from the team? They will no longer be registered and have to sign up again to take part.`}
                 >
                   <SubmitButton
                     variant="link"
@@ -284,8 +284,8 @@ export function TeamPanel({
           hidden={hidden}
           confirm={
             isLeader
-              ? "Leave this team? Leadership passes to the next member, or the team is removed if you're alone."
-              : "Leave this team?"
+              ? "Leave this team? You will no longer be registered: to take part, sign up again and create or join a team before registrations close. Leadership passes to the next member, or the team is removed if you're alone."
+              : "Leave this team? You will no longer be registered: to take part, sign up again and create or join a team before registrations close."
           }
         >
           <SubmitButton variant="ghost" size="sm">
