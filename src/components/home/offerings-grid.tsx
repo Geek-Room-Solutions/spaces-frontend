@@ -6,6 +6,19 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { DarkStage } from "@/components/ui/dark-stage";
 import { offerings } from "@/content/offerings";
+
+/** Where each service tile leads now that every format lives on /for-companies. */
+function offeringHref(slug: string) {
+  if (slug === "campus-chapters") return "/about-us#chapters";
+  const format: Record<string, string> = {
+    "exclusive-hackathons": "office",
+    "hiring-challenges": "hiring",
+    "global-hackathons": "global",
+    "speaker-sessions": "meetups",
+    "meetups-and-campaigns": "meetups",
+  };
+  return format[slug] ? `/for-companies?format=${format[slug]}#formats` : "/for-companies";
+}
 import { impactStats } from "@/content/stats";
 
 /**
@@ -39,7 +52,7 @@ export function OfferingsGrid() {
           {offerings.map((o) => (
             <li key={o.slug} className="reveal">
               <Link
-                href={`/offerings/${o.slug}`}
+                href={offeringHref(o.slug)}
                 className="group border-line flex h-full flex-col rounded-[28px] border bg-white/[0.04] p-7 transition-[background-color,transform] duration-500 ease-[var(--ease-spring)] hover:-translate-y-1 hover:bg-white/[0.08]"
               >
                 <div className="flex items-start justify-between">

@@ -1,7 +1,7 @@
 import { ArrowRight, Megaphone, Sparkles, UserSearch } from "lucide-react";
 import type { Metadata } from "next";
 
-import { PartnersShowcase } from "@/components/home/partners-showcase";
+import { PartnerWall } from "@/components/companies/partner-wall";
 import { Testimonials } from "@/components/home/testimonials";
 import { CtaBand } from "@/components/shared/cta-band";
 import { ButtonLink } from "@/components/ui/button";
@@ -98,7 +98,23 @@ export default function PartnersPage() {
         </Container>
       </section>
 
-      <PartnersShowcase />
+      <section className="pt-24 sm:pt-32">
+        <Container>
+          <SectionHeading
+            align="center"
+            eyebrow="Built together"
+            title="What we ran"
+            highlight="with our partners."
+            description="Hover a tile with a dot to see the program behind the logo."
+          />
+          <PartnerWall className="mt-12" />
+          <div className="mt-8 flex justify-center">
+            <ButtonLink href="/for-companies#formats" variant="ghost" size="lg">
+              See every format <ArrowRight className="size-4" />
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
       <Testimonials />
       <CtaBand title="Your logo," highlight="next to theirs." cta="Become a partner" />
     </>
