@@ -120,6 +120,8 @@ export interface Program {
   registered?: number;
   /** Registrations that count against `capacity` (active and not rejected). */
   seatsTaken?: number;
+  /** Projects submitted on this platform. */
+  submitted?: number;
   teamSize?: { min: number; max: number };
   prizePool?: string;
   highlights: string[];
