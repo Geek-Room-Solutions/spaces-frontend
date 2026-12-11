@@ -10,8 +10,8 @@ export const PARTICIPANT_ROLES = [
 ] as const;
 
 export const GENDERS = [
-  { value: "female", label: "Woman" },
-  { value: "male", label: "Man" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
   { value: "non_binary", label: "Non-binary" },
   { value: "prefer_not", label: "Prefer not to say" },
 ] as const;
