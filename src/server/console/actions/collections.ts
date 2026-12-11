@@ -52,6 +52,14 @@ export async function updateTrackAction(_: FormState, formData: FormData): Promi
   return hackathonAction(formData, `/tracks/${field(formData, "trackId")}`, { method: "PUT" });
 }
 
+/** Shows ("1") or hides ("0") the problem statements on the program page and dashboards. */
+export async function setTracksRevealedAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return hackathonAction(formData, "/tracks-revealed", { method: "PUT" });
+}
+
 /** Teams and track announcements drop the track (ON DELETE SET NULL). */
 export async function removeTrackAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, `/tracks/${field(formData, "trackId")}`, { method: "DELETE" });

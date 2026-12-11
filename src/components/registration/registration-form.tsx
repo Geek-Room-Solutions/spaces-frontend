@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Info, Loader2, UserPlus, Users, UserRound } from "lucide-react";
+import { Check, Info, Loader2, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import {
   startTransition,
@@ -76,14 +76,15 @@ function Step({
 }
 
 const TEAM_OPTIONS: { value: TeamMode; label: string; hint: string; Icon: typeof Users }[] = [
-  { value: "create", label: "Create a team", hint: "Get an invite code to share", Icon: UserPlus },
-  { value: "join", label: "Join a team", hint: "Use your teammate's code", Icon: Users },
+  // No "go solo" in team events: building alone is a team of one, and teammates can join it
+  // with its invite code until registrations close.
   {
-    value: "solo",
-    label: "Go solo",
-    hint: "A team of one; teammates can still join",
-    Icon: UserRound,
+    value: "create",
+    label: "Create a team",
+    hint: "Just you, or invite teammates with a code",
+    Icon: UserPlus,
   },
+  { value: "join", label: "Join a team", hint: "Use your teammate's code", Icon: Users },
 ];
 
 export function RegistrationForm({
@@ -168,8 +169,9 @@ export function RegistrationForm({
             ),
           );
           if (draft.fields.role) setRole(draft.fields.role);
+          // Older drafts may say "solo": that is a team of one now.
           if (teams && ["solo", "create", "join"].includes(draft.fields.teamMode))
-            setTeamMode(draft.fields.teamMode);
+            setTeamMode(draft.fields.teamMode === "solo" ? "create" : draft.fields.teamMode);
           setDraftStatus("Saved draft restored. This is not a completed registration.");
         } else setDraftStatus("Your progress is saved privately after you make a change.");
         setDraftReady(true);
@@ -464,14 +466,15 @@ export function RegistrationForm({
                 {minTeamSize > 1
                   ? `Teams need ${minTeamSize}–${maxTeamSize} members by the first submission.`
                   : `Teams can have up to ${maxTeamSize} members.`}{" "}
-                You can invite teammates from your dashboard after registering.
+                You can invite teammates from your dashboard until registrations close, when teams
+                lock.
               </>
             }
           >
             <div
               role="radiogroup"
               aria-label="Team option"
-              className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
             >
               {TEAM_OPTIONS.map(({ value, label, hint, Icon }) => {
                 const on = teamMode === value;
@@ -517,16 +520,15 @@ export function RegistrationForm({
               })}
             </div>
 
-            {teamMode === "create" || teamMode === "solo" ? (
+            {teamMode === "create" ? (
               <div className="mt-5 animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
                 <label className={labelClass} htmlFor="teamName">
                   Team name
                 </label>
-                {teamMode === "solo" ? (
-                  <p className="text-subtle -mt-1 mb-2 text-[13px]">
-                    Solo builders compete under a team name too.
-                  </p>
-                ) : null}
+                <p className="text-subtle -mt-1 mb-2 text-[13px]">
+                  Building alone? You&apos;re a team of one. Your team is as big as the people you
+                  add.
+                </p>
                 <input
                   id="teamName"
                   name="teamName"

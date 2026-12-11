@@ -116,7 +116,14 @@ export default async function EventDashboardPage({
                   individual={h.participation === "individual"}
                   tracks={data.tracks}
                   inviteCode={code && /^[A-Z0-9]{6}$/.test(code) ? code : undefined}
-                  locked={h.status !== "published" || !!h.resultsPublishedAt || h.endDate < now}
+                  locked={
+                    data.teamsLocked ||
+                    h.status !== "published" ||
+                    !!h.resultsPublishedAt ||
+                    h.endDate < now
+                  }
+                  tracksRevealed={data.tracksRevealed}
+                  tracksLocked={data.tracksLocked}
                 />
               ) : null}
 

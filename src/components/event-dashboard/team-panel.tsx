@@ -28,6 +28,8 @@ export function TeamPanel({
   tracks = [],
   inviteCode,
   locked = false,
+  tracksRevealed = true,
+  tracksLocked = false,
 }: {
   slug: string;
   registration: UserRegistration;
@@ -42,8 +44,12 @@ export function TeamPanel({
   }[];
   /** From an invite link opened after registering solo. */
   inviteCode?: string;
-  /** The program is over: teams are read-only (the server enforces the same rule). */
+  /** Registrations closed or the program is over: members are final (the server agrees). */
   locked?: boolean;
+  /** False until the organizers announce the problem statements. */
+  tracksRevealed?: boolean;
+  /** The first round's submissions closed: the track choice is final. */
+  tracksLocked?: boolean;
 }) {
   const team = registration.team;
   const hidden = { programSlug: slug };
@@ -59,7 +65,7 @@ export function TeamPanel({
   if (!team && locked) {
     return (
       <PanelNotice Icon={Lock} title="Teams are locked">
-        You took part solo. Teams are locked now.
+        You aren&apos;t in a team, and teams are locked now that registrations have closed.
       </PanelNotice>
     );
   }
@@ -114,6 +120,7 @@ export function TeamPanel({
   }
 
   const isLeader = team.leaderId === userId && !locked;
+  const picksTrack = team.leaderId === userId && !tracksLocked;
   const full = team.members.length >= teamMax;
   const pendingInvites = team.invites.filter(
     (i) => !team.members.some((m) => m.email.toLowerCase() === i.email),
@@ -141,15 +148,30 @@ export function TeamPanel({
         </div>
       </div>
 
-      {tracks.length ? (
+      {locked ? (
+        <PanelNotice Icon={Lock} title="Your team is locked">
+          Registrations have closed, so members can&apos;t join, leave or be removed now.
+        </PanelNotice>
+      ) : null}
+
+      {!tracksRevealed ? (
+        <div className="surface rounded-[28px] p-6 sm:p-8">
+          <p className="text-paper text-lg font-semibold tracking-tight">Problem statement</p>
+          <p className="text-muted mt-1 text-sm">
+            To be announced soon. Your team leader picks one once they&apos;re out.
+          </p>
+        </div>
+      ) : tracks.length ? (
         <div className="surface rounded-[28px] p-6 sm:p-8">
           <p className="text-paper text-lg font-semibold tracking-tight">Track</p>
           <p className="text-muted mt-1 text-sm">
-            {isLeader
+            {picksTrack
               ? "Pick the problem statement your team is building for. You can change it until submissions close."
-              : "Your team leader picks the track."}
+              : tracksLocked
+                ? "Tracks are locked now that submissions have closed."
+                : "Your team leader picks the track."}
           </p>
-          {isLeader ? (
+          {picksTrack ? (
             <ActionForm
               action={chooseTrackAction}
               hidden={hidden}

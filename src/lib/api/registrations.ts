@@ -323,6 +323,12 @@ export type ReadyDashboard = {
   resources: Resource[];
   tracks: Track[];
   wins: Win[];
+  /** Team tab: tracks are announced (`tracks` is empty until they are). */
+  tracksRevealed: boolean;
+  /** Team tab: members can't change once registrations close or the event is over. */
+  teamsLocked: boolean;
+  /** Team tab: the track choice closes with the first round's submissions. */
+  tracksLocked: boolean;
   /** Loaded on the overview tab only. */
   certificate: Certificate | null;
 };
@@ -348,6 +354,9 @@ type ApiDashboard = {
   resources?: Resource[];
   tracks?: Track[];
   wins?: Win[];
+  tracksRevealed?: boolean;
+  teamsLocked?: boolean;
+  tracksLocked?: boolean;
   certificate?: ApiCertificate | null;
 };
 
@@ -408,6 +417,9 @@ export const getEventDashboard = cache(
       resources: data.resources ?? [],
       tracks: data.tracks ?? [],
       wins: data.wins ?? [],
+      tracksRevealed: data.tracksRevealed ?? true,
+      teamsLocked: data.teamsLocked ?? false,
+      tracksLocked: data.tracksLocked ?? false,
       certificate: data.certificate ? toCertificate(data.certificate) : null,
     };
   },
