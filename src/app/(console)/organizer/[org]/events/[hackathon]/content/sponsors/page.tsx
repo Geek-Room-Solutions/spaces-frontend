@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 
 import { ItemRow } from "@/components/console/item-row";
 import { MoveButtons } from "@/components/console/move-buttons";
@@ -13,6 +12,7 @@ import {
   Input,
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
+import { SponsorLogo } from "@/components/hackathon/sponsor-logo";
 import { getContentPage } from "@/lib/api/console/content";
 import type { SponsorRow } from "@/lib/api/console/types";
 import { ViewOnPage } from "@/components/console/view-on-page";
@@ -53,7 +53,11 @@ function SponsorFields({ idPrefix, s }: { idPrefix: string; s?: Sponsor }) {
         label="Logo"
         htmlFor={id("logo")}
         required={!s}
-        hint={s ? "Leave empty to keep the current logo" : "PNG, JPG or WebP"}
+        hint={
+          s
+            ? "Leave empty to keep the current logo"
+            : "PNG, JPG or WebP. Use the full logo with the name, at least 600px wide; transparent PNG works best"
+        }
       >
         <input
           id={id("logo")}
@@ -138,15 +142,7 @@ export default async function SponsorsPage({
                       </>
                     }
                   >
-                    <span className="bg-paper relative grid h-14 place-items-center overflow-hidden rounded-xl">
-                      <Image
-                        src={s.logo}
-                        alt={s.name}
-                        width={120}
-                        height={40}
-                        className="h-8 w-auto object-contain"
-                      />
-                    </span>
+                    <SponsorLogo src={s.logo} alt={s.name} size="sm" className="max-w-60" />
                     <p className="text-paper mt-3 font-semibold">{s.name}</p>
                     {s.description ? (
                       <p className="text-muted mt-1 text-xs">{s.description}</p>

@@ -1,215 +1,134 @@
-import { Handshake, Lightbulb, Rocket, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 
 import { LinkedInIcon, XIcon } from "@/components/brand/social-icons";
+import { ChapterMap } from "@/components/community/chapter-map";
+import { GrowthCurve } from "@/components/community/growth-curve";
+import { StoryTimeline } from "@/components/community/story-timeline";
+import { CountUp } from "@/components/motion/count-up";
 import { CtaBand } from "@/components/shared/cta-band";
-import { FaqList } from "@/components/shared/faq-list";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Marquee } from "@/components/ui/marquee";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { DarkStage } from "@/components/ui/dark-stage";
 import { siteConfig } from "@/config/site";
-import { chapters, faqs, milestones, speakers, team } from "@/content/community";
-import { growthNumbers } from "@/content/stats";
-import { hackerTestimonials } from "@/content/testimonials";
-import { cn, formatNumber } from "@/lib/utils";
+import { speakers, team } from "@/content/community";
+import { communityStats, flagships, hackerReviews, places } from "@/content/story";
+import { indiaMap } from "@/lib/maps";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Geek Room",
+  title: "About us",
   description:
-    "Geek Room began in 2023 as a WhatsApp group at MSIT. Today it's a global community of 150K+ builders from 500+ companies and 1000+ colleges, backed by 80+ partner companies.",
+    "Geek Room began in 2023 as a WhatsApp group at MSIT. Today it's a global community of 150K+ builders with 20+ campus chapters, 80+ events and builders from 500+ companies.",
   path: "/about-us",
   eyebrow: "About",
 });
-
-const headline = [
-  { value: "1,50,000+", label: "Builders" },
-  { value: "4.5★", label: "Average event rating" },
-  { value: "70+", label: "Events run" },
-  { value: "500+", label: "Companies in our hackathons" },
-];
-
-const values = [
-  {
-    Icon: Lightbulb,
-    title: "Learn",
-    text: "Workshops, speaker sessions and mentors who've shipped what you're trying to build.",
-  },
-  {
-    Icon: Users,
-    title: "Connect",
-    text: "A room full of people who think alike: teammates, co-founders and future colleagues.",
-  },
-  {
-    Icon: Rocket,
-    title: "Grow",
-    text: "Hackathons that turn into internships, jobs and companies, not just certificates.",
-  },
-  {
-    Icon: Handshake,
-    title: "Give back",
-    text: "Chapters run by builders for builders, so the next group chat gets its start too.",
-  },
-];
 
 const socialLink =
   "text-subtle hover:text-paper hover:bg-ink-3 grid size-7 place-items-center rounded-full transition-colors";
 
 export default function AboutPage() {
-  const max = Math.log10(Math.max(...growthNumbers.map((n) => n.value)));
+  const map = indiaMap(places.map((p) => [p.lon, p.lat] as const));
 
   return (
     <>
-      {/* Story */}
-      <section className="pt-36 sm:pt-44">
-        <Container className="flex flex-col items-center text-center">
-          <p className="eyebrow animate-fade-up">Since 2023</p>
-          <h1 className="font-display text-paper animate-fade-up mt-4 max-w-4xl text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.05em] text-balance [animation-delay:80ms]">
-            From a group chat to <span className="text-gradient">150K+ builders.</span>
-          </h1>
-          <p className="text-muted animate-fade-up mt-6 max-w-2xl text-lg leading-relaxed text-pretty [animation-delay:160ms] sm:text-xl">
-            Geek Room started in 2023 with one goal: bring together everyone in tech who thinks
-            alike. What began as a WhatsApp group for MSIT students is now a global builder
-            community: 150K+ developers and founders from 500+ companies and 1000+ colleges
-            globally, 80+ partner companies and online hackathons open to builders worldwide.
-          </p>
+      {/* Hero */}
+      <section className="pt-32 sm:pt-40">
+        <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <div>
+            <p className="eyebrow animate-fade-up">Since 2023</p>
+            <h1 className="font-display text-paper animate-fade-up mt-4 text-[clamp(2.6rem,5.6vw,4.6rem)] leading-[1] font-semibold tracking-[-0.05em] text-balance [animation-delay:80ms]">
+              From a group chat to <span className="text-gradient">150K+ builders.</span>
+            </h1>
+            <p className="text-muted animate-fade-up mt-5 max-w-xl text-lg leading-relaxed text-pretty [animation-delay:160ms]">
+              What began as a WhatsApp group at MSIT is now a global builder community, where
+              developers, founders and companies come to hack, ship and meet the people building the
+              industry.
+            </p>
+            <div className="animate-fade-up mt-8 flex flex-wrap gap-3 [animation-delay:240ms]">
+              <ButtonLink href={siteConfig.communityUrl} external variant="accent" size="lg">
+                Join the community <ArrowRight className="size-4" />
+              </ButtonLink>
+              <ButtonLink href="/hackathons" variant="ghost" size="lg">
+                See events
+              </ButtonLink>
+            </div>
+          </div>
+          <div className="animate-fade-up [animation-delay:200ms]">
+            <GrowthCurve />
+          </div>
         </Container>
 
-        <Container className="animate-fade-up mt-16 [animation-delay:280ms]">
-          <div className="surface mx-auto max-w-[1080px] rounded-[36px] p-2 sm:p-3">
-            <div className="bg-ink-3 relative aspect-[16/10] overflow-hidden rounded-[28px] sm:aspect-[16/7]">
-              <Image
-                src="/images/home/developers.jpg"
-                alt="Builders at a Geek Room hackathon"
-                fill
-                priority
-                sizes="(min-width: 1080px) 1060px, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <dl className="grid grid-cols-2 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4">
-              {headline.map((s) => (
-                <div key={s.label} className="text-center">
-                  <dd className="text-paper text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-                    {s.value}
-                  </dd>
-                  <dt className="text-subtle mt-1 text-[13px]">{s.label}</dt>
-                </div>
-              ))}
-            </dl>
+        <Container className="mt-14">
+          <dl className="surface grid grid-cols-2 gap-px overflow-hidden rounded-[24px] lg:grid-cols-4">
+            {communityStats.map((s) => (
+              <div key={s.label} className="bg-ink-2 flex flex-col p-6">
+                <dt className="text-subtle order-2 mt-1 text-[13px]">{s.label}</dt>
+                <dd className="text-paper text-[2.4rem] leading-none font-semibold tracking-[-0.05em]">
+                  <CountUp value={s.value} suffix={s.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      {/* Story */}
+      <section id="story" className="pt-24 sm:pt-32">
+        <Container>
+          <SectionHeading
+            eyebrow="The story so far"
+            title="Three years,"
+            highlight="one room at a time."
+          />
+          <div className="mt-10">
+            <StoryTimeline />
           </div>
         </Container>
       </section>
 
-      {/* Values */}
+      {/* Chapters */}
+      <section id="chapters" className="pt-24 sm:pt-32">
+        <Container>
+          <SectionHeading
+            eyebrow="Where we build"
+            title="Online everywhere."
+            highlight="On the ground across India."
+          />
+          <div className="mt-10">
+            <ChapterMap map={map} />
+          </div>
+        </Container>
+      </section>
+
+      {/* Flagships */}
       <section className="pt-24 sm:pt-32">
         <Container>
           <SectionHeading
-            align="center"
-            eyebrow="What we believe"
-            title="Learn. Connect."
-            highlight="Grow."
-            description="Four ideas behind every event, chapter and community channel we run."
+            eyebrow="Flagships"
+            title="The events"
+            highlight="builders come back for."
           />
-          <ul className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map(({ Icon, title, text }) => (
-              <li key={title} className="surface reveal rounded-[32px] p-7">
-                <span className="bg-orange-soft text-orange grid size-12 place-items-center rounded-2xl">
-                  <Icon className="size-[22px]" strokeWidth={1.75} />
-                </span>
-                <h2 className="text-paper mt-8 text-xl font-semibold tracking-[-0.025em]">
-                  {title}
-                </h2>
-                <p className="text-muted mt-2 text-[15px] leading-relaxed">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      {/* Timeline */}
-      <section className="py-24 sm:py-32">
-        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHeading
-              eyebrow="Our story"
-              title="The story"
-              highlight="so far."
-              description="Along the way we've hit plenty of milestones and built lasting relationships with partners and, above all, with our members."
-            />
-          </div>
-          <ol className="space-y-3">
-            {milestones.map((m, i) => (
-              <li key={m.date} className="surface reveal flex gap-5 rounded-[24px] p-5 sm:p-6">
-                <span
-                  className={cn(
-                    "h-fit shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap",
-                    i === milestones.length - 1 ? "bg-orange text-white" : "bg-ink-3 text-paper",
-                  )}
-                >
-                  {m.date}
-                </span>
-                <p className="text-muted text-[15px] leading-relaxed">{m.text}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
-
-      {/* Numbers on an always-dark stage */}
-      <DarkStage>
-        <Container>
-          <SectionHeading
-            eyebrow="By the numbers"
-            title="Numbers that"
-            highlight="compound."
-            description="Three years of events, measured. Bars use a log scale so every figure stays readable."
-          />
-          <ul className="mt-14 space-y-8">
-            {growthNumbers.map((n) => (
-              <li
-                key={n.label}
-                className="reveal grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,300px)_1fr] sm:gap-10"
-              >
-                <div>
-                  <p className="text-paper text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">
-                    {formatNumber(n.value)}
-                    <span className="text-orange">+</span>
-                  </p>
-                  <p className="text-muted mt-1 text-sm">{n.label}</p>
-                </div>
-                <div className="h-3 overflow-hidden rounded-full bg-white/[0.07]">
-                  <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,var(--gr-orange),#ffb07a)]"
-                    style={{ width: `${(Math.log10(n.value) / max) * 100}%` }}
+          <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {flagships.map((f) => (
+              <li key={f.name}>
+                <article className="group relative h-full min-h-[200px] overflow-hidden rounded-[24px] sm:min-h-[240px]">
+                  <Image
+                    src={f.image}
+                    alt={f.name}
+                    fill
+                    sizes="(min-width: 1024px) 400px, 50vw"
+                    className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06]"
                   />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </DarkStage>
-
-      {/* Chapters */}
-      <section className="py-24 sm:py-32">
-        <Container>
-          <SectionHeading
-            eyebrow="Colleges"
-            title="1000+ colleges,"
-            highlight="one network."
-            description="Online, Geek Room is open to builders anywhere. Offline, local chapters host their own hackathons, workshops and talks, and plug into the wider network."
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {chapters.map((c) => (
-              <li key={c.name} className="surface reveal rounded-[24px] p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-paper text-lg font-semibold tracking-[-0.02em]">{c.name}</p>
-                  <span className="bg-ink-3 text-muted shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium">
-                    {c.city}
-                  </span>
-                </div>
-                <p className="text-muted mt-2 text-sm">{c.note}</p>
+                  <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.92),rgb(0_0_0/0.55)_45%,rgb(0_0_0/0.1))]" />
+                  <div className="absolute inset-x-4 bottom-4 text-white">
+                    <p className="text-[12px] font-semibold text-[#ffb07a]">{f.stat}</p>
+                    <p className="mt-1 text-xl font-semibold tracking-tight">{f.name}</p>
+                    <p className="text-[12.5px] text-white/70">{f.line}</p>
+                  </div>
+                </article>
               </li>
             ))}
           </ul>
@@ -217,19 +136,13 @@ export default function AboutPage() {
       </section>
 
       {/* Team */}
-      <section id="team" className="pb-24 sm:pb-32">
+      <section id="team" className="pt-24 sm:pt-32">
         <Container>
-          <SectionHeading
-            align="center"
-            eyebrow="The team"
-            title="The people behind"
-            highlight="the room."
-            description="The team that turned a group chat into a global community."
-          />
-          <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <SectionHeading eyebrow="The team" title="The people behind" highlight="the room." />
+          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {team.map((m) => (
               <li key={m.name} className="group reveal">
-                <div className="bg-ink-3 relative aspect-[4/5] overflow-hidden rounded-[28px]">
+                <div className="bg-ink-3 relative aspect-[4/5] overflow-hidden rounded-[24px]">
                   <Image
                     src={m.photo}
                     alt={m.name}
@@ -268,82 +181,45 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </Container>
-      </section>
 
-      {/* Speakers */}
-      <section className="pb-24 sm:pb-32">
-        <Container>
-          <div className="surface rounded-[40px] px-6 py-16 sm:px-12">
-            <SectionHeading
-              align="center"
-              eyebrow="Speakers"
-              title="Voices"
-              highlight="on stage."
-              description="Engineers, founders and data scientists who've given talks and mentored at Geek Room. 35+ so far."
-            />
-            <ul className="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+          {/* Speakers, compact. */}
+          <div className="surface mt-10 flex flex-col gap-5 rounded-[24px] p-6 sm:flex-row sm:items-center">
+            <div className="flex -space-x-3">
               {speakers.map((sp) => (
-                <li key={sp.name} className="reveal text-center">
-                  <div className="bg-ink-3 relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full">
-                    <Image
-                      src={sp.photo}
-                      alt={sp.name}
-                      fill
-                      sizes="160px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <p className="text-paper mt-4 text-sm font-semibold tracking-tight">{sp.name}</p>
-                  <p className="text-subtle mt-0.5 text-xs">{sp.role}</p>
-                </li>
+                <Image
+                  key={sp.name}
+                  src={sp.photo}
+                  alt={sp.name}
+                  width={52}
+                  height={52}
+                  className="border-ink-2 size-13 rounded-full border-2 object-cover"
+                />
               ))}
-            </ul>
+            </div>
+            <p className="text-muted text-[15px]">
+              <span className="text-paper font-semibold">35+ speakers and mentors</span> so far:
+              engineers, founders and data scientists who&apos;ve given talks and mentored at Geek
+              Room.
+            </p>
           </div>
         </Container>
       </section>
 
       {/* Reviews */}
-      <section className="pb-24 sm:pb-32">
+      <section className="pt-24 pb-8 sm:pt-32">
         <Container>
-          <SectionHeading
-            eyebrow="Reviews"
-            title="Reviews"
-            highlight="speak for us."
-            description="What hackers told us after thirty-six hours, a lot of coffee and a demo on stage."
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {hackerTestimonials.map((t) => (
-              <li key={t.event} className="surface reveal flex flex-col rounded-[32px] p-7">
-                <p className="text-paper flex-1 text-[17px] leading-relaxed tracking-[-0.01em]">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <p className="text-subtle mt-6 text-[13px] font-medium">Hacker at {t.event}</p>
+          <SectionHeading eyebrow="Reviews" title="What hackers" highlight="tell us." />
+        </Container>
+        <div className="mt-10">
+          <Marquee duration={40} gap="1rem">
+            {[...hackerReviews, ...hackerReviews].map((r, i) => (
+              <li key={i} className="surface w-[340px] shrink-0 rounded-[24px] p-6">
+                <p className="text-paper text-[15.5px] leading-relaxed">&ldquo;{r.quote}&rdquo;</p>
+                <p className="text-subtle mt-4 text-[13px] font-medium">{r.who}</p>
               </li>
             ))}
-          </ul>
-        </Container>
-      </section>
-
-      {/* FAQ */}
-      <section className="pb-8">
-        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-          <div>
-            <SectionHeading
-              eyebrow="FAQ"
-              title="Questions,"
-              highlight="answered."
-              description="Still curious? Our inbox is always open."
-            />
-            <a
-              href={`mailto:${siteConfig.email}`}
-              className="text-orange hover:text-orange-deep mt-6 inline-block text-sm font-medium underline underline-offset-4"
-            >
-              {siteConfig.email}
-            </a>
-          </div>
-          <FaqList faqs={faqs} numbered />
-        </Container>
+          </Marquee>
+        </div>
       </section>
 
       <CtaBand

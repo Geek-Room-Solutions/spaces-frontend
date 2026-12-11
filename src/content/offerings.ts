@@ -38,30 +38,6 @@ export interface Offering {
   caseStudies: string[];
 }
 
-/** How every engagement runs, shown as numbered steps on offering pages. */
-export const processSteps: { title: string; description: string }[] = [
-  {
-    title: "Scope",
-    description:
-      "We turn your business priority into tracks and problem statements builders actually want to solve.",
-  },
-  {
-    title: "Launch",
-    description:
-      "Your program page goes live with schedule, prizes, rules and registrations, usually within a day.",
-  },
-  {
-    title: "Reach",
-    description:
-      "Campaigns across 10+ media channels, 1000+ colleges and a 150K+ builder community.",
-  },
-  {
-    title: "Run the room",
-    description:
-      "Judging, mentors, venue ops, food and the finale stage, handled end to end by our team.",
-  },
-];
-
 export const offerings: Offering[] = [
   {
     slug: "exclusive-hackathons",
@@ -292,7 +268,7 @@ export const offerings: Offering[] = [
       { label: "Meetup editions", value: "3" },
       { label: "Host offices", value: "3" },
       { label: "Media channels", value: "10+" },
-      { label: "Events run", value: "70+" },
+      { label: "Events run", value: "80+" },
     ],
     features: [
       {

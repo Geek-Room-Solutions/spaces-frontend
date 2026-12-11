@@ -1,11 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 
 import { safeHref } from "@/lib/safe-href";
 import { cn } from "@/lib/utils";
 import type { ProgramSponsor } from "@/types/program";
 
 import { SponsorDescription } from "./sponsor-description";
+import { SponsorLogo } from "./sponsor-logo";
 import { groupByTier } from "./sponsor-tiers";
 
 /**
@@ -50,20 +50,7 @@ function SponsorTile({ sponsor: s, compact }: { sponsor: ProgramSponsor; compact
   // Logo and name open the sponsor's site; the description can expand without leaving.
   const head = (
     <>
-      <span
-        className={cn(
-          "relative block w-full overflow-hidden rounded-xl bg-white",
-          compact ? "h-16" : "h-20",
-        )}
-      >
-        <Image
-          src={s.logo}
-          alt={s.name}
-          fill
-          sizes={compact ? "200px" : "280px"}
-          className="object-contain px-4 py-2"
-        />
-      </span>
+      <SponsorLogo src={s.logo} alt={s.name} size={compact ? "md" : "lg"} />
       <span
         className={cn(
           "text-paper mt-4 flex items-center justify-center gap-1.5 text-center font-semibold tracking-tight",

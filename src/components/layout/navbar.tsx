@@ -32,14 +32,14 @@ import { cn } from "@/lib/utils";
 type Group = Extract<NavItem, { children: NavLink[] }>;
 
 const ICONS: Record<string, LucideIcon> = {
-  "/offerings/exclusive-hackathons": Trophy,
-  "/offerings/hiring-challenges": Briefcase,
-  "/offerings/global-hackathons": Globe,
-  "/offerings/speaker-sessions": Mic,
-  "/offerings/meetups-and-campaigns": Megaphone,
-  "/offerings/campus-chapters": GraduationCap,
+  "/for-companies": Trophy,
+  "/for-companies?format=hiring#formats": Briefcase,
+  "/for-companies?format=meetups#formats": Mic,
+  "/for-companies#pipeline": Megaphone,
+  "/for-companies#proof": Globe,
   "/host": Plus,
   "/about-us": Info,
+  "/about-us#chapters": GraduationCap,
   "/our-partners": Handshake,
   "/blog": BookOpen,
   [siteConfig.communityUrl]: Users,

@@ -56,6 +56,13 @@ export async function createTeamAction(_: DashboardActionState, formData: FormDa
   return run(formData.get("programSlug"), "/team", { teamName: parsed.data });
 }
 
+export async function renameTeamAction(_: DashboardActionState, formData: FormData) {
+  const name = z.string().trim().min(2, "Team name must be at least 2 characters").max(40);
+  const parsed = name.safeParse(formData.get("teamName"));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  return run(formData.get("programSlug"), "/team/name", { teamName: parsed.data }, "PUT");
+}
+
 export async function removeMemberAction(_: DashboardActionState, formData: FormData) {
   const memberId = z.string().min(1).safeParse(formData.get("memberId"));
   if (!memberId.success) return { error: "Unknown member." };

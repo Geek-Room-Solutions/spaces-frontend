@@ -9,6 +9,7 @@ import {
   joinTeamAction,
   leaveTeamAction,
   removeMemberAction,
+  renameTeamAction,
 } from "@/app/(site)/dashboard/actions";
 import { CopyCode } from "@/components/dashboard/copy-code";
 import { PanelNotice } from "@/components/event-dashboard/panel-notice";
@@ -150,8 +151,29 @@ export function TeamPanel({
 
       {locked ? (
         <PanelNotice Icon={Lock} title="Your team is locked">
-          Registrations have closed, so members can&apos;t join, leave or be removed now.
+          Registrations have closed, so the team name and members can&apos;t change now.
         </PanelNotice>
+      ) : null}
+
+      {isLeader ? (
+        <div className="surface rounded-[28px] p-6 sm:p-8">
+          <p className="text-paper text-lg font-semibold tracking-tight">Team name</p>
+          <p className="text-muted mt-1 text-sm">You can change it until registrations close.</p>
+          <ActionForm
+            action={renameTeamAction}
+            hidden={hidden}
+            className="mt-4 flex flex-col gap-2 sm:flex-row"
+          >
+            <input
+              name="teamName"
+              defaultValue={team.name}
+              maxLength={40}
+              aria-label="Team name"
+              className={fieldClass}
+            />
+            <SubmitButton variant="ghost">Save name</SubmitButton>
+          </ActionForm>
+        </div>
       ) : null}
 
       {!tracksRevealed ? (
