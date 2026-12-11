@@ -21,3 +21,8 @@ export async function previewParticipantsEmailAction(_: FormState, formData: For
 export async function checkInAction(_: FormState, formData: FormData) {
   return hackathonAction(formData, "/checkin");
 }
+
+/** Import participants who registered elsewhere (a Luma guest export, mapped in the browser). */
+export async function importParticipantsAction(_: FormState, formData: FormData) {
+  return hackathonAction(formData, "/participants/import");
+}
