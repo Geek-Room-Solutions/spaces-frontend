@@ -10,6 +10,7 @@ import {
   CLOSED_LABEL,
   getProgramStatus,
   getRegistrationTarget,
+  programCounts,
   seatsLeft,
 } from "@/lib/programs";
 import { placeLabel } from "@/lib/location";
@@ -36,7 +37,7 @@ export function HackathonCard({
   const status = getProgramStatus(p, now);
   const target = getRegistrationTarget(p, now);
   const seats = seatsLeft(p);
-  const registered = (p.participants ?? 0) + (p.registered ?? 0);
+  const { registered, submitted } = programCounts(p);
   const href = `/hackathons/${p.slug}`;
   const urgent =
     target.kind === "platform" && new Date(target.closesAt).getTime() - now.getTime() < 72 * 3.6e6;
@@ -133,9 +134,16 @@ export function HackathonCard({
                   ? "Registers on partner site"
                   : CLOSED_LABEL[target.reason]}
             </p>
-            {registered > 0 ? (
+            {registered > 0 || submitted > 0 ? (
               <p className="text-subtle mt-0.5 text-[12px]">
-                {formatNumber(registered)} registered
+                {[
+                  registered > 0 ? `${formatNumber(registered)} registered` : null,
+                  submitted > 0
+                    ? `${formatNumber(submitted)} ${submitted === 1 ? "project" : "projects"} submitted`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             ) : null}
           </div>
