@@ -1,0 +1,226 @@
+/*
+ * Motion graphics for the company and community pages. Everything animates with transforms,
+ * opacity and stroke offsets only, starts from its own delay (--d) and keeps its start state
+ * until then (fill-mode `both`), so nothing pops in or shifts layout. Reduced motion shows the
+ * end state.
+ */
+
+/* Draw an SVG stroke (pathLength="100"). */
+.mo-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: mo-draw var(--dur, 1.6s) var(--ease-out-expo) var(--d, 0s) both;
+}
+@keyframes mo-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Arc that draws, travels and fades, on a loop. */
+.mo-arc {
+  stroke-dasharray: 18 100;
+  stroke-dashoffset: 118;
+  animation: mo-arc var(--dur, 3.2s) ease-in-out var(--d, 0s) infinite;
+}
+@keyframes mo-arc {
+  0% {
+    stroke-dashoffset: 118;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* A dot that pulses outward. */
+.mo-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mo-ping 2.4s var(--ease-out-expo) var(--d, 0s) infinite;
+}
+@keyframes mo-ping {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* Pop in once. */
+.mo-pop {
+  animation: mo-pop 0.55s var(--ease-spring) var(--d, 0s) both;
+}
+@keyframes mo-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+/* Fade in once. */
+.mo-fade {
+  animation: mo-fade 0.6s ease-out var(--d, 0s) both;
+}
+@keyframes mo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Grow a bar to --w (width) once. */
+.mo-bar {
+  width: 0;
+  animation: mo-bar 1.2s var(--ease-out-expo) var(--d, 0s) forwards;
+}
+@keyframes mo-bar {
+  to {
+    width: var(--w);
+  }
+}
+
+/* Typing bars in a tile: grow, hold, shrink, on a loop. */
+.mo-type {
+  transform-origin: left;
+  animation: mo-type 2.6s ease-in-out var(--d, 0s) infinite;
+}
+@keyframes mo-type {
+  0% {
+    transform: scaleX(0);
+  }
+  45%,
+  80% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+/* A particle flying from (--fx, --fy) to the origin of its element, on a loop. */
+.mo-fly {
+  animation: mo-fly var(--dur, 2.8s) cubic-bezier(0.55, 0, 0.35, 1) var(--d, 0s) infinite;
+}
+@keyframes mo-fly {
+  0% {
+    transform: translate(var(--fx), var(--fy)) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Floors lighting up in a building, staggered and looping. */
+.mo-blink {
+  animation: mo-blink 3s steps(1) var(--d, 0s) infinite;
+}
+@keyframes mo-blink {
+  0%,
+  40% {
+    opacity: 0.18;
+  }
+  41%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Spotlight sweep. */
+.mo-sweep {
+  transform-origin: 50% 0%;
+  animation: mo-sweep 4s ease-in-out infinite alternate;
+}
+@keyframes mo-sweep {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+/* Slow float. */
+.mo-float {
+  animation: mo-float 5s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes mo-float {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+/* Toast sliding in. */
+.mo-toast {
+  animation: mo-toast 0.5s var(--ease-spring) both;
+}
+@keyframes mo-toast {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+/* Progress fill for a timed step. */
+@keyframes mo-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Equaliser-style bars for audio/meetups. */
+.mo-eq {
+  transform-origin: bottom;
+  animation: mo-eq 0.9s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes mo-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .mo-pop,
+  .mo-fade,
+  .mo-toast {
+    animation: none;
+  }
+  .mo-bar {
+    width: var(--w);
+    animation: none;
+  }
+  .mo-arc,
+  .mo-fly,
+  .mo-ping {
+    animation: none;
+    opacity: 0;
+  }
+}

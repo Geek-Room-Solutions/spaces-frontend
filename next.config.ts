@@ -122,6 +122,34 @@ const nextConfig: NextConfig = {
       { source: "/programs", destination: pastEvents, permanent: false },
       { source: "/event", destination: pastEvents, permanent: false },
       { source: "/our-clientele", destination: "/our-partners", permanent: true },
+      // Every format now lives on one page; old offering links open the matching one.
+      { source: "/offerings", destination: "/for-companies", permanent: true },
+      {
+        source: "/offerings/exclusive-hackathons",
+        destination: "/for-companies?format=office#formats",
+        permanent: true,
+      },
+      {
+        source: "/offerings/global-hackathons",
+        destination: "/for-companies?format=global#formats",
+        permanent: true,
+      },
+      {
+        source: "/offerings/hiring-challenges",
+        destination: "/for-companies?format=hiring#formats",
+        permanent: true,
+      },
+      {
+        source: "/offerings/speaker-sessions",
+        destination: "/for-companies?format=meetups#formats",
+        permanent: true,
+      },
+      {
+        source: "/offerings/meetups-and-campaigns",
+        destination: "/for-companies?format=meetups#formats",
+        permanent: true,
+      },
+      { source: "/offerings/campus-chapters", destination: "/about-us#chapters", permanent: true },
     ];
   },
 };

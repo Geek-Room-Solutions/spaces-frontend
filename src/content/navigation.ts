@@ -10,46 +10,50 @@ export const mainNav: NavItem[] = [
     label: "For Companies",
     children: [
       {
-        label: "Exclusive Hackathons",
-        href: "/offerings/exclusive-hackathons",
-        description: "Branded hackathons at your office, end to end",
+        label: "Hackathons for companies",
+        href: "/for-companies",
+        description: "Global online, across India or at your office",
       },
       {
-        label: "Hiring Challenges",
-        href: "/offerings/hiring-challenges",
+        label: "Hiring challenges",
+        href: "/for-companies?format=hiring#formats",
         description: "Hire on what builders ship, not on CVs",
       },
       {
-        label: "Global Hackathons",
-        href: "/offerings/global-hackathons",
-        description: "Online hackathons open to builders worldwide",
+        label: "Meetups & talks",
+        href: "/for-companies?format=meetups#formats",
+        description: "Put your engineers on stage",
       },
       {
-        label: "Speaker Sessions",
-        href: "/offerings/speaker-sessions",
-        description: "Put your tech in front of 150K+ builders",
+        label: "How it runs",
+        href: "/for-companies#pipeline",
+        description: "From brief to report in eight weeks",
       },
       {
-        label: "Meetups & Campaigns",
-        href: "/offerings/meetups-and-campaigns",
-        description: "Meetups, roadshows and dedicated promotions",
+        label: "Case studies",
+        href: "/for-companies#proof",
+        description: "Real programs, real numbers",
       },
       {
-        label: "Campus Chapters",
-        href: "/offerings/campus-chapters",
-        description: "Reach builders across 1000+ colleges globally",
-      },
-      {
-        label: "Host an event",
+        label: "Host it yourself",
         href: "/host",
-        description: "Run it yourself in the organizer console",
+        description: "Run it in the organizer console",
       },
     ],
   },
   {
     label: "Community",
     children: [
-      { label: "About Us", href: "/about-us", description: "From a group chat to 150K+ builders" },
+      {
+        label: "About Geek Room",
+        href: "/about-us",
+        description: "From a group chat to 150K+ builders",
+      },
+      {
+        label: "Where we build",
+        href: "/about-us#chapters",
+        description: "20+ campus chapters across India",
+      },
       {
         label: "Our Partners",
         href: "/our-partners",
@@ -81,9 +85,9 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
   {
     title: "For Companies",
     links: [
-      { label: "Exclusive Hackathons", href: "/offerings/exclusive-hackathons" },
-      { label: "Hiring Challenges", href: "/offerings/hiring-challenges" },
-      { label: "Global Hackathons", href: "/offerings/global-hackathons" },
+      { label: "Hackathons for companies", href: "/for-companies" },
+      { label: "Hiring challenges", href: "/for-companies?format=hiring#formats" },
+      { label: "Case studies", href: "/for-companies#proof" },
       { label: "Host an event", href: "/host" },
     ],
   },
