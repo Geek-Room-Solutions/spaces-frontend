@@ -1,6 +1,6 @@
 import type { Program, ProgramCategory, ProgramStatus } from "@/types/program";
 
-import { importedRegistrations } from "@/content/imported-registrations";
+import { importedCounts } from "@/content/imported-registrations";
 
 import { toDate, toEndDate } from "./dates";
 import { CITY_LABELS, placeLabel } from "./location";
@@ -123,14 +123,21 @@ export function getRegistrationTarget(program: Program, now = new Date()): Regis
 }
 
 /**
- * Headline numbers for a program: everyone registered (the imported baseline plus sign-ups here).
- * Events that registered people elsewhere (see `importedRegistrations`) show that number as
- * registered, and their entries here as projects submitted.
+ * Headline numbers for a program: everyone registered (the imported baseline plus sign-ups
+ * here) and projects submitted, both from the API. `importedCounts` is a floor for events whose
+ * outside registrations aren't imported yet.
  */
 export function programCounts(program: Program): { registered: number; submitted: number } {
-  const imported = importedRegistrations[program.slug];
-  if (imported !== undefined) return { registered: imported, submitted: program.registered ?? 0 };
-  return { registered: (program.participants ?? 0) + (program.registered ?? 0), submitted: 0 };
+  const registered = (program.participants ?? 0) + (program.registered ?? 0);
+  const submitted = program.submitted ?? 0;
+  // Until an event's outside registrations are imported, its final counts stand in.
+  const imported = importedCounts[program.slug];
+  if (imported)
+    return {
+      registered: Math.max(registered, imported.registered),
+      submitted: Math.max(submitted, imported.submitted),
+    };
+  return { registered, submitted };
 }
 
 export const CLOSED_LABEL: Record<ClosedReason, string> = {

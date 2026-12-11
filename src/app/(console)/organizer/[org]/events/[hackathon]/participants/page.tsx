@@ -2,6 +2,7 @@ import { Download, Search, X } from "lucide-react";
 import Link from "next/link";
 
 import { EmailComposer, type EmailTemplate } from "@/components/console/email-composer";
+import { ImportParticipants } from "@/components/console/import-participants";
 import { Avatar, ParticipantProfile } from "@/components/console/participant-profile";
 import { ProfileDialog } from "@/components/console/profile-dialog";
 import { ClickableRows } from "@/components/console/clickable-rows";
@@ -315,12 +316,15 @@ export default async function ParticipantsPage({
             : "Select, waitlist or reject registrations. Deciding never emails anyone: open the Selected, Waitlisted or Rejected tab and send the matching email."
         }
         actions={
-          <a
-            href={`${base}/export${query({ page: undefined })}`}
-            className={buttonStyles({ variant: "ghost", size: "sm" })}
-          >
-            <Download className="size-3.5" /> Export {filtered || round ? "this view" : "all"} CSV
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <ImportParticipants hackathonId={h.id} />
+            <a
+              href={`${base}/export${query({ page: undefined })}`}
+              className={buttonStyles({ variant: "ghost", size: "sm" })}
+            >
+              <Download className="size-3.5" /> Export {filtered || round ? "this view" : "all"} CSV
+            </a>
+          </div>
         }
       />
 
