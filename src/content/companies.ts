@@ -41,7 +41,7 @@ export const formats: Format[] = [
         image: "/images/programs/infer-a-thon-superlinked/banner.webp",
         stats: [
           { value: "1,267", label: "Registrations" },
-          { value: "176", label: "Projects submitted" },
+          { value: "175", label: "Projects submitted" },
         ],
       },
       {
