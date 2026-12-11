@@ -138,7 +138,12 @@ export function FormatExplorer({ maps }: { maps: MapData }) {
               </li>
             ))}
           </ul>
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div
+            className={cn(
+              "mt-5 grid grid-cols-2 gap-3",
+              f.examples.length === 3 && "sm:grid-cols-3 [&>*:last-child]:max-sm:col-span-2",
+            )}
+          >
             {f.examples.map((e, k) => (
               <div
                 key={e.name}
@@ -160,7 +165,12 @@ export function FormatExplorer({ maps }: { maps: MapData }) {
                     {e.partner ? `${e.partner} · ` : ""}
                     {e.where}
                   </p>
-                  <dl className="mt-2 grid grid-cols-2 gap-2">
+                  <dl
+                    className={cn(
+                      "mt-2 grid grid-cols-2 gap-2",
+                      f.examples.length === 3 && "sm:grid-cols-1 sm:gap-1.5",
+                    )}
+                  >
                     {e.stats.map((s) => (
                       <div key={s.label}>
                         <dd className="text-paper text-[15px] font-semibold tracking-tight">

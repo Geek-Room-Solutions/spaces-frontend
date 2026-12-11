@@ -45,6 +45,16 @@ export const formats: Format[] = [
         ],
       },
       {
+        name: "Global AI Hackathon",
+        partner: "Bifrost by Maxim AI",
+        where: "Online · worldwide",
+        image: "/images/events/global-ai-hackathon.webp",
+        stats: [
+          { value: "$11.5K", label: "Prize pool" },
+          { value: "Worldwide", label: "Any country, teams of 1–4" },
+        ],
+      },
+      {
         name: "Pears Global Hackathon",
         partner: "Pears Technology",
         where: "Online · worldwide",
