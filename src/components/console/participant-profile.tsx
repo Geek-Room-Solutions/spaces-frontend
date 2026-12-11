@@ -112,6 +112,23 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
  * Everything a participant gave us: their profile, their registration and every answer to
  * this event's registration form (unanswered questions are listed too).
  */
+const IMPORT_KEY = "_import";
+const IMPORT_LABELS: [string, string][] = [
+  ["participation", "Solo or team"],
+  ["teamName", "Team name"],
+  ["teamLead", "Team lead"],
+  ["teamLeadEmail", "Team lead's email"],
+];
+
+/** The labelled details an imported registration carried, in a fixed order. */
+function importedDetails(value: unknown): [string, string][] {
+  if (!value || typeof value !== "object") return [];
+  const v = value as Record<string, unknown>;
+  return IMPORT_LABELS.flatMap(([key, label]) =>
+    typeof v[key] === "string" && v[key] ? [[label, v[key] as string] as [string, string]] : [],
+  );
+}
+
 export function ParticipantProfile({
   r,
   questions,
@@ -130,7 +147,13 @@ export function ParticipantProfile({
   ].filter((l) => l !== null);
   // Answers to questions that were removed after they registered still belong to them.
   const known = new Set(questions.map((q) => q.id));
-  const orphans = Object.entries(r.answers).filter(([id, v]) => !known.has(id) && v);
+  // Answers are text; `_import` holds what another platform's list said (Luma team details).
+  const answers = r.answers;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const orphans = Object.entries(answers).filter(
+    ([id, v]) => id !== IMPORT_KEY && !known.has(id) && text(v),
+  ) as [string, string][];
+  const imported = importedDetails(answers[IMPORT_KEY]);
 
   return (
     <div className="space-y-5">
@@ -234,11 +257,21 @@ export function ParticipantProfile({
         </Item>
       </Section>
 
+      {imported.length ? (
+        <Section title="Imported registration">
+          {imported.map(([label, value]) => (
+            <Item key={label} label={label}>
+              {value}
+            </Item>
+          ))}
+        </Section>
+      ) : null}
+
       <Section title="Registration form">
         {questions.length || orphans.length ? (
           <>
             {questions.map((q) => {
-              const answer = r.answers[q.id];
+              const answer = text(answers[q.id]);
               return (
                 <Item key={q.id} label={q.label} wide>
                   {answer ? (

@@ -31,7 +31,8 @@ export type ParticipantRow = {
   review: ReviewState;
   status: "registered" | "withdrawn";
   referral: string | null;
-  answers: Record<string, string>;
+  /** Question id → answer text; `_import` holds an imported registration's details. */
+  answers: Record<string, unknown>;
   motivation: string | null;
   teamName: string | null;
   checkedInAt: Date | null;
