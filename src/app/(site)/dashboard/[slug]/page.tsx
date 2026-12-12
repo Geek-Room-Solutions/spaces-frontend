@@ -9,6 +9,7 @@ import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
 import { PanelNotice } from "@/components/event-dashboard/panel-notice";
 import { SessionsPanel } from "@/components/event-dashboard/sessions-panel";
 import { CurrentRoundCard } from "@/components/event-dashboard/current-round-card";
+import { RoundResultCard } from "@/components/event-dashboard/round-result-card";
 import { RoundsPanel } from "@/components/event-dashboard/rounds-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
 import { parseDashboardTab } from "@/components/event-dashboard/tabs";
@@ -18,6 +19,7 @@ import { getRoundProgress } from "@/lib/api/forms";
 import { getEventDashboard } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { teamRoundResults } from "@/server/round-results";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Program dashboard", robots: { index: false } };
@@ -58,6 +60,12 @@ export default async function EventDashboardPage({
   // The rounds: where the team is, what it still has to submit, published results.
   const progress =
     tab === "overview" || tab === "submissions" ? await getRoundProgress(slug) : null;
+
+  // A published round's results, only this builder's team's own row.
+  const results = teamRoundResults(slug, [
+    session.user.email,
+    ...(data.registration.team?.members.map((m) => m.email) ?? []),
+  ]);
 
   const h = data.hackathon;
   const review = REVIEW[data.registration.review];
@@ -102,6 +110,7 @@ export default async function EventDashboardPage({
             <div className="mt-6">
               {tab === "overview" ? (
                 <div className="space-y-6">
+                  {results ? <RoundResultCard slug={slug} {...results} compact /> : null}
                   {progress ? <CurrentRoundCard slug={slug} progress={progress} /> : null}
                   <OverviewPanel data={data} now={now} />
                 </div>
@@ -127,8 +136,11 @@ export default async function EventDashboardPage({
                 />
               ) : null}
 
-              {tab === "submissions" && progress ? (
-                <RoundsPanel slug={slug} progress={progress} />
+              {tab === "submissions" ? (
+                <div className="space-y-6">
+                  {results ? <RoundResultCard slug={slug} {...results} /> : null}
+                  {progress ? <RoundsPanel slug={slug} progress={progress} /> : null}
+                </div>
               ) : null}
 
               {(tab === "mentors" || tab === "events") && !approved ? (
