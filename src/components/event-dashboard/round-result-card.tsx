@@ -13,11 +13,15 @@ export function RoundResultCard({
   round,
   mine,
   compact,
+  certificateHref = (id) =>
+    `/dashboard/${encodeURIComponent(slug)}/certificate?team=${encodeURIComponent(id)}`,
 }: {
   slug: string;
   round: PrivateRoundResults;
   mine: PrivateTeamResult[];
   compact?: boolean;
+  /** Where the certificate downloads from; organizers previewing use their own route. */
+  certificateHref?: (id: string) => string;
 }) {
   // Teams that weren't in this round (out in an earlier one) see nothing here.
   if (!mine.length) return null;
@@ -122,7 +126,7 @@ export function RoundResultCard({
 
             <div className="mt-4 flex flex-wrap gap-2">
               <a
-                href={`/dashboard/${encodeURIComponent(slug)}/certificate?team=${encodeURIComponent(t.id)}`}
+                href={certificateHref(t.id)}
                 className="bg-orange inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white hover:opacity-90"
               >
                 <Download className="size-4" /> Download certificate

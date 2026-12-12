@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AccessNotice } from "@/components/console/access-notice";
 import { HackathonTopbar } from "@/components/console/hackathon-topbar";
 import { ConsoleSidebar } from "@/components/console/sidebar";
+import { roundResultsFor } from "@/server/round-results";
 import { consolePath, orgPath } from "@/lib/routes";
 import { requireHackathonAccess } from "@/server/access";
 
@@ -36,6 +37,7 @@ export default async function HackathonConsoleLayout({
         permissions={access.permissions}
         isAdmin={isAdmin}
         counts={counts}
+        roundResults={Boolean(roundResultsFor(access.hackathon.slug))}
       />
       <div className="min-w-0 flex-1">
         <HackathonTopbar
