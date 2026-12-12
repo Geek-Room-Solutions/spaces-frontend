@@ -13,8 +13,8 @@ export type PrivateTeamResult = {
   id: string;
   team: string;
   project: string;
-  /** SHA-256 of the team contact's lower-cased email. */
-  contact: string;
+  /** SHA-256 of each lower-cased email on the team's submissions. */
+  contacts: string[];
   rank?: number;
   scores?: Scores;
 };

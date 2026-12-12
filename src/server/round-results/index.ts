@@ -14,7 +14,7 @@ const hash = (email: string) =>
 
 /**
  * The published round results for an event, narrowed to the rows of one builder's team: those
- * whose contact is the builder or anyone on their team. Null when the event has none.
+ * listing the builder's email or a teammate's. Null when the event has none.
  */
 export function teamRoundResults(
   slug: string,
@@ -23,5 +23,5 @@ export function teamRoundResults(
   const round = BY_SLUG[slug];
   if (!round) return null;
   const ours = new Set(emails.filter(Boolean).map(hash));
-  return { round, mine: round.teams.filter((t) => ours.has(t.contact)) };
+  return { round, mine: round.teams.filter((t) => t.contacts.some((c) => ours.has(c))) };
 }

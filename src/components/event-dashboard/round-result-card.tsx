@@ -1,7 +1,6 @@
 import { ArrowRight, Download, Trophy } from "lucide-react";
 import Link from "next/link";
 
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import type { PrivateRoundResults, PrivateTeamResult } from "@/server/round-results";
 
@@ -20,8 +19,10 @@ export function RoundResultCard({
   mine: PrivateTeamResult[];
   compact?: boolean;
 }) {
+  // Teams that weren't in this round (out in an earlier one) see nothing here.
+  if (!mine.length) return null;
   const scored = mine.filter((t) => t.rank && t.scores);
-  const absent = mine.length > 0 && scored.length === 0;
+  const absent = scored.length === 0;
 
   return (
     <section className="surface rounded-[24px] p-5 sm:p-6">
@@ -29,19 +30,6 @@ export function RoundResultCard({
         Results · {round.date}
       </p>
       <h2 className="text-paper mt-1 text-xl font-semibold tracking-tight">{round.title}</h2>
-
-      {!mine.length ? (
-        <p className="text-muted mt-2 text-sm">
-          We couldn&apos;t match a result to your team. If you presented in this round, write to{" "}
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className="text-orange underline underline-offset-4"
-          >
-            {siteConfig.email}
-          </a>{" "}
-          from your team&apos;s email.
-        </p>
-      ) : null}
 
       {absent ? (
         <p className="text-muted mt-2 text-sm">
