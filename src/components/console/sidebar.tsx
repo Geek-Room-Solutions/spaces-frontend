@@ -173,6 +173,7 @@ export function ConsoleSidebar({
   permissions,
   isAdmin,
   counts = {},
+  roundResults = false,
 }: {
   base: string;
   orgHref: string;
@@ -182,6 +183,8 @@ export function ConsoleSidebar({
   isAdmin: boolean;
   /** Pending work per section path, shown as a count. */
   counts?: Record<string, number>;
+  /** The event has published round results (ranks, scores, certificates) to review. */
+  roundResults?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -190,7 +193,32 @@ export function ConsoleSidebar({
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const search = useRef<HTMLInputElement>(null);
 
-  const navGroups = CONSOLE_NAV;
+  const navGroups = useMemo(
+    () =>
+      roundResults
+        ? CONSOLE_NAV.map((g) =>
+            g.group === "Manage"
+              ? {
+                  ...g,
+                  items: g.items.flatMap((i) =>
+                    i.path === "rounds"
+                      ? [
+                          i,
+                          {
+                            label: "Round results",
+                            path: "round-results",
+                            Icon: Trophy,
+                            keywords: "rank scores certificates mentoring",
+                          },
+                        ]
+                      : [i],
+                  ),
+                }
+              : g,
+          )
+        : CONSOLE_NAV,
+    [roundResults],
+  );
   const href = (path: string) => (path ? `${base}/${path}` : base);
   // The longest matching path wins, so Emails isn't highlighted on Email automation.
   const activePath = useMemo(() => {
