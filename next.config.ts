@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
   skipMiddlewareUrlNormalize: true,
   // Prevent an unrelated ancestor lockfile from widening the standalone trace.
   outputFileTracingRoot: path.resolve(__dirname),
+  // Certificate templates and fonts are read from disk by the private download route.
+  outputFileTracingIncludes: {
+    "/dashboard/[slug]/certificate": ["./src/assets/certificates/**/*"],
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   // One-process launch: regenerated data stays in bounded RAM, never in compiled source.

@@ -37,7 +37,7 @@ import {
   getRegistrationTarget,
   programCounts,
 } from "@/lib/programs";
-import { roundResults } from "@/content/round-results";
+import { publicRoundResults } from "@/content/round-results";
 import { cn, formatNumber } from "@/lib/utils";
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
 import type { Program } from "@/types/program";
@@ -163,7 +163,7 @@ export function HackathonView({
   const rules = eligibilityRules(program);
   const eligibility = [...rules, ...(program.eligibility ?? [])];
 
-  const results = roundResults[program.slug];
+  const results = publicRoundResults[program.slug];
   const sections: SectionLink[] = [
     winners.length ? { id: "winners", label: "Winners" } : null,
     results ? { id: "results", label: "Results" } : null,
@@ -367,8 +367,12 @@ export function HackathonView({
             ) : null}
 
             {results ? (
-              <SectionCard id="results" eyebrow="Results" title={results.title}>
-                <RoundResults results={results} />
+              <SectionCard
+                id="results"
+                eyebrow={`Results · ${results.title}`}
+                title={`Through to the ${results.next.title.toLowerCase()}`}
+              >
+                <RoundResults results={results} slug={program.slug} />
               </SectionCard>
             ) : null}
 
