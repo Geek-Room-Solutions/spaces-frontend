@@ -15,7 +15,7 @@ import { formatStamp } from "@/lib/dates";
 import { passCode } from "@/lib/pass";
 import { consolePath } from "@/lib/routes";
 import { cn, formatNumber } from "@/lib/utils";
-import { can, requireHackathonAccess } from "@/server/access";
+import { canView, requireHackathonAccess } from "@/server/access";
 import { emailPassesAction, generatePassesAction } from "@/server/console/actions/checkin";
 import { checkInAction } from "@/server/console/actions/participants";
 import type { CheckinData } from "@/lib/api/console/participants";
@@ -31,7 +31,7 @@ export default async function CheckInPage({
   const { org, hackathon: id } = await params;
   const { q = "", round: roundParam, pp } = await searchParams;
   const access = await requireHackathonAccess(org, id);
-  if (!can(access, "participants"))
+  if (!canView(access, "participants"))
     return <RestrictedSection title={"Check-in"} permission="participants" />;
   // A round's desk counts its own passes; the whole-event desk counts arrivals (API side).
   const data = await consoleGetOrRestricted<CheckinData>(hackathonApiPath(id, "/checkin"), {

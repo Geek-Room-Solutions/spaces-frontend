@@ -5,6 +5,7 @@ import {
   FileText,
   Fingerprint,
   Globe,
+  Lock,
   Plus,
   Settings,
   UserRound,
@@ -42,12 +43,12 @@ export default async function OrganizationOverview({
 }) {
   const { org: orgId } = await params;
   const { denied } = await searchParams;
-  const { org, role } = await requireOrgAccess(orgId);
+  const { org, role, limited } = await requireOrgAccess(orgId, "collaborator");
   const { stats, hackathons, reach } = await consoleGet<OrgOverview>(
     orgApiPath(org.id, "/overview"),
     { signIn: orgPath(org.id) },
   );
-  const reachKnown = reach.countries.filter((c) => c.code);
+  const reachKnown = reach ? reach.countries.filter((c) => c.code) : [];
   const reachTotal = reachKnown.reduce((n, c) => n + c.value, 0);
   const canAdmin = atLeast(role, "admin");
   // Only events that are live and not over yet; everything else lives on the Events page.
@@ -56,33 +57,57 @@ export default async function OrganizationOverview({
     .filter((h) => h.status === "published" && h.endDate >= now)
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 
-  const links = [
-    {
-      title: "Events",
-      text: "Create, publish and run every event, live or past",
-      href: orgPath(org.id, "events"),
-      Icon: Zap,
-    },
-    {
-      title: "User management",
-      text: "Members, roles and who handles what",
-      href: orgPath(org.id, "users"),
-      Icon: Users,
-    },
-    {
-      title: "Organization settings",
-      text: "Profile, logo and danger zone",
-      href: orgPath(org.id, "settings"),
-      Icon: Settings,
-    },
-  ];
+  const links = limited
+    ? [
+        {
+          title: "Events",
+          text: `The ${hackathons.length === 1 ? "event" : "events"} ${org.name} shared with you`,
+          href: orgPath(org.id, "events"),
+          Icon: Zap,
+        },
+      ]
+    : [
+        {
+          title: "Events",
+          text: "Create, publish and run every event, live or past",
+          href: orgPath(org.id, "events"),
+          Icon: Zap,
+        },
+        {
+          title: "User management",
+          text: "Members, roles and who handles what",
+          href: orgPath(org.id, "users"),
+          Icon: Users,
+        },
+        {
+          title: "Organization settings",
+          text: "Profile, logo and danger zone",
+          href: orgPath(org.id, "settings"),
+          Icon: Settings,
+        },
+      ];
 
   return (
     <div className="space-y-8">
       {denied ? (
         <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">
-          You need a higher role in {org.name} for that page.
+          {limited
+            ? `That page is only for ${org.name} members.`
+            : `You need a higher role in ${org.name} for that page.`}
         </p>
+      ) : null}
+
+      {limited ? (
+        <div className="border-orange/30 bg-orange-soft flex items-start gap-3 rounded-xl border px-4 py-3 text-sm">
+          <Lock className="text-orange mt-0.5 size-4 shrink-0" />
+          <p className="text-muted">
+            <span className="text-paper font-medium">Limited access.</span> {org.name} shared{" "}
+            {hackathons.length === 1 ? "one event" : `${formatNumber(hackathons.length)} events`}{" "}
+            with you, so you see only {hackathons.length === 1 ? "that event" : "those"} and{" "}
+            {hackathons.length === 1 ? "its" : "their"} numbers here. The rest of the organization
+            stays private.
+          </p>
+        </div>
       ) : null}
 
       <section className="border-line bg-ink-2 flex flex-col gap-6 rounded-xl border p-6 sm:flex-row sm:items-center sm:p-8">
@@ -90,7 +115,8 @@ export default async function OrganizationOverview({
         <div className="min-w-0 flex-1">
           <h1 className="text-paper text-2xl font-semibold tracking-[-0.02em]">{org.name}</h1>
           <p className="text-muted mt-2 max-w-3xl text-sm">
-            {org.description ?? "Add a short description in settings so your team knows the org."}
+            {org.description ??
+              (limited ? "" : "Add a short description in settings so your team knows the org.")}
           </p>
           <dl className="text-subtle mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
             <div className="flex items-center gap-1.5">
@@ -163,7 +189,7 @@ export default async function OrganizationOverview({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className={limited ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 md:grid-cols-3"}>
         {links.map(({ title, text, href, Icon }) => (
           <Link
             key={title}
@@ -182,15 +208,17 @@ export default async function OrganizationOverview({
         ))}
       </div>
 
-      <Panel
-        title="Where your builders are"
-        description={`Unique builders across ${reach.global} global and ${reach.country} country ${reach.country === 1 ? "event" : "events"} · ${reachKnown.length} ${reachKnown.length === 1 ? "country" : "countries"}`}
-      >
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-          <WorldMap counts={reach.countries} />
-          <CountryList counts={reach.countries} total={reachTotal} />
-        </div>
-      </Panel>
+      {reach ? (
+        <Panel
+          title="Where your builders are"
+          description={`Unique builders across ${reach.global} global and ${reach.country} country ${reach.country === 1 ? "event" : "events"} · ${reachKnown.length} ${reachKnown.length === 1 ? "country" : "countries"}`}
+        >
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+            <WorldMap counts={reach.countries} />
+            <CountryList counts={reach.countries} total={reachTotal} />
+          </div>
+        </Panel>
+      ) : null}
 
       <section>
         <h2 className="text-subtle flex items-center gap-2 text-xs font-medium">

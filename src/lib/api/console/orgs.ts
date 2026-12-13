@@ -2,6 +2,8 @@ import type { Permission } from "@/lib/permissions";
 import type { CityCode, ProgramCategory } from "@/types/program";
 
 import type {
+  AccessLevel,
+  ConsoleRole,
   EventReview,
   HackathonMode,
   HackathonStatus,
@@ -17,9 +19,12 @@ import type {
 /** `GET /api/v1/orgs/{orgId}` (also the base of every org page read). */
 export type OrgContext = {
   org: OrganizationRow;
-  role: OrgRole;
+  /** "collaborator" with limited access: only the events shared with them. */
+  role: ConsoleRole;
   permissions: Permission[];
   canAdmin: boolean;
+  /** Not a member: sees only the organization's events shared with them. */
+  limited?: boolean;
 };
 
 /** A hackathon of the organization, newest start first (`listOrgHackathons`). */
@@ -70,11 +75,11 @@ export type OrgReach = {
   country: number;
 };
 
-/** `GET /api/v1/orgs/{orgId}/overview`. */
+/** `GET /api/v1/orgs/{orgId}/overview`. With limited access, reach is null. */
 export type OrgOverview = OrgContext & {
   stats: OrgStats;
   hackathons: OrgHackathon[];
-  reach: OrgReach;
+  reach: OrgReach | null;
 };
 
 /** `GET /api/v1/orgs/{orgId}/events`. */
@@ -114,6 +119,7 @@ export type OrgCollaborator = {
   email: string;
   joined: boolean;
   permissions: Permission[];
+  accessLevel: AccessLevel;
   hackathonId: string;
   hackathonTitle: string;
 };
@@ -165,6 +171,7 @@ export type OrganizerHome = {
     mode: HackathonMode;
     startDate: Date;
     endDate: Date;
-    organization: { id: string; name: string };
+    accessLevel: AccessLevel;
+    organization: { id: string; name: string; logo: string | null };
   }[];
 };

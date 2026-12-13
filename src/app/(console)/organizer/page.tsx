@@ -3,7 +3,9 @@ import {
   ArrowUpRight,
   Building2,
   CalendarRange,
-  Layers,
+  Eye,
+  Lock,
+  PencilLine,
   Plus,
   Radio,
   ShieldCheck,
@@ -71,6 +73,18 @@ export default async function OrganizerHome() {
     shared,
   } = await consoleGet<HomeData>("/api/v1/orgs", { signIn: "/organizer" });
   const firstName = session.user.name.trim().split(/\s+/)[0] || "there";
+  // Shared events grouped by their organization, shown with limited access.
+  const sharedOrgs = Object.values(
+    shared.reduce<
+      Record<
+        string,
+        { org: HomeData["shared"][number]["organization"]; events: HomeData["shared"] }
+      >
+    >((acc, h) => {
+      (acc[h.organization.id] ??= { org: h.organization, events: [] }).events.push(h);
+      return acc;
+    }, {}),
+  );
   const nothingYet = !orgs.length && !shared.length && !myInvites.length;
 
   return (
@@ -259,38 +273,67 @@ export default async function OrganizerHome() {
           </section>
         ) : null}
 
-        {shared.length ? (
+        {sharedOrgs.length ? (
           <section className="space-y-4">
             <SectionTitle
               title="Shared with you"
-              count={shared.length}
-              hint="Single events other organizations gave you access to."
+              count={sharedOrgs.length}
+              hint="Organizations that gave you access to some of their events. You see only those events."
             />
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {shared.map((h) => (
-                <li key={h.id}>
-                  <Link
-                    href={consolePath(h.organization.id, h.id)}
-                    className="group border-line bg-ink-2 hover:border-orange/50 flex h-full flex-col overflow-hidden rounded-xl border transition-colors"
-                  >
-                    <span className="bg-ink-3 relative block aspect-[16/7]">
-                      <BannerImage
-                        src={h.banner}
-                        sizes="(min-width: 1280px) 360px, (min-width: 640px) 50vw, 100vw"
-                      />
-                    </span>
-                    <span className="flex flex-1 items-start gap-3 p-4">
-                      <span className="min-w-0 flex-1">
-                        <span className="text-paper group-hover:text-orange block truncate text-sm font-semibold">
-                          {h.title}
-                        </span>
-                        <span className="text-subtle mt-0.5 flex items-center gap-1 text-xs">
-                          <Layers className="size-3" /> {h.organization.name}
-                        </span>
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {sharedOrgs.map(({ org, events }) => (
+                <li
+                  key={org.id}
+                  className="border-line bg-ink-2 flex h-full flex-col rounded-xl border p-5"
+                >
+                  <Link href={orgPath(org.id)} className="group flex items-start gap-3.5">
+                    <OrgAvatar name={org.name} logo={org.logo} />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-paper group-hover:text-orange block truncate font-semibold transition-colors">
+                        {org.name}
                       </span>
-                      <ArrowUpRight className="text-subtle group-hover:text-orange size-4 shrink-0" />
+                      <span className="mt-1 flex flex-wrap gap-1.5">
+                        <Badge tone="orange">
+                          <Lock className="size-3" /> Limited access
+                        </Badge>
+                        <Badge tone="neutral">
+                          {events.length} {events.length === 1 ? "event" : "events"}
+                        </Badge>
+                      </span>
                     </span>
+                    <ArrowRight className="text-subtle group-hover:text-orange size-4 shrink-0 transition-[color,transform] group-hover:translate-x-0.5" />
                   </Link>
+                  <ul className="border-line mt-4 space-y-2 border-t pt-4">
+                    {events.map((h) => (
+                      <li key={h.id}>
+                        <Link
+                          href={consolePath(org.id, h.id)}
+                          className="group bg-ink-3/40 hover:bg-ink-3 flex items-center gap-3 rounded-lg p-2 transition-colors"
+                        >
+                          <span className="bg-ink-3 relative block aspect-[16/9] w-16 shrink-0 overflow-hidden rounded-md">
+                            <BannerImage src={h.banner} sizes="64px" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="text-paper group-hover:text-orange block truncate text-sm font-medium">
+                              {h.title}
+                            </span>
+                            <span className="text-subtle mt-0.5 flex items-center gap-1 text-xs">
+                              {h.accessLevel === "full" ? (
+                                <>
+                                  <PencilLine className="size-3" /> Full access
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="size-3" /> View only
+                                </>
+                              )}
+                            </span>
+                          </span>
+                          <ArrowUpRight className="text-subtle group-hover:text-orange size-4 shrink-0" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

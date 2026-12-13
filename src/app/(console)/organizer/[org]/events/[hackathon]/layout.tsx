@@ -31,7 +31,7 @@ export default async function HackathonConsoleLayout({
     <div className="flex min-h-dvh">
       <ConsoleSidebar
         base={consolePath(access.org.id, access.hackathon.id)}
-        orgHref={access.role === "collaborator" ? "/organizer" : orgPath(access.org.id, "events")}
+        orgHref={orgPath(access.org.id, "events")}
         title={access.hackathon.title}
         orgName={access.org.name}
         permissions={access.permissions}
@@ -46,13 +46,15 @@ export default async function HackathonConsoleLayout({
           platformAdmin={access.publishesDirectly ?? access.platformAdmin}
           settingsHref={consolePath(access.org.id, access.hackathon.id, "settings")}
           orgName={access.org.name}
-          orgHref={access.role === "collaborator" ? "/organizer" : orgPath(access.org.id, "events")}
+          orgHref={orgPath(access.org.id, "events")}
         />
         <main className="mx-auto w-full max-w-[1760px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 xl:px-12">
           <AccessNotice
             base={consolePath(access.org.id, access.hackathon.id)}
             permissions={access.permissions}
             isAdmin={isAdmin}
+            collaborator={access.role === "collaborator"}
+            viewOnly={!!access.viewOnly}
           />
           {children}
         </main>

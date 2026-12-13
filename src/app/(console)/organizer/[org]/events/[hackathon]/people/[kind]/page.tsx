@@ -26,7 +26,7 @@ import type { PeopleData } from "@/lib/api/console/dashboard";
 import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
 import type { HackathonPersonRow } from "@/lib/api/console/types";
 import { consolePath } from "@/lib/routes";
-import { can, requireHackathonAccess } from "@/server/access";
+import { canView, requireHackathonAccess } from "@/server/access";
 import {
   addPersonAction,
   emailPeopleAction,
@@ -141,7 +141,8 @@ export default async function PeoplePage({
   const k = kind as keyof typeof KINDS;
   const meta = KINDS[k];
   const access = await requireHackathonAccess(org, id);
-  if (!can(access, "program")) return <RestrictedSection title={meta.title} permission="program" />;
+  if (!canView(access, "program"))
+    return <RestrictedSection title={meta.title} permission="program" />;
   const h = access.hackathon;
   const data = await consoleGetOrRestricted<PeopleData>(hackathonApiPath(h.id, `/people/${k}`), {
     query: { orgId: org },
@@ -168,9 +169,14 @@ export default async function PeoplePage({
                   Submissions for judging <ArrowUpRight className="size-3.5" />
                 </Link>
               ) : null}
-              <a href={`${base}/export`} className={buttonStyles({ variant: "ghost", size: "sm" })}>
-                <Download className="size-3.5" /> Export CSV
-              </a>
+              {access.viewOnly ? null : (
+                <a
+                  href={`${base}/export`}
+                  className={buttonStyles({ variant: "ghost", size: "sm" })}
+                >
+                  <Download className="size-3.5" /> Export CSV
+                </a>
+              )}
             </>
           ) : null
         }

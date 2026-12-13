@@ -112,7 +112,8 @@ export default async function RoundsPage({
     viewer.isAdmin || viewer.permissions.includes(p);
   const canBuild = can("program");
   const canPublish = can("participants") && can("submissions");
-  const canSeeResponses = can("participants");
+  // View-only collaborators read responses too; editing them needs the responsibility.
+  const canSeeResponses = can("participants") || !!viewer.viewOnly;
   const now = new Date();
 
   return (

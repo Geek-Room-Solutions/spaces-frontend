@@ -16,6 +16,8 @@ import type {
 
 export type OrgRole = "owner" | "admin" | "member";
 export type ConsoleRole = OrgRole | "collaborator";
+/** A per-event collaborator's access: everything read-only, or every responsibility. */
+export type AccessLevel = "view" | "full";
 
 export type HackathonStatus = "draft" | "published" | "archived";
 export type EventReview =
@@ -133,6 +135,7 @@ export type CollaboratorRow = {
   email: string;
   userId: string | null;
   permissions: Permission[];
+  accessLevel: AccessLevel;
   createdAt: Date;
 };
 
@@ -264,7 +267,13 @@ export type ReferralLinkRow = {
 };
 
 /** `viewer` on every eventcore page read (`/orgs/{orgId}/hackathons/{id}/…`). */
-export type Viewer = { role: ConsoleRole; permissions: Permission[]; isAdmin: boolean };
+export type Viewer = {
+  role: ConsoleRole;
+  permissions: Permission[];
+  isAdmin: boolean;
+  /** A view-only collaborator: opens every section, changes nothing. */
+  viewOnly?: boolean;
+};
 
 /** What every eventcore page read carries besides its own fields. */
 export type EventPage = { hackathon: HackathonRow; viewer: Viewer };
