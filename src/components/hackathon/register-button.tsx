@@ -9,6 +9,10 @@ import { safeHref } from "@/lib/safe-href";
 import { cn } from "@/lib/utils";
 
 import { useMyRegistration } from "./use-my-registration";
+import { useMyResult } from "./use-my-result";
+
+/** Events whose round results also reach builders who submitted without registering. */
+const RESULT_EVENTS = new Set(["infer-a-thon-superlinked"]);
 
 const DASHBOARD_LABEL = {
   approved: "Go to dashboard",
@@ -41,6 +45,15 @@ export function RegisterButton({
 
   const base = cn("w-full sm:w-auto", className);
   const review = mine?.registration?.review;
+  const hasResult = useMyResult(slug, RESULT_EVENTS.has(slug) && !review);
+
+  if (!review && hasResult) {
+    return (
+      <ButtonLink href={`/dashboard/${slug}`} variant="accent" size={size} className={base}>
+        <LayoutDashboard className="size-4" /> See your results
+      </ButtonLink>
+    );
+  }
 
   if (review) {
     return (

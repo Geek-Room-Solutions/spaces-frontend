@@ -17,17 +17,26 @@ const hash = (email: string) =>
   createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
 
 /**
- * The published round results for an event, narrowed to the rows of one builder's team: those
- * listing the builder's email or a teammate's. Null when the event has none.
+ * The published round results for an event, narrowed to the signed-in builder's own rows. The
+ * list comes from the event's submissions: a row lists the account that submitted the project
+ * and the teammates named in the submission form, so registering (or being on a Spaces team)
+ * is neither needed nor enough. Null when the event has no round results.
  */
 export function teamRoundResults(
   slug: string,
-  emails: string[],
+  email: string,
 ): { round: PrivateRoundResults; mine: PrivateTeamResult[] } | null {
   const round = BY_SLUG[slug];
   if (!round) return null;
-  const ours = new Set(emails.filter(Boolean).map(hash));
-  return { round, mine: round.teams.filter((t) => t.contacts.some((c) => ours.has(c))) };
+  const me = hash(email);
+  return { round, mine: round.teams.filter((t) => t.contacts.includes(me)) };
+}
+
+/** Events where the builder has a published round result, with that round's title. */
+export function eventsWithMyResults(email: string): { slug: string; title: string }[] {
+  return Object.values(BY_SLUG)
+    .filter((r) => teamRoundResults(r.slug, email)?.mine.length)
+    .map((r) => ({ slug: r.slug, title: r.title }));
 }
 
 /** Every team's result in an event's published round, for its organizers. */
