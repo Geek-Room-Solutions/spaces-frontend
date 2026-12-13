@@ -39,7 +39,7 @@ export default async function OrgHackathonsPage({
 }) {
   const { org: orgId } = await params;
   const { status } = await searchParams;
-  const { org, role } = await requireOrgAccess(orgId);
+  const { org, role, limited } = await requireOrgAccess(orgId, "collaborator");
   const { hackathons } = await consoleGet<OrgEvents>(orgApiPath(org.id, "/events"), {
     signIn: orgPath(org.id, "events"),
   });
@@ -56,7 +56,11 @@ export default async function OrgHackathonsPage({
     <div className="space-y-8">
       <ConsoleHeader
         title="Events"
-        description={`Every event in ${org.name}'s bucket, live or past. Open one to run registrations, teams, submissions and judging.`}
+        description={
+          limited
+            ? `The events ${org.name} shared with you. You have limited access, so the rest of the organization's events stay private.`
+            : `Every event in ${org.name}'s bucket, live or past. Open one to run registrations, teams, submissions and judging.`
+        }
         actions={
           canCreate ? (
             <>

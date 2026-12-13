@@ -6,7 +6,7 @@ import { RestrictedSection } from "@/components/console/restricted-section";
 import { RoundResultCard } from "@/components/event-dashboard/round-result-card";
 import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { can, requireHackathonAccess } from "@/server/access";
+import { canView, requireHackathonAccess } from "@/server/access";
 import { roundResultsFor } from "@/server/round-results";
 
 /**
@@ -23,7 +23,7 @@ export default async function RoundResultsPage({
   const { org, hackathon: id } = await params;
   const { team } = await searchParams;
   const access = await requireHackathonAccess(org, id);
-  if (!can(access, "participants"))
+  if (!canView(access, "participants"))
     return <RestrictedSection title="Round results" permission="participants" />;
   const round = roundResultsFor(access.hackathon.slug);
   const base = consolePath(org, id, "round-results");

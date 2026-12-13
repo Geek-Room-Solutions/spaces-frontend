@@ -11,7 +11,7 @@ import {
   removeMemberAction,
   setMemberAccessAction,
 } from "@/app/(console)/organizer/actions";
-import { PermissionChips } from "@/components/console/permission-fields";
+import { AccessLevelBadge } from "@/components/console/access-level";
 import { ConsoleHeader, Input, Panel, Table, Th } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -262,7 +262,7 @@ export default async function UsersPage({ params }: { params: Promise<{ org: str
               <tr>
                 <Th>Email</Th>
                 <Th>Event</Th>
-                <Th>Responsibilities</Th>
+                <Th>Access</Th>
                 <Th>Status</Th>
               </tr>
             </thead>
@@ -279,7 +279,7 @@ export default async function UsersPage({ params }: { params: Promise<{ org: str
                     </Link>
                   </td>
                   <td>
-                    <PermissionChips role="collaborator" permissions={c.permissions} />
+                    <AccessLevelBadge level={c.accessLevel} />
                   </td>
                   <td>
                     <Badge tone={c.joined ? "success" : "teal"}>

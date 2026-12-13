@@ -23,7 +23,7 @@ import { formatShortRange, formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
-import { can, requireHackathonAccess } from "@/server/access";
+import { can, canView, requireHackathonAccess } from "@/server/access";
 import {
   participantsBulkAction,
   previewParticipantsEmailAction,
@@ -136,7 +136,7 @@ export default async function ParticipantsPage({
   const { org, hackathon: id } = await params;
   const sp = await searchParams;
   const access = await requireHackathonAccess(org, id);
-  if (!can(access, "participants"))
+  if (!canView(access, "participants"))
     return <RestrictedSection title={"Participants"} permission="participants" />;
   // The API parses the filters like the original (round view: everyone in that round, review
   // status doesn't apply; the all view ignores round-only filters) and returns the view.
@@ -315,12 +315,14 @@ export default async function ParticipantsPage({
             : "Select, waitlist or reject registrations. Deciding never emails anyone: open the Selected, Waitlisted or Rejected tab and send the matching email."
         }
         actions={
-          <a
-            href={`${base}/export${query({ page: undefined })}`}
-            className={buttonStyles({ variant: "ghost", size: "sm" })}
-          >
-            <Download className="size-3.5" /> Export {filtered || round ? "this view" : "all"} CSV
-          </a>
+          access.viewOnly ? null : (
+            <a
+              href={`${base}/export${query({ page: undefined })}`}
+              className={buttonStyles({ variant: "ghost", size: "sm" })}
+            >
+              <Download className="size-3.5" /> Export {filtered || round ? "this view" : "all"} CSV
+            </a>
+          )
         }
       />
 

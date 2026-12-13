@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { CommunicationsWorkspace } from "@/components/console/communications-workspace";
-import { can, requireHackathonAccess } from "@/server/access";
+import { canView, requireHackathonAccess } from "@/server/access";
 
 export default async function CommunicationsPage({
   params,
@@ -9,6 +9,6 @@ export default async function CommunicationsPage({
 }) {
   const { org, hackathon } = await params;
   const access = await requireHackathonAccess(org, hackathon);
-  if (!can(access, "communications_inbox")) notFound();
+  if (!canView(access, "communications_inbox")) notFound();
   return <CommunicationsWorkspace eventId={access.hackathon.id} section="inbox" />;
 }

@@ -27,7 +27,8 @@ export default async function RoundFormPage({
   const { created } = await searchParams;
   const { hackathon: h, viewer, round, form, fields } = await getRoundFormBuilder(org, id, formId);
   const canEdit = viewer.isAdmin || viewer.permissions.includes("program");
-  const canSeeResponses = viewer.isAdmin || viewer.permissions.includes("participants");
+  const canSeeResponses =
+    viewer.isAdmin || viewer.permissions.includes("participants") || !!viewer.viewOnly;
   const hidden = { hackathonId: h.id, formId: form.id, orgId: org };
 
   return (

@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
 
-import { PermissionChips, PermissionFields } from "@/components/console/permission-fields";
+import { AccessLevelBadge, AccessLevelFields } from "@/components/console/access-level";
 import { RemoveButton } from "@/components/console/remove-button";
 import { ConsoleHeader, Field, Input, Panel } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
@@ -102,7 +102,7 @@ export default async function SettingsPage({
 
       <Panel
         title="Collaborators"
-        description={`${o.name} members get access from the organization's Users page. Add outside people (agency, college fest team) to just this hackathon, with only the responsibilities they need.`}
+        description={`${o.name} members get access from the organization's Users page. Add outside people (a partner, agency or college fest team) to just this event. They see ${o.name} with limited access, with only this event inside, and get an email explaining their access.`}
       >
         {collaborators.length ? (
           <ul className="divide-line mb-4 divide-y">
@@ -110,7 +110,7 @@ export default async function SettingsPage({
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="min-w-0 space-y-1.5">
                   <span className="text-paper block text-sm">{c.email}</span>
-                  <PermissionChips role="collaborator" permissions={c.permissions} />
+                  <AccessLevelBadge level={c.accessLevel} />
                 </span>
                 <span className="flex items-center gap-2">
                   {c.userId ? (
@@ -143,9 +143,10 @@ export default async function SettingsPage({
               placeholder="collaborator@example.com"
               aria-label="Email"
             />
-            <PermissionFields defaults={["content", "program"]} idPrefix="collab" />
+            <AccessLevelFields idPrefix="collab" />
             <p className="text-subtle text-xs">
-              Adding an email that already has access updates their responsibilities.
+              Adding an email that already has access changes their access level and emails them
+              about it.
             </p>
             <SubmitButton variant="accent">Give access</SubmitButton>
           </ActionForm>

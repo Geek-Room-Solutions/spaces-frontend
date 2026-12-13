@@ -9,6 +9,7 @@ import { getRoundResponses } from "@/lib/api/console/rounds";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 import { formatNumber } from "@/lib/utils";
+import { requireHackathonAccess } from "@/server/access";
 
 export const metadata: Metadata = { title: "Responses" };
 
@@ -25,6 +26,7 @@ export default async function RoundResponsesPage({
   const data = await getRoundResponses(org, id, formId, { q, page: rawPage });
   if (!data) return <RestrictedSection title="Responses" permission="participants" />;
   const { round, form, responses, total, page, pageSize } = data;
+  const { viewOnly } = await requireHackathonAccess(org, id);
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const builder = consolePath(org, id, `rounds/forms/${form.id}`);
   const base = `${builder}/responses`;
@@ -55,14 +57,16 @@ export default async function RoundResponsesPage({
               href={builder}
               className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-medium transition-colors"
             >
-              Edit form
+              {viewOnly ? "View form" : "Edit form"}
             </Link>
-            <a
-              href={`${base}/export`}
-              className="bg-paper text-ink inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-medium transition-opacity hover:opacity-90"
-            >
-              <Download className="size-3.5" /> Export CSV
-            </a>
+            {viewOnly ? null : (
+              <a
+                href={`${base}/export`}
+                className="bg-paper text-ink inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-medium transition-opacity hover:opacity-90"
+              >
+                <Download className="size-3.5" /> Export CSV
+              </a>
+            )}
           </>
         }
       />

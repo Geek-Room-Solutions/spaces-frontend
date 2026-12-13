@@ -1,31 +1,51 @@
 "use client";
 
-import { ArrowLeft, BarChart3, Settings, Users, Zap, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BarChart3, Lock, Settings, Users, Zap, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-const NAV: { label: string; hint: string; path: string; Icon: LucideIcon }[] = [
+type NavItem = { label: string; hint: string; path: string; Icon: LucideIcon; members?: true };
+
+const ALL_NAV: NavItem[] = [
   { label: "Overview", hint: "Details & analytics", path: "", Icon: BarChart3 },
   { label: "Events", hint: "Live, drafts & past", path: "events", Icon: Zap },
-  { label: "Users", hint: "Members, roles & responsibilities", path: "users", Icon: Users },
-  { label: "Settings", hint: "Profile, logo & danger zone", path: "settings", Icon: Settings },
+  {
+    label: "Users",
+    hint: "Members, roles & responsibilities",
+    path: "users",
+    Icon: Users,
+    members: true,
+  },
+  {
+    label: "Settings",
+    hint: "Profile, logo & danger zone",
+    path: "settings",
+    Icon: Settings,
+    members: true,
+  },
 ];
 
-/** Left rail for organization screens; collapses to a tab strip on small screens. */
+/**
+ * Left rail for organization screens; collapses to a tab strip on small screens. With limited
+ * access (events shared with a non-member) only Overview and Events are listed.
+ */
 export function OrgSidebar({
   base,
   name,
   logo,
   role,
+  limited = false,
 }: {
   base: string;
   name: string;
   logo: string | null;
   role: string;
+  limited?: boolean;
 }) {
+  const NAV = limited ? ALL_NAV.filter((n) => !n.members) : ALL_NAV;
   const pathname = usePathname();
   const isActive = (path: string) =>
     path ? pathname.startsWith(`${base}/${path}`) : pathname === base;
@@ -37,7 +57,13 @@ export function OrgSidebar({
           <OrgAvatar name={name} logo={logo} />
           <div className="min-w-0">
             <p className="text-paper truncate text-[13px] font-semibold">{name}</p>
-            <p className="text-subtle text-[11px] capitalize">{role}</p>
+            {limited ? (
+              <p className="text-orange flex items-center gap-1 text-[11px] font-medium">
+                <Lock className="size-3" /> Limited access
+              </p>
+            ) : (
+              <p className="text-subtle text-[11px] capitalize">{role}</p>
+            )}
           </div>
         </div>
         <nav aria-label="Organization" className="flex-1 space-y-px overflow-y-auto p-3">

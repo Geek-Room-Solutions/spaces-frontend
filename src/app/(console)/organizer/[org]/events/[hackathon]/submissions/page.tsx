@@ -15,6 +15,7 @@ import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { SubmissionStatus, SubmissionsPage } from "@/lib/api/console/judging";
 import { consoleGet, eventPagePath } from "@/lib/api/console/read";
+import { requireHackathonAccess } from "@/server/access";
 import { bulkSubmissionsAction } from "@/server/console/actions/submissions";
 
 const STATUSES = Object.keys(SUBMISSION_STATUS) as SubmissionStatus[];
@@ -33,6 +34,8 @@ export default async function SubmissionsPage({
     signIn: consolePath(org, id, "submissions"),
   });
   const { hackathon: h, phases, all, rows } = data;
+  // View-only collaborators read submissions here but can't take them off the platform.
+  const { viewOnly } = await requireHackathonAccess(org, id);
   const active = data.active ?? undefined;
   const status = data.status ?? undefined;
   const base = consolePath(org, h.id, "submissions");
@@ -67,12 +70,14 @@ export default async function SubmissionsPage({
               >
                 <Trophy className="size-3.5" /> Results
               </Link>
-              <a
-                href={`${base}/export?phase=${active.id}`}
-                className={buttonStyles({ variant: "ghost", size: "sm" })}
-              >
-                <Download className="size-3.5" /> Export CSV
-              </a>
+              {viewOnly ? null : (
+                <a
+                  href={`${base}/export?phase=${active.id}`}
+                  className={buttonStyles({ variant: "ghost", size: "sm" })}
+                >
+                  <Download className="size-3.5" /> Export CSV
+                </a>
+              )}
             </>
           ) : null
         }

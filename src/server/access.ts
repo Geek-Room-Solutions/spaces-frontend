@@ -19,19 +19,24 @@ import { consolePath } from "@/lib/routes";
 
 export type { OrgRole };
 
-/** Ranked so `atLeast("admin")` checks are simple comparisons. */
-const RANK: Record<OrgRole, number> = { member: 1, admin: 2, owner: 3 };
+/** Ranked so `atLeast("admin")` checks are simple comparisons. Collaborators rank below all. */
+const RANK: Record<ConsoleRole, number> = { collaborator: 0, member: 1, admin: 2, owner: 3 };
 
-export function atLeast(role: OrgRole | null | undefined, needed: OrgRole) {
+export function atLeast(role: ConsoleRole | null | undefined, needed: OrgRole) {
   return !!role && RANK[role] >= RANK[needed];
 }
 
-/** `GET /api/v1/orgs/{orgId}`: the organization row and the viewer's role in it. */
+/**
+ * `GET /api/v1/orgs/{orgId}`: the organization row and the viewer's role in it. Someone who is
+ * not a member but has events of the organization shared with them gets role "collaborator"
+ * and `limited`: they see only those events.
+ */
 type OrgContext = {
   org: OrganizationRow;
-  role: OrgRole;
+  role: ConsoleRole;
   permissions: Permission[];
   canAdmin: boolean;
+  limited?: boolean;
 };
 
 export type OrgAccess = OrgContext & { session: Session };
@@ -46,12 +51,16 @@ export const getOrgAccess = cache(async (orgId: string): Promise<OrgAccess | nul
   return { session, ...reviveDates<OrgContext>(await response.json()) };
 });
 
-/** Page guard for organization screens: sign-in redirect, 404 for strangers. */
-export async function requireOrgAccess(orgId: string, needed: OrgRole = "member") {
+/**
+ * Page guard for organization screens: sign-in redirect, 404 for strangers. Pass
+ * "collaborator" for the screens limited access may open too (layout, overview, events).
+ */
+export async function requireOrgAccess(orgId: string, needed: OrgRole | "collaborator" = "member") {
   await requireSession(`/organizer/${orgId}`);
   const access = await getOrgAccess(orgId);
   if (!access) notFound();
-  if (!atLeast(access.role, needed)) redirect(`/organizer/${orgId}?denied=1`);
+  if (needed !== "collaborator" && !atLeast(access.role, needed))
+    redirect(`/organizer/${orgId}?denied=1`);
   return access;
 }
 
@@ -71,9 +80,11 @@ type ConsoleContext = {
   org: { id: string; name: string };
   /** Org role, or "collaborator" for per-hackathon access. */
   role: ConsoleRole;
-  /** Responsibilities this person holds on the hackathon. */
+  /** Responsibilities this person holds on the hackathon (can change, export and send). */
   permissions: Permission[];
   isAdmin: boolean;
+  /** A view-only collaborator: opens every section, changes nothing. */
+  viewOnly?: boolean;
   platformAdmin: boolean;
   /** Lists events without platform review: platform admins and the Geek Room team. */
   publishesDirectly?: boolean;
@@ -109,8 +120,17 @@ export function isHackathonAdmin(access: Pick<HackathonAccess, "role">) {
   return access.role !== "collaborator" && atLeast(access.role, "admin");
 }
 
+/** Whether the viewer can act (change, export, send) on a responsibility's sections. */
 export function can(access: Pick<HackathonAccess, "permissions">, permission: Permission) {
   return access.permissions.includes(permission);
+}
+
+/** Whether the viewer can open a responsibility's sections: holders and view-only collaborators. */
+export function canView(
+  access: Pick<HackathonAccess, "permissions" | "viewOnly">,
+  permission: Permission,
+) {
+  return !!access.viewOnly || can(access, permission);
 }
 
 /** Guard for console pages. 404 rather than revealing the hackathon exists. */

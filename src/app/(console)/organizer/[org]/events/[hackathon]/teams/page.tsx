@@ -23,7 +23,7 @@ import type { TeamsData } from "@/lib/api/console/participants";
 import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
 import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
-import { can, requireHackathonAccess } from "@/server/access";
+import { can, canView, requireHackathonAccess } from "@/server/access";
 import { teamsBulkAction, previewTeamsEmailAction } from "@/server/console/actions/manage";
 
 export default async function TeamsPage({
@@ -42,7 +42,7 @@ export default async function TeamsPage({
   const { org, hackathon: id } = await params;
   const sp = await searchParams;
   const access = await requireHackathonAccess(org, id);
-  if (!can(access, "participants"))
+  if (!canView(access, "participants"))
     return <RestrictedSection title={"Teams"} permission="participants" />;
   // The API groups and filters like the original page did in memory.
   const data = await consoleGetOrRestricted<TeamsData>(hackathonApiPath(id, "/teams"), {
@@ -89,9 +89,11 @@ export default async function TeamsPage({
         title="Teams"
         description={`Teams of ${h.teamMin}–${h.teamMax}. Nudge incomplete or silent teams, set tracks, or email anyone.`}
         actions={
-          <a href={`${base}/export`} className={buttonStyles({ variant: "ghost", size: "sm" })}>
-            <Download className="size-3.5" /> Export CSV
-          </a>
+          access.viewOnly ? null : (
+            <a href={`${base}/export`} className={buttonStyles({ variant: "ghost", size: "sm" })}>
+              <Download className="size-3.5" /> Export CSV
+            </a>
+          )
         }
       />
 

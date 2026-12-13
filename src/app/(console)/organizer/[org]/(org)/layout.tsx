@@ -15,7 +15,7 @@ export default async function OrganizationLayout({
   params: Promise<{ org: string }>;
 }) {
   const { org: orgId } = await params;
-  const { org, role } = await requireOrgAccess(orgId);
+  const { org, role, limited } = await requireOrgAccess(orgId, "collaborator");
 
   return (
     <>
@@ -31,7 +31,13 @@ export default async function OrganizationLayout({
         }
       />
       <div className="lg:flex">
-        <OrgSidebar base={orgPath(org.id)} name={org.name} logo={org.logo} role={role} />
+        <OrgSidebar
+          base={orgPath(org.id)}
+          name={org.name}
+          logo={org.logo}
+          role={role}
+          limited={!!limited}
+        />
         <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">{children}</main>
       </div>
     </>
