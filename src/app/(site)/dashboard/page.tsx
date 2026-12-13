@@ -15,6 +15,7 @@ import { formatLongRange } from "@/lib/dates";
 import { profileCompleteness, profileGaps } from "@/lib/profile";
 import { getProgramStatus } from "@/lib/programs";
 import { initials } from "@/lib/utils";
+import { eventsWithMyResults } from "@/server/round-results";
 
 export const metadata: Metadata = { title: "My Programs", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -33,6 +34,10 @@ export default async function DashboardPage() {
   // (newest first) with their programs and the organization memberships.
   const { registrations, programs, memberships } = await getMyPrograms();
   const gaps = profileGaps(user);
+  // Round results from events this builder submitted to without registering (form events).
+  const resultsOnly = eventsWithMyResults(user.email).filter(
+    (r) => !programs.some((p) => p?.slug === r.slug),
+  );
 
   return (
     <section className="pt-32 pb-24 sm:pt-36">
@@ -118,6 +123,23 @@ export default async function DashboardPage() {
             ) : null}
           </div>
         ) : null}
+
+        {resultsOnly.map((r) => (
+          <Link
+            key={r.slug}
+            href={`/dashboard/${r.slug}`}
+            className="group border-orange/40 bg-orange/10 hover:border-orange mt-10 flex items-center justify-between gap-4 rounded-2xl border p-5 transition-colors"
+          >
+            <div>
+              <p className="text-orange text-[12px] font-semibold tracking-wider uppercase">
+                Results are out
+              </p>
+              <p className="text-paper mt-1 font-semibold">Infer-a-thon · {r.title}</p>
+              <p className="text-muted text-sm">Your team&apos;s rank, scores and certificate.</p>
+            </div>
+            <ArrowRight className="text-orange size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+          </Link>
+        ))}
 
         {registrations.length ? (
           <ul className="mt-10 space-y-4">

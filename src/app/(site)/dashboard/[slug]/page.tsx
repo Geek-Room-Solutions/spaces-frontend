@@ -9,6 +9,7 @@ import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
 import { PanelNotice } from "@/components/event-dashboard/panel-notice";
 import { SessionsPanel } from "@/components/event-dashboard/sessions-panel";
 import { CurrentRoundCard } from "@/components/event-dashboard/current-round-card";
+import { ResultsOnlyDashboard } from "@/components/event-dashboard/results-only-dashboard";
 import { RoundResultCard } from "@/components/event-dashboard/round-result-card";
 import { RoundsPanel } from "@/components/event-dashboard/rounds-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
@@ -56,16 +57,18 @@ export default async function EventDashboardPage({
   const tab = parseDashboardTab(rawTab);
   const data = await getEventDashboard(slug, tab);
   if (!data) notFound();
-  if (!data.registration) redirect(`/hackathons/${slug}`);
+  // Published round results, matched against the event's submissions (the submitter and the
+  // teammates named in the form), not its registrations.
+  const results = teamRoundResults(slug, session.user.email);
+  if (!data.registration) {
+    // Someone who submitted without registering still gets their result here.
+    if (results?.mine.length)
+      return <ResultsOnlyDashboard slug={slug} title={data.hackathon?.title} {...results} />;
+    redirect(`/hackathons/${slug}`);
+  }
   // The rounds: where the team is, what it still has to submit, published results.
   const progress =
     tab === "overview" || tab === "submissions" ? await getRoundProgress(slug) : null;
-
-  // A published round's results, only this builder's team's own row.
-  const results = teamRoundResults(slug, [
-    session.user.email,
-    ...(data.registration.team?.members.map((m) => m.email) ?? []),
-  ]);
 
   const h = data.hackathon;
   const review = REVIEW[data.registration.review];
