@@ -13,6 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { ProgramCard } from "@/components/programs/program-card";
 import {
   AccordionIcon,
@@ -29,7 +30,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
-import { formatLongRange, formatStamp, toDate } from "@/lib/dates";
+import { formatLongRange, toDate } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import {
   CATEGORY_LABELS,
@@ -565,9 +566,13 @@ export function HackathonView({
                 {program.title}
               </p>
               <p className="text-subtle truncate text-[12px]">
-                {target.kind === "platform"
-                  ? `Closes ${formatStamp(target.closesAt)}`
-                  : (program.dateLabel ?? formatLongRange(program.startDate, program.endDate))}
+                {target.kind === "platform" ? (
+                  <>
+                    Closes <LocalTime iso={target.closesAt} />
+                  </>
+                ) : (
+                  (program.dateLabel ?? formatLongRange(program.startDate, program.endDate))
+                )}
               </p>
             </div>
             <RegisterButton

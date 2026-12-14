@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   CalendarDays,
   CheckCircle2,
@@ -9,16 +10,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { WithdrawButton } from "@/components/dashboard/registration-actions";
 import { LiveCountdown } from "@/components/hackathon/live-countdown";
 import { ButtonLink } from "@/components/ui/button";
 import type { DashboardHackathon, ReadyDashboard, ReviewStatus } from "@/lib/api/registrations";
-import { formatLongRange, formatStamp } from "@/lib/dates";
+import { formatLongRange } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
 import { passCode } from "@/lib/pass";
 import { cn } from "@/lib/utils";
 
-type Fact = { label: string; value: string; Icon: LucideIcon; mono?: boolean };
+type Fact = { label: string; value: ReactNode; Icon: LucideIcon; mono?: boolean };
 
 const DOT: Record<ReviewStatus, string> = {
   approved: "bg-success",
@@ -62,34 +64,36 @@ export function StatusCard({
   const nextPhase = data.phases.find((p) => p.endsAt > now);
   const upcoming = nextPhase ? nextPhase.startsAt > now : false;
 
-  const facts = [
-    {
-      label: "Runs from",
-      value: h.dateLabel ?? formatLongRange(h.startDate.toISOString(), h.endDate.toISOString()),
-      Icon: CalendarDays,
-    },
-    { label: "Happening", value: happening(h), Icon: h.mode === "online" ? Globe2 : MapPin },
-    {
-      label: "Team",
-      value:
-        h.participation === "individual"
-          ? "Individual"
-          : reg.team
-            ? `${reg.team.name} · ${reg.team.members.length}/${h.teamMax}`
-            : "No team yet",
-      Icon: Users,
-    },
-    h.mode !== "online" && approved && !ended
-      ? { label: "Entry pass", value: passCode(reg.id), Icon: Ticket, mono: true }
-      : null,
-    reg.checkedInAt
-      ? {
-          label: "Checked in",
-          value: formatStamp(reg.checkedInAt.toISOString()),
-          Icon: CheckCircle2,
-        }
-      : null,
-  ].filter((f): f is Fact => f !== null);
+  const facts = (
+    [
+      {
+        label: "Runs from",
+        value: h.dateLabel ?? formatLongRange(h.startDate.toISOString(), h.endDate.toISOString()),
+        Icon: CalendarDays,
+      },
+      { label: "Happening", value: happening(h), Icon: h.mode === "online" ? Globe2 : MapPin },
+      {
+        label: "Team",
+        value:
+          h.participation === "individual"
+            ? "Individual"
+            : reg.team
+              ? `${reg.team.name} · ${reg.team.members.length}/${h.teamMax}`
+              : "No team yet",
+        Icon: Users,
+      },
+      h.mode !== "online" && approved && !ended
+        ? { label: "Entry pass", value: passCode(reg.id), Icon: Ticket, mono: true }
+        : null,
+      reg.checkedInAt
+        ? {
+            label: "Checked in",
+            value: <LocalTime iso={reg.checkedInAt.toISOString()} />,
+            Icon: CheckCircle2,
+          }
+        : null,
+    ] as (Fact | null)[]
+  ).filter((f): f is Fact => f !== null);
 
   return (
     <div className="space-y-3">

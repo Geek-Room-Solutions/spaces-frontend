@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -15,10 +16,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { siteConfig } from "@/config/site";
 import { mapsUrl } from "@/lib/calendar";
 import { fullAddress, placeLabel } from "@/lib/location";
-import { formatLongRange, formatStamp, toDate, toEndDate } from "@/lib/dates";
+import { formatLongRange, toDate, toEndDate } from "@/lib/dates";
 import {
   getProgramStatus,
   getRegistrationTarget,
@@ -34,7 +36,7 @@ import { EligibilityStatus } from "./eligibility-status";
 import { LiveCountdown } from "./live-countdown";
 import { RegisterButton } from "./register-button";
 
-type Fact = { label: string; value: string; Icon: LucideIcon };
+type Fact = { label: string; value: ReactNode; Icon: LucideIcon };
 
 /** Where the event happens, phrased for a participant. */
 export function happeningLabel(program: Program) {
@@ -85,49 +87,51 @@ export function KeyFacts({
   const registeredCount = counts.submitted > 0 ? counts.registered : registrations;
   const seats = seatsLeft(program);
 
-  const facts = [
-    {
-      label: "Runs from",
-      value: program.dateLabel ?? formatLongRange(program.startDate, program.endDate),
-      Icon: CalendarDays,
-    },
-    { label: "Happening", value: happeningLabel(program), Icon: MapPin },
-    program.mode === "hybrid" && program.onlinePlatform
-      ? { label: "Online rounds on", value: program.onlinePlatform, Icon: Globe2 }
-      : null,
-    target.kind !== "closed" && status !== "ended"
-      ? {
-          label: "Apply by",
-          value: formatStamp(registrationClosesAt(program).toISOString()),
-          Icon: CalendarClock,
-        }
-      : null,
-    {
-      label: "Entry",
-      value: program.teamSize
-        ? program.teamSize.min === program.teamSize.max
-          ? `Teams of ${program.teamSize.max}`
-          : `Teams of ${program.teamSize.min}–${program.teamSize.max}`
-        : "Individual",
-      Icon: Users,
-    },
-    program.prizePool ? { label: "Prize pool", value: program.prizePool, Icon: Trophy } : null,
-    registeredCount !== undefined && registeredCount > 0
-      ? { label: "Registered", value: formatNumber(registeredCount), Icon: UserCheck }
-      : program.participants
+  const facts = (
+    [
+      {
+        label: "Runs from",
+        value: program.dateLabel ?? formatLongRange(program.startDate, program.endDate),
+        Icon: CalendarDays,
+      },
+      { label: "Happening", value: happeningLabel(program), Icon: MapPin },
+      program.mode === "hybrid" && program.onlinePlatform
+        ? { label: "Online rounds on", value: program.onlinePlatform, Icon: Globe2 }
+        : null,
+      target.kind !== "closed" && status !== "ended"
         ? {
-            label: "Builders",
-            value: `${formatNumber(program.participants)}+`,
-            Icon: UserCheck,
+            label: "Apply by",
+            value: <LocalTime iso={registrationClosesAt(program).toISOString()} />,
+            Icon: CalendarClock,
           }
         : null,
-    counts.submitted > 0
-      ? { label: "Projects submitted", value: formatNumber(counts.submitted), Icon: FileCheck2 }
-      : null,
-    seats !== undefined && target.kind === "platform"
-      ? { label: "Seats left", value: formatNumber(seats), Icon: Ticket }
-      : null,
-  ].filter((f): f is Fact => f !== null);
+      {
+        label: "Entry",
+        value: program.teamSize
+          ? program.teamSize.min === program.teamSize.max
+            ? `Teams of ${program.teamSize.max}`
+            : `Teams of ${program.teamSize.min}–${program.teamSize.max}`
+          : "Individual",
+        Icon: Users,
+      },
+      program.prizePool ? { label: "Prize pool", value: program.prizePool, Icon: Trophy } : null,
+      registeredCount !== undefined && registeredCount > 0
+        ? { label: "Registered", value: formatNumber(registeredCount), Icon: UserCheck }
+        : program.participants
+          ? {
+              label: "Builders",
+              value: `${formatNumber(program.participants)}+`,
+              Icon: UserCheck,
+            }
+          : null,
+      counts.submitted > 0
+        ? { label: "Projects submitted", value: formatNumber(counts.submitted), Icon: FileCheck2 }
+        : null,
+      seats !== undefined && target.kind === "platform"
+        ? { label: "Seats left", value: formatNumber(seats), Icon: Ticket }
+        : null,
+    ] as (Fact | null)[]
+  ).filter((f): f is Fact => f !== null);
 
   const notes = [
     program.requireApproval && status !== "ended"

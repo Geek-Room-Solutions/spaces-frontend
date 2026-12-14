@@ -1,8 +1,9 @@
 import { ArrowRight, CalendarPlus, Globe2, MapPin, Swords, Upload } from "lucide-react";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { RichText } from "@/components/shared/rich-text";
 import { Badge } from "@/components/ui/badge";
-import { dayOf, formatStamp, monthOf, toDate, toEndDate } from "@/lib/dates";
+import { dayOf, monthOf, toDate, toEndDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { ProgramStage } from "@/types/program";
 
@@ -103,8 +104,8 @@ export function Schedule({
                   {stage.mode}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  {formatStamp(stage.start)} <ArrowRight className="size-3" />{" "}
-                  {formatStamp(stage.end)}
+                  <LocalTime iso={stage.start} /> <ArrowRight className="size-3" />{" "}
+                  <LocalTime iso={stage.end} />
                 </span>
                 {stage.acceptsSubmissions ? (
                   <span className="text-paper inline-flex items-center gap-1.5 font-medium">

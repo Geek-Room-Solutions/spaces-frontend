@@ -1,8 +1,9 @@
 import { ArrowUpRight, CalendarClock, Link2 } from "lucide-react";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { SectionCard } from "@/components/hackathon/section-card";
 import type { Resource, SideEvent } from "@/lib/api/registrations";
-import { dayOf, formatStamp, monthOf } from "@/lib/dates";
+import { dayOf, monthOf } from "@/lib/dates";
 
 /** The events tab: scheduled sessions with join links, then shared resources. */
 export function SessionsPanel({
@@ -37,7 +38,7 @@ export function SessionsPanel({
                       <span className="text-muted block text-sm">{e.description}</span>
                     ) : null}
                     <span className="text-subtle mt-0.5 block text-[12.5px]">
-                      {formatStamp(start)}
+                      <LocalTime iso={start} />
                     </span>
                   </span>
                   {e.link ? (
