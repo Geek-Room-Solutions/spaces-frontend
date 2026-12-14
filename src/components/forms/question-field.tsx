@@ -42,6 +42,7 @@ export function QuestionField({
 }) {
   const name = `${prefix}${question.id}`;
   const options = question.options ?? [];
+  const sites = question.type === "url" ? options : [];
   const choice = question.type === "radio" || question.type === "multiselect";
   const common = {
     id: name,
@@ -125,7 +126,22 @@ export function QuestionField({
       ) : (
         <input
           type={question.type === "url" ? "url" : question.type === "number" ? "number" : "text"}
-          placeholder={question.type === "url" ? "https://" : undefined}
+          placeholder={
+            question.type === "url"
+              ? sites.length
+                ? `https://${sites[0]}/…`
+                : "https://"
+              : undefined
+          }
+          // A link question's options are its allowed sites; the API checks the same rule.
+          pattern={
+            sites.length
+              ? `https://([a-z0-9\\-]+\\.)*(${sites.map(escapeRe).join("|")})(/.*)?`
+              : undefined
+          }
+          title={
+            sites.length ? `A link on ${sites.join(" or ")}, starting with https://` : undefined
+          }
           maxLength={2000}
           className={cn(fieldClass, "mt-2")}
           {...common}
@@ -135,3 +151,5 @@ export function QuestionField({
     </div>
   );
 }
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
