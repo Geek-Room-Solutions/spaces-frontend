@@ -48,6 +48,9 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* The gradient only paints inside the box; with tight tracking the last glyph overhangs it. */
+  padding-right: 0.1em;
+  margin-right: -0.1em;
 }
 
 .graft-gradient-bg {
