@@ -29,6 +29,8 @@ type PageMetadataInput = {
   eyebrow?: string;
   type?: "website" | "article";
   publishedTime?: string;
+  /** Path of a Markdown version of the page, announced to agents as rel=alternate. */
+  markdown?: string;
 };
 
 /**
@@ -44,6 +46,7 @@ export function pageMetadata({
   eyebrow,
   type = "website",
   publishedTime,
+  markdown,
 }: PageMetadataInput): Metadata {
   const images = [
     image
@@ -54,7 +57,10 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      ...(markdown ? { types: { "text/markdown": markdown } } : {}),
+    },
     openGraph: {
       type,
       siteName: siteConfig.name,

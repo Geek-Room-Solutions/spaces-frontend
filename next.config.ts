@@ -122,6 +122,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // Markdown versions of event pages for AI agents (/hackathons/<slug>.md).
+    return [{ source: "/hackathons/:slug([a-z0-9-]+).md", destination: "/hackathons/:slug/md" }];
+  },
   async redirects() {
     // Past events live on the main site (siteConfig.pastEventsUrl), not on the platform.
     const pastEvents = "https://www.geekroom.co.in/event";

@@ -40,6 +40,10 @@ const siteJsonLd = {
       "@id": `${siteConfig.mainSite}/#organization`,
       name: siteConfig.organization,
       url: siteConfig.mainSite,
+      description:
+        "Geek Room is a builder community of 150K+ developers that runs hackathons, hiring challenges, meetups and campus chapters with partner companies, and hosts events on Spaces.",
+      foundingDate: "2023",
+      foundingLocation: { "@type": "Place", name: "Delhi, India" },
       logo: absoluteUrl("/apple-icon.png"),
       email: siteConfig.email,
       sameAs: [siteConfig.social.linkedin, siteConfig.social.instagram, siteConfig.social.linktree],

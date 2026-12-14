@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { aboutPlainText } from "@/components/hackathon/about-text";
 import { notFound } from "next/navigation";
 
 import { HackathonView } from "@/components/hackathon/hackathon-view";
 import { ViewBeacon } from "@/components/hackathon/view-beacon";
 import { partnerLanding } from "@/components/partner-landing";
 import { getProgramPage } from "@/lib/api/programs";
+import { seoDescription, seoTitle } from "@/lib/program-facts";
 import { pageMetadata } from "@/lib/seo";
 
 type Params = { slug: string };
@@ -23,17 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const program = (await getProgramPage(slug))?.program;
   if (!program) return {};
-  const about = aboutPlainText(program.overview);
-  const description = [program.tagline, about.length > 200 ? `${about.slice(0, 197)}…` : about]
-    .filter(Boolean)
-    // A tagline that already ends in punctuation shouldn't get a second full stop.
-    .map((part, i, all) => (i < all.length - 1 && !/[.!?…]$/.test(part) ? `${part}.` : part))
-    .join(" ");
+  // Title and description carry the facts people search with (kind, format, dates, cost).
   return pageMetadata({
-    title: program.title,
-    description,
+    title: seoTitle(program),
+    description: seoDescription(program),
     path: `/hackathons/${program.slug}`,
     image: program.banner,
+    markdown: `/hackathons/${program.slug}.md`,
   });
 }
 
