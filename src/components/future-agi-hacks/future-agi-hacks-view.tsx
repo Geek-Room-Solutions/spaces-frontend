@@ -48,6 +48,8 @@ import { LoopOrbit } from "./loop-orbit";
 import { MissionNav } from "./mission-nav";
 import { MissionTimeline } from "./mission-timeline";
 import { ProblemGlyph } from "./problem-glyph";
+import { AboutText } from "@/components/hackathon/about-text";
+
 import { ProductStory } from "./product-story";
 import { Starfield } from "./starfield";
 
@@ -171,15 +173,17 @@ export function FutureAgiHacksView({
   ].filter((f): f is { label: string; value: string } => f !== null);
 
   const sections = launchSections.filter((s) =>
-    s.id === "problems"
-      ? program.themes?.length
-      : s.id === "prizes"
-        ? program.prizes?.length
-        : s.id === "schedule"
-          ? program.schedule?.length
-          : s.id === "how"
-            ? true
-            : program.faqs?.length || eligibility.length || program.rules?.length,
+    s.id === "about"
+      ? program.overview?.length
+      : s.id === "problems"
+        ? program.themes?.length
+        : s.id === "prizes"
+          ? program.prizes?.length
+          : s.id === "schedule"
+            ? program.schedule?.length
+            : s.id === "how"
+              ? true
+              : program.faqs?.length || eligibility.length || program.rules?.length,
   );
 
   return (
@@ -392,6 +396,18 @@ export function FutureAgiHacksView({
                 ))}
               </ol>
             ) : null}
+          </Container>
+        </section>
+      ) : null}
+
+      {/* ---------------------------------------------------------------- About */}
+      {program.overview?.length ? (
+        <section id="about" className="pt-16 sm:pt-20">
+          <Container>
+            <Heading index={no()} label="About" title={`About ${program.title}`} />
+            <div className="lp-panel lp-panel-static mt-8 max-w-3xl rounded-[24px] p-6 text-[16px] leading-relaxed text-[#d4d4d8] sm:p-8 [&_p+p]:mt-4 [&_strong]:text-white">
+              <AboutText paragraphs={program.overview} />
+            </div>
           </Container>
         </section>
       ) : null}
