@@ -29,6 +29,7 @@ export const loopStages = [
 
 /** Section shortcuts, styled as mission-control keys. */
 export const launchSections = [
+  { key: "A", id: "about", label: "About" },
   { key: "P", id: "problems", label: "Problem statements" },
   { key: "H", id: "how", label: "How it works" },
   { key: "R", id: "prizes", label: "Prizes" },
