@@ -141,7 +141,7 @@ export function programMarkdown(p: Program, opts: { heading?: "#" | "##" } = {})
         ? `On the organizer's site: ${p.externalUrl ?? ""}`
         : status === "ended"
           ? "Closed"
-          : `Free on Spaces, until ${ist(registrationClosesAt(p).toISOString())}`,
+          : `Free on Spaces${p.registrationOpensAt ? `, opens ${ist(p.registrationOpensAt)}` : ""}, closes ${ist(registrationClosesAt(p).toISOString())}`,
     ],
     ["Participation", teamLabel(p)],
     ["Prize pool", p.prizePool],

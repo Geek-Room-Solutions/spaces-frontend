@@ -81,6 +81,8 @@ export interface Program {
   participation?: "individual" | "team";
   /** ISO timestamp; registrations close at this point (defaults to the end date). */
   registrationDeadline?: string;
+  /** When registrations open, if the organizer set it. */
+  registrationOpensAt?: string;
   requireApproval?: boolean;
   capacity?: number;
   /** Organizer paused new registrations. */
