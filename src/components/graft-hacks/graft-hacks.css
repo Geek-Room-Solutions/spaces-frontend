@@ -1,0 +1,302 @@
+/*
+ * Graft Hacks: Graftcode's brand on top of the site's dark tokens. `.graft` sits on a `.dark`
+ * wrapper, so every shared component inside (buttons, accordions, countdown) picks up the
+ * pink/magenta accent and Graftcode's type (Outfit + Fragment Mono) without changes.
+ */
+.graft.dark {
+  --app-sans: var(--font-outfit);
+  --app-display: var(--font-outfit);
+  --app-mono: var(--font-fragment-mono);
+
+  --gr-ink: #0b090a;
+  --gr-ink-2: #141113;
+  --gr-ink-3: #1d191b;
+  --gr-ink-4: #282226;
+  --gr-paper: #f7f5f6;
+  --gr-muted: rgb(247 245 246 / 0.68);
+  --gr-subtle: rgb(247 245 246 / 0.48);
+  --gr-line: rgb(255 255 255 / 0.08);
+  --gr-line-strong: rgb(255 255 255 / 0.15);
+  --gr-orange: #e30b5a;
+  --gr-orange-deep: #ba1499;
+  --gr-orange-soft: rgb(227 11 90 / 0.14);
+  --gr-teal: #00ffb2;
+  --gr-teal-soft: rgb(0 255 178 / 0.12);
+
+  --graft-pink: #e30b5a;
+  --graft-magenta: #ba1499;
+  --graft-purple: #cb2cea;
+  --graft-green: #00ffb2;
+  --graft-gradient: linear-gradient(18.87deg, #e30b5a 10.75%, #ba1499 78.35%);
+
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+}
+
+.graft ::selection {
+  background: var(--graft-pink);
+  color: #fff;
+}
+
+.graft-mono {
+  font-family: var(--font-fragment-mono), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+
+.graft-gradient-text {
+  background: linear-gradient(100deg, #ff3d7f 0%, var(--graft-pink) 30%, var(--graft-purple) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.graft-gradient-bg {
+  background: var(--graft-gradient);
+}
+
+/* Hairline grid with a soft radial fade, like a blueprint behind the hero. */
+.graft-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(80% 70% at 50% 30%, #000 30%, transparent 85%);
+}
+
+/* A card whose edge lights up in the brand gradient on hover. */
+.graft-card {
+  position: relative;
+  border: 1px solid var(--gr-line);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.01));
+  transition:
+    transform 0.5s var(--ease-spring),
+    border-color 0.4s;
+}
+.graft-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg, var(--graft-pink), var(--graft-purple) 50%, transparent 80%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.graft-card:hover {
+  transform: translateY(-3px);
+}
+.graft-card:hover::before {
+  opacity: 1;
+}
+
+/* Rotating conic edge for the hero's launch panel. */
+.graft-ring {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--gr-ink-2), var(--gr-ink-2)) padding-box,
+    conic-gradient(
+        from var(--graft-angle, 0deg),
+        rgb(255 255 255 / 0.08) 0%,
+        var(--graft-pink) 14%,
+        var(--graft-purple) 24%,
+        rgb(255 255 255 / 0.08) 38%,
+        rgb(255 255 255 / 0.08) 62%,
+        var(--graft-green) 76%,
+        rgb(255 255 255 / 0.08) 88%
+      )
+      border-box;
+  animation: graft-turn 8s linear infinite;
+}
+
+@property --graft-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes graft-turn {
+  to {
+    --graft-angle: 360deg;
+  }
+}
+
+/* Typed headline: the text reveals in steps, then the caret blinks. */
+.graft-typed {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  max-width: 0;
+  animation: graft-type 1.4s steps(20, end) 0.9s forwards;
+}
+@keyframes graft-type {
+  to {
+    max-width: 100%;
+  }
+}
+.graft-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.09em;
+  margin-left: 0.04em;
+  vertical-align: baseline;
+  background: var(--graft-pink);
+  animation: graft-blink 1s steps(1) infinite;
+}
+@keyframes graft-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Live dot that breathes. */
+.graft-pulse {
+  animation: graft-pulse 2.2s var(--ease-out-expo) infinite;
+}
+@keyframes graft-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(0 255 178 / 0.55);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(0 255 178 / 0);
+  }
+}
+
+/* Polyglot orbit: rings turn, labels counter-turn to stay upright, packets travel the spokes. */
+.graft-orbit {
+  animation: graft-spin var(--graft-orbit, 60s) linear infinite;
+}
+.graft-orbit-upright {
+  animation: graft-spin var(--graft-orbit, 60s) linear infinite reverse;
+}
+@keyframes graft-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.graft-packet {
+  offset-rotate: 0deg;
+  animation: graft-travel var(--graft-travel, 3s) var(--ease-out-expo) infinite;
+  animation-delay: var(--graft-delay, 0s);
+}
+@keyframes graft-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.graft-core {
+  animation: graft-core 3.2s ease-in-out infinite;
+}
+@keyframes graft-core {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 18px rgb(227 11 90 / 0.45));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 34px rgb(203 44 234 / 0.6));
+  }
+}
+.graft-ripple {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: graft-ripple 3.6s var(--ease-out-expo) infinite;
+  animation-delay: var(--graft-delay, 0s);
+}
+@keyframes graft-ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Autoplay progress under the active step. */
+@keyframes graft-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Terminal lines appear one after another. */
+.graft-line {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: graft-line 0.45s var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--graft-i, 0) * 0.42s + 0.15s);
+}
+@keyframes graft-line {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Struck-out plumbing in the code comparison. */
+.graft-strike {
+  background-image: linear-gradient(var(--graft-pink), var(--graft-pink));
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 1px;
+  animation: graft-strike 0.5s var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--graft-i, 0) * 0.04s + 0.2s);
+}
+@keyframes graft-strike {
+  to {
+    background-size: 100% 1px;
+  }
+}
+
+/* The timeline's progress rail fills to `--graft-progress`. */
+.graft-rail-fill {
+  transform-origin: left;
+  transform: scaleX(var(--graft-progress, 0));
+  transition: transform 1.6s var(--ease-out-expo);
+}
+@media (max-width: 1023px) {
+  .graft-rail-fill {
+    transform-origin: top;
+    transform: scaleY(var(--graft-progress, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graft-typed {
+    max-width: none;
+    animation: none;
+  }
+  .graft-line,
+  .graft-strike {
+    opacity: 1;
+    transform: none;
+    background-size: 100% 1px;
+    animation: none;
+  }
+  .graft-packet {
+    display: none;
+  }
+}
