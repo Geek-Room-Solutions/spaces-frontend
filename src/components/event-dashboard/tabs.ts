@@ -1,4 +1,11 @@
-import { CalendarClock, GraduationCap, LayoutGrid, ListChecks, Users } from "lucide-react";
+import {
+  CalendarClock,
+  GraduationCap,
+  LayoutGrid,
+  ListChecks,
+  MessagesSquare,
+  Users,
+} from "lucide-react";
 
 import type { DashboardTab } from "@/lib/api/registrations";
 
@@ -10,6 +17,7 @@ export const DASHBOARD_TABS = [
   { id: "submissions", label: "Rounds", Icon: ListChecks },
   { id: "mentors", label: "Mentors", Icon: GraduationCap },
   { id: "events", label: "Events", Icon: CalendarClock },
+  { id: "channels", label: "Channels", Icon: MessagesSquare },
 ] as const satisfies readonly { id: DashboardTab; label: string; Icon: unknown }[];
 
 export function parseDashboardTab(raw: string | undefined): DashboardTab {

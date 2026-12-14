@@ -172,7 +172,7 @@ export async function getMyPrograms() {
 // ---------------------------------------------------------------------------------------------
 // Program dashboard (/dashboard/[slug])
 
-export type DashboardTab = "overview" | "team" | "submissions" | "mentors" | "events";
+export type DashboardTab = "overview" | "team" | "submissions" | "mentors" | "events" | "channels";
 
 export type CertificateSettings = {
   enabled: boolean;
@@ -214,6 +214,8 @@ export type DashboardHackathon = {
   externalUrl: string | null;
   contactEmail: string | null;
   communityUrl: string | null;
+  /** Where participants talk; empty unless the builder is approved. */
+  communityChannels: { label: string; url: string }[];
   organization: { name: string; slug: string };
 };
 

@@ -107,6 +107,7 @@ export type HackathonRow = {
   externalUrl: string | null;
   contactEmail: string | null;
   communityUrl: string | null;
+  communityChannels: { label: string; url: string }[];
   participantsBaseline: number | null;
   views: number;
   content: HackathonContent;
