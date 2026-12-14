@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
-import { formatShortRange, formatStamp } from "@/lib/dates";
+import { formatShortRange } from "@/lib/dates";
 import {
   FORM_STATUS_LABEL,
   RESULT_LABEL,
@@ -163,13 +164,23 @@ function FormRow({ form, slug }: { form: RoundFormView; slug: string }) {
       </ButtonLink>
     ) : null;
   const when =
-    form.status === "upcoming"
-      ? `Opens ${formatStamp(form.windowStart)} IST`
-      : form.state === "open"
-        ? `Closes ${formatStamp(form.windowEnd)} IST`
-        : form.submittedAt
-          ? `Submitted ${formatStamp(form.submittedAt)} IST`
-          : `Closed ${formatStamp(form.windowEnd)} IST`;
+    form.status === "upcoming" ? (
+      <>
+        Opens <LocalTime iso={form.windowStart} />
+      </>
+    ) : form.state === "open" ? (
+      <>
+        Closes <LocalTime iso={form.windowEnd} />
+      </>
+    ) : form.submittedAt ? (
+      <>
+        Submitted <LocalTime iso={form.submittedAt} />
+      </>
+    ) : (
+      <>
+        Closed <LocalTime iso={form.windowEnd} />
+      </>
+    );
   return (
     <li className="border-line bg-ink-2/60 flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3">
       <FileText className="text-subtle size-4 shrink-0" />

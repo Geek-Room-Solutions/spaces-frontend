@@ -1,12 +1,12 @@
 import { CheckCircle2, ShieldAlert, Ticket, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getPass } from "@/lib/api/passes";
-import { formatStamp } from "@/lib/dates";
 import { consolePath } from "@/lib/routes";
 
 import { passCheckInAction } from "./actions";
@@ -80,7 +80,7 @@ export default async function PassPage({ params }: { params: Promise<{ token: st
             <div className="space-y-3">
               <p className="text-success flex items-center justify-center gap-2 text-base font-semibold">
                 <CheckCircle2 className="size-5" /> Checked in{" "}
-                {formatStamp(pass.checkedInAt.toISOString())}
+                <LocalTime iso={pass.checkedInAt.toISOString()} />
               </p>
               <ActionForm
                 action={passCheckInAction}
@@ -137,7 +137,7 @@ export default async function PassPage({ params }: { params: Promise<{ token: st
       {pass.checkedInAt ? (
         <p className="text-success mt-5 flex items-center justify-center gap-2 text-sm font-medium">
           <CheckCircle2 className="size-4" /> Checked in{" "}
-          {formatStamp(pass.checkedInAt.toISOString())}
+          <LocalTime iso={pass.checkedInAt.toISOString()} />
         </p>
       ) : (
         <p className="text-muted mt-5 text-sm">

@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { AnswerList } from "@/components/event-form/answer-list";
 import { RoundFormFill } from "@/components/event-form/round-form-fill";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,6 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getRoundForm, getRoundProgress } from "@/lib/api/forms";
 import { requireSession } from "@/lib/auth";
-import { formatStamp } from "@/lib/dates";
 import { FORM_STATUS_LABEL, formsToDo } from "@/lib/rounds";
 
 export const dynamic = "force-dynamic";
@@ -83,8 +83,8 @@ export default async function RoundFormPage({
           ) : null}
           <p className="text-subtle mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" /> Open {formatStamp(form.windowStart)} →{" "}
-              {formatStamp(form.windowEnd)} IST
+              <Clock className="size-3.5" /> Open <LocalTime iso={form.windowStart} /> →{" "}
+              <LocalTime iso={form.windowEnd} />
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Users className="size-3.5" />
@@ -145,7 +145,7 @@ export default async function RoundFormPage({
             {response ? (
               <p className="text-muted mb-6 flex items-center gap-2 text-[13px]">
                 <Pencil className="size-3.5" /> Editing the response submitted{" "}
-                {formatStamp(response.submittedAt)} IST. Your teammates see the changes too.
+                <LocalTime iso={response.submittedAt} />. Your teammates see the changes too.
               </p>
             ) : null}
             <RoundFormFill
@@ -165,10 +165,13 @@ export default async function RoundFormPage({
               <p className="text-paper flex items-center gap-2 font-semibold tracking-tight">
                 <CheckCircle2 className="text-success size-4" /> Submitted{" "}
                 <span className="text-subtle text-[13px] font-normal">
-                  {formatStamp(response.submittedAt)} IST
-                  {response.updatedAt !== response.submittedAt
-                    ? ` · last changed ${formatStamp(response.updatedAt)} IST`
-                    : ""}
+                  <LocalTime iso={response.submittedAt} />
+                  {response.updatedAt !== response.submittedAt ? (
+                    <>
+                      {" "}
+                      · last changed <LocalTime iso={response.updatedAt} />
+                    </>
+                  ) : null}
                 </span>
               </p>
               {canSubmit ? (
@@ -185,7 +188,7 @@ export default async function RoundFormPage({
             {response.editedAt ? (
               <p className="text-subtle mt-3 flex items-center gap-2 text-[13px]">
                 <Sparkles className="size-3.5" /> The organizers corrected these answers on{" "}
-                {formatStamp(response.editedAt)} IST.
+                <LocalTime iso={response.editedAt} />.
               </p>
             ) : null}
             <AnswerList answers={response.answers} className="mt-5" />

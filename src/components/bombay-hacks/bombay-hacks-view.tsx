@@ -17,6 +17,7 @@ import { Anton, DM_Sans, Kalam, Space_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { LogoMark } from "@/components/brand/logo";
 import { AboutText } from "@/components/hackathon/about-text";
 import { eventJsonLd } from "@/components/hackathon/hackathon-view";
@@ -49,7 +50,7 @@ import {
 } from "@/content/bombay-hacks";
 import { impactStats } from "@/content/stats";
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
-import { formatLongRange, formatStamp } from "@/lib/dates";
+import { formatLongRange } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import { getProgramStatus, getRegistrationTarget } from "@/lib/programs";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -819,11 +820,16 @@ export function BombayHacksView({
               </p>
               <p className="bh-display mt-3 text-[clamp(3.4rem,9vw,7.5rem)]">Chalo, Bombay.</p>
               <p className="mx-auto mt-4 max-w-md text-lg font-medium">
-                {signupsOver
-                  ? "This one's wrapped. Catch the next local."
-                  : target.kind === "platform"
-                    ? `Registrations close ${formatStamp(target.closesAt)}. Free entry, solo or in a team.`
-                    : when}
+                {signupsOver ? (
+                  "This one's wrapped. Catch the next local."
+                ) : target.kind === "platform" ? (
+                  <>
+                    Registrations close <LocalTime iso={target.closesAt} />. Free entry, solo or in
+                    a team.
+                  </>
+                ) : (
+                  when
+                )}
               </p>
               <div className="mt-9 flex justify-center">
                 {signupsOver ? (
@@ -881,7 +887,13 @@ export function BombayHacksView({
             <div className="min-w-0 flex-1">
               <p className="bh-display truncate text-lg text-[#ffd400]">{program.title}</p>
               <p className="truncate text-[12px] text-[#fff8e1]/60">
-                {target.kind === "platform" ? `Closes ${formatStamp(target.closesAt)}` : when}
+                {target.kind === "platform" ? (
+                  <>
+                    Closes <LocalTime iso={target.closesAt} />
+                  </>
+                ) : (
+                  when
+                )}
               </p>
             </div>
             {register(

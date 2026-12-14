@@ -14,6 +14,7 @@ import {
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { LogoMark } from "@/components/brand/logo";
 import { eventJsonLd } from "@/components/hackathon/hackathon-view";
 import { LiveCountdown } from "@/components/hackathon/live-countdown";
@@ -34,7 +35,7 @@ import { RichText } from "@/components/shared/rich-text";
 import { Container } from "@/components/ui/container";
 import { futureAgi, launchSections, loopStages } from "@/content/future-agi-hacks";
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
-import { formatLongRange, formatStamp } from "@/lib/dates";
+import { formatLongRange } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import { getProgramStatus, getRegistrationTarget } from "@/lib/programs";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -140,7 +141,7 @@ export function FutureAgiHacksView({
   const joined = registrations ?? program.registered;
   const global = program.categories.includes("global-hackathon");
   const reach = global ? "Global" : "India";
-  const closes = target.kind === "platform" ? formatStamp(target.closesAt) : null;
+  const closes = target.kind === "platform" ? <LocalTime iso={target.closesAt} /> : null;
   // The pool counts up when it's a plain amount such as "$500" or "₹1,00,000".
   const poolText = program.prizePool ?? program.prizes?.[0]?.value ?? "";
   const poolMatch = /^(\D*)([\d,]+)(\D*)$/.exec(poolText);
@@ -599,7 +600,7 @@ export function FutureAgiHacksView({
             ) : (
               <>
                 <p className="relative mx-auto mt-3 max-w-md text-[16px] text-[#a1a1aa]">
-                  {closes ? `Registrations close ${closes}. ` : ""}Free, solo or in a team.
+                  {closes ? <>Registrations close {closes}. </> : ""}Free, solo or in a team.
                 </p>
                 <div className="relative mt-7 flex justify-center">
                   {register("lg", cn(primary, "px-9"))}
@@ -618,7 +619,7 @@ export function FutureAgiHacksView({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">{program.title}</p>
               <p className="truncate text-[12px] text-[#71717a]">
-                {closes ? `Closes ${closes}` : when}
+                {closes ? <>Closes {closes}</> : when}
               </p>
             </div>
             {register("sm", "lp-violet-bg w-auto shrink-0")}

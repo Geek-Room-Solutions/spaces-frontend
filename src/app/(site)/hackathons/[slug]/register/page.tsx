@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { SwitchAccount } from "@/components/auth/switch-account";
 import { VerifyEmailNotice } from "@/components/auth/verify-email-notice";
 import { RegistrationForm } from "@/components/registration/registration-form";
@@ -12,7 +13,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getRegistrationForm } from "@/lib/api/registrations";
 import { getSession, requireSession } from "@/lib/auth";
-import { formatLongRange, formatStamp } from "@/lib/dates";
+import { formatLongRange } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import {
   CLOSED_LABEL,
@@ -164,7 +165,11 @@ export default async function RegisterPage({
             <SwitchAccount redirectTo={here} />
           </p>
           <p className="text-subtle">
-            {target.kind === "platform" ? `Closes ${formatStamp(target.closesAt)}` : null}
+            {target.kind === "platform" ? (
+              <>
+                Closes <LocalTime iso={target.closesAt} />
+              </>
+            ) : null}
             {seats !== undefined ? ` · ${formatNumber(seats)} seats left` : null}
           </p>
         </div>

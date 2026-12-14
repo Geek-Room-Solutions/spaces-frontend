@@ -1,10 +1,11 @@
 import { ArrowRight, ArrowUpRight, Award, Pin, Trophy, Upload } from "lucide-react";
 import Link from "next/link";
 
+import { LocalTime } from "@/components/ui/local-time";
 import { SectionCard } from "@/components/hackathon/section-card";
 import { Badge } from "@/components/ui/badge";
 import type { ReadyDashboard } from "@/lib/api/registrations";
-import { dayOf, formatStamp, monthOf } from "@/lib/dates";
+import { dayOf, monthOf } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /** The overview tab: wins and certificate first, then announcements and the round timeline. */
@@ -73,7 +74,7 @@ export function OverviewPanel({ data, now }: { data: ReadyDashboard; now: Date }
                       <Pin className="size-3" /> Pinned ·
                     </span>
                   ) : null}
-                  {formatStamp(a.createdAt.toISOString())}
+                  <LocalTime iso={a.createdAt.toISOString()} />
                 </p>
                 <p className="text-paper mt-1.5 font-semibold tracking-tight">{a.title}</p>
                 <p className="text-muted mt-1.5 text-sm leading-relaxed whitespace-pre-line">
@@ -149,8 +150,8 @@ function Timeline({ phases, now }: { phases: ReadyDashboard["phases"]; now: Date
               </div>
               <p className="text-subtle mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
                 <span className="inline-flex items-center gap-1.5">
-                  {formatStamp(start)} <ArrowRight className="size-3" />{" "}
-                  {formatStamp(p.endsAt.toISOString())}
+                  <LocalTime iso={start} /> <ArrowRight className="size-3" />{" "}
+                  <LocalTime iso={p.endsAt.toISOString()} />
                 </span>
                 {p.acceptsSubmissions ? (
                   <span className="text-paper inline-flex items-center gap-1.5 font-medium">

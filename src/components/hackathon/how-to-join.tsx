@@ -9,7 +9,7 @@ type Step = { title: string; body: string; Icon: LucideIcon };
 /** The participant journey for this event, built only from what the organizer configured. */
 export function joinSteps(program: Program): Step[] {
   const target = getRegistrationTarget(program);
-  const deadline = formatStamp(registrationClosesAt(program).toISOString());
+  const deadline = `${formatStamp(registrationClosesAt(program).toISOString())} IST`;
   const submitPhase = program.schedule?.find((s) => s.acceptsSubmissions);
 
   const steps: (Step | null)[] = [
@@ -46,7 +46,7 @@ export function joinSteps(program: Program): Step[] {
           title: "Submit each round",
           body: `Your dashboard shows the round you're in and the forms to fill, starting with “${submitPhase.title}” (until ${formatStamp(
             toEndDate(submitPhase.end).toISOString(),
-          )}). Organizers select who moves on.`,
+          )} IST). Organizers select who moves on.`,
           Icon: Rocket,
         }
       : {
