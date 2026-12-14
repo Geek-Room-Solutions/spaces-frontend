@@ -27,7 +27,7 @@ import {
   registrationClosesAt,
   seatsLeft,
   programCounts,
-  upcomingLabel,
+  eventBadge,
 } from "@/lib/programs";
 import { cn, formatNumber } from "@/lib/utils";
 import type { Program } from "@/types/program";
@@ -171,11 +171,7 @@ export function KeyFacts({
           )}
         />
         <span className="text-muted">
-          {status === "live"
-            ? "Live now"
-            : status === "upcoming"
-              ? upcomingLabel(program)
-              : "Ended"}
+          {eventBadge(program).label}
           {" · "}
           {placeLabel(program)}
         </span>

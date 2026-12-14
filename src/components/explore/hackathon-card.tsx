@@ -1,5 +1,6 @@
 import { ArrowUpRight, CalendarDays, Check, MapPin, Trophy, Users } from "lucide-react";
 import Image from "next/image";
+import { StatusPill } from "@/components/explore/status-pill";
 import { BannerImage } from "@/components/ui/banner-image";
 import Link from "next/link";
 
@@ -8,7 +9,7 @@ import { closesIn, formatShortRange } from "@/lib/dates";
 import {
   CATEGORY_LABELS,
   CLOSED_LABEL,
-  getProgramStatus,
+  eventBadge,
   getRegistrationTarget,
   programCounts,
   seatsLeft,
@@ -34,7 +35,6 @@ export function HackathonCard({
   priority?: boolean;
   now?: Date;
 }) {
-  const status = getProgramStatus(p, now);
   const target = getRegistrationTarget(p, now);
   const seats = seatsLeft(p);
   const { registered, submitted } = programCounts(p);
@@ -71,15 +71,7 @@ export function HackathonCard({
           <span className="truncate rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-md">
             {p.categories.map((c) => CATEGORY_LABELS[c]).join(" · ")}
           </span>
-          {status === "live" ? (
-            <span className="bg-orange inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-white">
-              <span className="size-1.5 animate-pulse rounded-full bg-white" /> Live
-            </span>
-          ) : (
-            <span className="shrink-0 rounded-full bg-white/85 px-2.5 py-1 text-[11.5px] font-semibold text-black backdrop-blur-md">
-              Upcoming
-            </span>
-          )}
+          <StatusPill badge={eventBadge(p, now)} />
         </div>
         {p.logo ? (
           <span className="absolute bottom-3 left-3 size-11 overflow-hidden rounded-2xl border border-white/20 bg-black/50 backdrop-blur-md">

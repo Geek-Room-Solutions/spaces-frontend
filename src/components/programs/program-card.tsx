@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { StatusPill } from "@/components/explore/status-pill";
 import { BannerImage } from "@/components/ui/banner-image";
 import Link from "next/link";
 
@@ -6,7 +7,7 @@ import { formatShortRange, yearOf } from "@/lib/dates";
 import { placeLabel } from "@/lib/location";
 import {
   CATEGORY_LABELS,
-  CLOSED_LABEL,
+  eventBadge,
   getProgramStatus,
   getRegistrationTarget,
 } from "@/lib/programs";
@@ -48,19 +49,7 @@ export function ProgramCard({
           <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-md">
             {program.categories.map((c) => CATEGORY_LABELS[c]).join(" · ")}
           </span>
-          {closed && target.kind === "closed" ? (
-            <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
-              {CLOSED_LABEL[target.reason]}
-            </span>
-          ) : status === "live" ? (
-            <span className="bg-orange inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-white">
-              <span className="size-1.5 animate-pulse rounded-full bg-white" /> Live
-            </span>
-          ) : status === "upcoming" ? (
-            <span className="rounded-full bg-white/85 px-2.5 py-1 text-[11.5px] font-semibold text-black backdrop-blur-md">
-              Upcoming
-            </span>
-          ) : null}
+          {ended ? null : <StatusPill badge={eventBadge(program)} />}
         </div>
       </div>
 

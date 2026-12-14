@@ -38,7 +38,7 @@ import {
   getProgramStatus,
   getRegistrationTarget,
   programCounts,
-  upcomingLabel,
+  eventBadge,
 } from "@/lib/programs";
 import { publicRoundResults } from "@/content/round-results";
 import { cn, formatNumber } from "@/lib/utils";
@@ -269,15 +269,24 @@ export function HackathonView({
             <ProgramMark program={program} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                {status === "live" ? (
-                  <Badge tone="orange">
-                    <span className="bg-orange size-1.5 animate-pulse rounded-full" /> Live now
-                  </Badge>
-                ) : status === "ended" ? (
-                  <Badge>Wrapped</Badge>
-                ) : (
-                  <Badge tone="teal">{upcomingLabel(program)}</Badge>
-                )}
+                {(() => {
+                  const badge = eventBadge(program);
+                  return badge.tone === "live" || badge.tone === "open" ? (
+                    <Badge tone={badge.tone === "live" ? "orange" : "teal"}>
+                      <span
+                        className={cn(
+                          "size-1.5 animate-pulse rounded-full",
+                          badge.tone === "live" ? "bg-orange" : "bg-teal",
+                        )}
+                      />{" "}
+                      {badge.label}
+                    </Badge>
+                  ) : (
+                    <Badge tone={badge.tone === "upcoming" ? "teal" : undefined}>
+                      {badge.label}
+                    </Badge>
+                  );
+                })()}
                 {program.categories.map((c) => (
                   <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
                 ))}

@@ -83,14 +83,34 @@ export function registrationClosesAt(program: Program) {
     : toEndDate(program.endDate);
 }
 
-/** The badge for an event that hasn't started: "Registrations open" while builders can sign up. */
-export function upcomingLabel(program: Program, now = new Date()) {
-  const opened = !program.registrationOpensAt || now >= new Date(program.registrationOpensAt);
-  return opened &&
-    getRegistrationTarget(program, now).kind === "platform" &&
-    now < registrationClosesAt(program)
-    ? "Registrations open"
-    : "Upcoming";
+export type EventBadge = {
+  label: string;
+  /** open: registrations open; live: running; upcoming; closed: not running, no sign-ups; ended. */
+  tone: "open" | "live" | "upcoming" | "closed" | "ended";
+};
+
+/**
+ * The status badge on every card and event page: whether builders can sign up first, then
+ * whether the event is running. "Registrations open", "Upcoming" (not open yet), "Registrations
+ * closed" (or full / paused), "Ongoing · Registrations closed", "Live" (registers elsewhere),
+ * "Ended".
+ */
+export function eventBadge(program: Program, now = new Date()): EventBadge {
+  const status = getProgramStatus(program, now);
+  if (status === "ended") return { label: "Ended", tone: "ended" };
+  const target = getRegistrationTarget(program, now);
+  const opensLater = program.registrationOpensAt && now < new Date(program.registrationOpensAt);
+  if (target.kind === "platform" && !opensLater && now < registrationClosesAt(program))
+    return { label: "Registrations open", tone: "open" };
+  if (target.kind === "closed") {
+    const why = target.reason === "ended" ? "Registrations closed" : CLOSED_LABEL[target.reason];
+    return status === "live"
+      ? { label: `Ongoing · ${why}`, tone: "live" }
+      : { label: why, tone: "closed" };
+  }
+  return status === "live"
+    ? { label: "Live", tone: "live" }
+    : { label: "Upcoming", tone: "upcoming" };
 }
 
 /** Seats left under the organizer's cap, or undefined when there is no cap. */
