@@ -87,6 +87,15 @@ const TEAM_OPTIONS: { value: TeamMode; label: string; hint: string; Icon: typeof
   { value: "join", label: "Join a team", hint: "Use your teammate's code", Icon: Users },
 ];
 
+/** Marks a detail the API requires, like a required custom question. */
+function Required() {
+  return (
+    <span aria-hidden="true" className="text-orange">
+      *
+    </span>
+  );
+}
+
 export function RegistrationForm({
   programSlug,
   programTitle,
@@ -293,12 +302,13 @@ export function RegistrationForm({
             </div>
             <div>
               <label className={labelClass} htmlFor="role">
-                I am a
+                I am a <Required />
               </label>
               <GlassSelect
                 className="mt-2"
                 id="role"
                 name="role"
+                required
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 aria-invalid={invalid(errors?.role)}
@@ -322,11 +332,17 @@ export function RegistrationForm({
             </div>
             <div>
               <label className={labelClass} htmlFor="organisation">
-                {role === "student" ? "College / University" : "College / Company"}
+                {role === "student"
+                  ? "College / University"
+                  : role === "professional"
+                    ? "Company"
+                    : "College / Company"}{" "}
+                <Required />
               </label>
               <input
                 id="organisation"
                 name="organisation"
+                required
                 defaultValue={draftFields.organisation ?? user.organisation ?? ""}
                 autoComplete="organization"
                 aria-invalid={invalid(errors?.organisation)}
@@ -336,12 +352,13 @@ export function RegistrationForm({
             </div>
             <div>
               <label className={labelClass} htmlFor="country">
-                Country you&apos;re based in
+                Country you&apos;re based in <Required />
               </label>
               <GlassSelect
                 className="mt-2"
                 id="country"
                 name="country"
+                required
                 searchable
                 defaultValue={draftFields.country ?? user.country ?? ""}
                 aria-invalid={invalid(errors?.country)}
@@ -358,12 +375,13 @@ export function RegistrationForm({
             {role === "student" ? (
               <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
                 <label className={labelClass} htmlFor="graduationYear">
-                  Year you graduate
+                  Year you graduate <Required />
                 </label>
                 <GlassSelect
                   className="mt-2"
                   id="graduationYear"
                   name="graduationYear"
+                  required
                   defaultValue={draftFields.graduationYear ?? user.graduationYear ?? ""}
                   aria-invalid={invalid(errors?.graduationYear)}
                 >
@@ -381,11 +399,12 @@ export function RegistrationForm({
               <>
                 <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
                   <label className={labelClass} htmlFor="jobTitle">
-                    Designation
+                    Designation <Required />
                   </label>
                   <input
                     id="jobTitle"
                     name="jobTitle"
+                    required
                     defaultValue={draftFields.jobTitle ?? user.jobTitle ?? ""}
                     maxLength={80}
                     autoComplete="organization-title"
@@ -397,11 +416,12 @@ export function RegistrationForm({
                 </div>
                 <div className="animate-[fade-up_0.4s_var(--ease-out-expo)_both]">
                   <label className={labelClass} htmlFor="experienceYears">
-                    Years of experience
+                    Years of experience <Required />
                   </label>
                   <input
                     id="experienceYears"
                     name="experienceYears"
+                    required
                     type="number"
                     inputMode="numeric"
                     min={0}
@@ -418,12 +438,13 @@ export function RegistrationForm({
             ) : null}
             <div>
               <label className={labelClass} htmlFor="gender">
-                Gender
+                Gender <Required />
               </label>
               <GlassSelect
                 className="mt-2"
                 id="gender"
                 name="gender"
+                required
                 defaultValue={draftFields.gender ?? user.gender ?? ""}
                 aria-invalid={invalid(errors?.gender)}
               >
@@ -440,11 +461,12 @@ export function RegistrationForm({
             </div>
             <div>
               <label className={labelClass} htmlFor="phone">
-                Phone <Note>for event-day updates</Note>
+                Phone <Required /> <Note>for event-day updates</Note>
               </label>
               <input
                 id="phone"
                 name="phone"
+                required
                 type="tel"
                 autoComplete="tel"
                 defaultValue={draftFields.phone ?? user.phone ?? ""}
