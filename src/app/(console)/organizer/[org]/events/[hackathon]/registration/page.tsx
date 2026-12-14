@@ -309,12 +309,29 @@ export default async function RegistrationPage({
       <Panel title="Rules">
         <ActionForm action={saveRegistrationSettingsAction} hidden={hid} className="space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field label="Registrations close (IST)" htmlFor="registrationDeadline" required>
+            <Field
+              label="Registrations open (IST)"
+              htmlFor="registrationOpensAt"
+              hint="Optional. Shown on the event page; registration itself isn't blocked before it."
+            >
+              <Input
+                id="registrationOpensAt"
+                name="registrationOpensAt"
+                type="datetime-local"
+                max={toLocalInput(h.endDate)}
+                defaultValue={h.registrationOpensAt ? toLocalInput(h.registrationOpensAt) : ""}
+              />
+            </Field>
+            <Field
+              label="Registrations close (IST)"
+              htmlFor="registrationDeadline"
+              hint="Can be before the event starts, e.g. sign-ups close a week before an in-person day."
+              required
+            >
               <Input
                 id="registrationDeadline"
                 name="registrationDeadline"
                 type="datetime-local"
-                min={toLocalInput(h.startDate)}
                 max={toLocalInput(h.endDate)}
                 defaultValue={toLocalInput(closesAt)}
               />
@@ -322,7 +339,7 @@ export default async function RegistrationPage({
             <DateCheck
               deadline="registrationDeadline"
               within={{ start: h.startDate.toISOString(), end: h.endDate.toISOString() }}
-              className="sm:col-span-2 sm:row-start-2"
+              className="sm:col-span-2"
             />
             <Field label="Seat limit" htmlFor="capacity" hint="Empty = unlimited">
               <Input

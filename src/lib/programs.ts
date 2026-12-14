@@ -83,6 +83,16 @@ export function registrationClosesAt(program: Program) {
     : toEndDate(program.endDate);
 }
 
+/** The badge for an event that hasn't started: "Registrations open" while builders can sign up. */
+export function upcomingLabel(program: Program, now = new Date()) {
+  const opened = !program.registrationOpensAt || now >= new Date(program.registrationOpensAt);
+  return opened &&
+    getRegistrationTarget(program, now).kind === "platform" &&
+    now < registrationClosesAt(program)
+    ? "Registrations open"
+    : "Upcoming";
+}
+
 /** Seats left under the organizer's cap, or undefined when there is no cap. */
 export function seatsLeft(program: Program) {
   if (!program.capacity) return undefined;

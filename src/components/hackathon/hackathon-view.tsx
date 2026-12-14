@@ -38,6 +38,7 @@ import {
   getProgramStatus,
   getRegistrationTarget,
   programCounts,
+  upcomingLabel,
 } from "@/lib/programs";
 import { publicRoundResults } from "@/content/round-results";
 import { cn, formatNumber } from "@/lib/utils";
@@ -108,6 +109,7 @@ export function eventJsonLd(program: Program) {
           ? "https://schema.org/SoldOut"
           : "https://schema.org/InStock",
       url,
+      ...(program.registrationOpensAt ? { validFrom: program.registrationOpensAt } : {}),
       ...(program.registrationDeadline ? { validThrough: program.registrationDeadline } : {}),
     },
     organizer: {
@@ -274,7 +276,7 @@ export function HackathonView({
                 ) : status === "ended" ? (
                   <Badge>Wrapped</Badge>
                 ) : (
-                  <Badge tone="teal">Upcoming</Badge>
+                  <Badge tone="teal">{upcomingLabel(program)}</Badge>
                 )}
                 {program.categories.map((c) => (
                   <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>

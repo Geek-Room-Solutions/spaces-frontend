@@ -37,7 +37,7 @@ import { futureAgi, launchSections, loopStages } from "@/content/future-agi-hack
 import type { PublicPerson, PublicWinner } from "@/lib/api/programs";
 import { formatLongRange } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
-import { getProgramStatus, getRegistrationTarget } from "@/lib/programs";
+import { getProgramStatus, getRegistrationTarget, upcomingLabel } from "@/lib/programs";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import type { Program, ProgramPrize } from "@/types/program";
@@ -237,7 +237,11 @@ export function FutureAgiHacksView({
                       status === "ended" ? "bg-[#52525b]" : "lp-blip bg-[#22c55e]",
                     )}
                   />
-                  {status === "live" ? "Live now" : status === "ended" ? "Wrapped" : "Upcoming"}
+                  {status === "live"
+                    ? "Live now"
+                    : status === "ended"
+                      ? "Wrapped"
+                      : upcomingLabel(program)}
                 </span>
                 <span className="text-[#3f3f46]">{"//"}</span>
                 <span>{global ? "Online · Global" : "Online · India"}</span>

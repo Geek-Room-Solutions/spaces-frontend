@@ -83,6 +83,8 @@ export type HackathonRow = {
   endDate: Date;
   dateLabel: string | null;
   registrationDeadline: Date | null;
+  /** When registrations open (informational; shown on the event page). */
+  registrationOpensAt: Date | null;
   participation: "individual" | "team";
   /** How builders take part: registering, or one response to the entry form. */
   teamMin: number;

@@ -162,7 +162,10 @@ export default async function BasicsPage({
           <AudienceFields defaults={{ audience: h.audience, audienceCountry: h.audienceCountry }} />
         </Panel>
 
-        <Panel title="When it runs" description="Times are India Standard Time.">
+        <Panel
+          title="When it runs"
+          description="When the event itself happens (first round to finale), in India Standard Time. Registration dates are set in Registration; search engines and AI answers read these as the event dates."
+        >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Starts" htmlFor="startDate" required>
               <Input

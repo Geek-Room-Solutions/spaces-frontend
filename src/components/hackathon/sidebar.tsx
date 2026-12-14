@@ -27,6 +27,7 @@ import {
   registrationClosesAt,
   seatsLeft,
   programCounts,
+  upcomingLabel,
 } from "@/lib/programs";
 import { cn, formatNumber } from "@/lib/utils";
 import type { Program } from "@/types/program";
@@ -98,6 +99,13 @@ export function KeyFacts({
       program.mode === "hybrid" && program.onlinePlatform
         ? { label: "Online rounds on", value: program.onlinePlatform, Icon: Globe2 }
         : null,
+      program.registrationOpensAt && new Date(program.registrationOpensAt) > new Date()
+        ? {
+            label: "Registrations open",
+            value: <LocalTime iso={program.registrationOpensAt} />,
+            Icon: CalendarClock,
+          }
+        : null,
       target.kind !== "closed" && status !== "ended"
         ? {
             label: "Apply by",
@@ -163,7 +171,11 @@ export function KeyFacts({
           )}
         />
         <span className="text-muted">
-          {status === "live" ? "Live now" : status === "upcoming" ? "Upcoming" : "Ended"}
+          {status === "live"
+            ? "Live now"
+            : status === "upcoming"
+              ? upcomingLabel(program)
+              : "Ended"}
           {" · "}
           {placeLabel(program)}
         </span>
