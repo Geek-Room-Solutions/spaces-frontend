@@ -26,7 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const about = aboutPlainText(program.overview);
   const description = [program.tagline, about.length > 200 ? `${about.slice(0, 197)}…` : about]
     .filter(Boolean)
-    .join(". ");
+    // A tagline that already ends in punctuation shouldn't get a second full stop.
+    .map((part, i, all) => (i < all.length - 1 && !/[.!?…]$/.test(part) ? `${part}.` : part))
+    .join(" ");
   return pageMetadata({
     title: program.title,
     description,
