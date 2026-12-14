@@ -8,6 +8,7 @@ import { MentorsPanel } from "@/components/event-dashboard/mentors-panel";
 import { OverviewPanel } from "@/components/event-dashboard/overview-panel";
 import { PanelNotice } from "@/components/event-dashboard/panel-notice";
 import { SessionsPanel } from "@/components/event-dashboard/sessions-panel";
+import { ChannelsPanel } from "@/components/event-dashboard/channels-panel";
 import { CurrentRoundCard } from "@/components/event-dashboard/current-round-card";
 import { ResultsOnlyDashboard } from "@/components/event-dashboard/results-only-dashboard";
 import { RoundResultCard } from "@/components/event-dashboard/round-result-card";
@@ -146,15 +147,19 @@ export default async function EventDashboardPage({
                 </div>
               ) : null}
 
-              {(tab === "mentors" || tab === "events") && !approved ? (
+              {(tab === "mentors" || tab === "events" || tab === "channels") && !approved ? (
                 <PanelNotice Icon={Lock} title="Opens once you're approved">
                   {data.registration.review === "rejected"
-                    ? "Mentors, sessions and resources are for approved participants."
-                    : "Mentors, sessions and resources open up once the organisers approve your registration."}
+                    ? "Mentors, sessions, resources and channels are for approved participants."
+                    : "Mentors, sessions, resources and channels open up once the organisers approve your registration."}
                 </PanelNotice>
               ) : null}
 
               {tab === "mentors" && approved ? <MentorsPanel mentors={data.mentors} /> : null}
+
+              {tab === "channels" && approved ? (
+                <ChannelsPanel channels={h.communityChannels ?? []} />
+              ) : null}
 
               {tab === "events" && approved ? (
                 <SessionsPanel events={data.events} resources={data.resources} />

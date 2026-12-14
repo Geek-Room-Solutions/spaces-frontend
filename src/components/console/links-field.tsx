@@ -7,7 +7,6 @@ import { Input } from "@/components/console/ui";
 
 export type LinkItem = { label: string; url: string };
 
-const MAX = 6;
 const blank = (): LinkItem => ({ label: "", url: "" });
 
 /**
@@ -18,10 +17,15 @@ export function LinksField({
   name = "links",
   defaultValue = [],
   labelPlaceholder = "Problem statement doc",
+  max = 6,
+  note = "links per track",
 }: {
   name?: string;
   defaultValue?: LinkItem[];
   labelPlaceholder?: string;
+  max?: number;
+  /** "Up to {max} …" */
+  note?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<LinkItem[]>(defaultValue.length ? defaultValue : []);
@@ -79,7 +83,7 @@ export function LinksField({
           </button>
         </div>
       ))}
-      {rows.length < MAX ? (
+      {rows.length < max ? (
         <button
           type="button"
           onClick={() => setRows((r) => [...r, blank()])}
@@ -88,7 +92,9 @@ export function LinksField({
           <Plus className="size-3.5" /> Add link
         </button>
       ) : (
-        <p className="text-subtle text-xs">Up to {MAX} links per track.</p>
+        <p className="text-subtle text-xs">
+          Up to {max} {note}.
+        </p>
       )}
     </div>
   );

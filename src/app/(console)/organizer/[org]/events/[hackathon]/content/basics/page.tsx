@@ -1,3 +1,4 @@
+import { LinksField } from "@/components/console/links-field";
 import { ConsoleHeader, Field, Input, Panel, Select } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { siteConfig } from "@/config/site";
@@ -220,16 +221,16 @@ export default async function BasicsPage({
               />
             </Field>
             <Field
-              label="Participant community"
-              htmlFor="communityUrl"
-              hint="WhatsApp, Discord or Telegram invite. Only registered participants see it, on their dashboard."
+              label="Communication channels"
+              hint="WhatsApp, Discord, Telegram or Slack invites. Approved participants see them in the Channels tab of their dashboard; the first one is also used in community emails."
+              className="sm:col-span-2"
             >
-              <Input
-                id="communityUrl"
-                name="communityUrl"
-                type="url"
-                placeholder="https://chat.whatsapp.com/…"
-                defaultValue={h.communityUrl ?? ""}
+              <LinksField
+                name="communityChannels"
+                defaultValue={h.communityChannels ?? []}
+                labelPlaceholder="WhatsApp group"
+                max={8}
+                note="channels"
               />
             </Field>
             <Field
