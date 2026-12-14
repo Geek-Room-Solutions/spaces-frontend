@@ -587,22 +587,7 @@ export function RegistrationForm({
         ) : null}
 
         <Step n={next()} title="Confirm">
-          <label className={labelClass} htmlFor="motivation">
-            What do you want to build? <Note>a sentence or two</Note>
-          </label>
-          <textarea
-            id="motivation"
-            name="motivation"
-            defaultValue={draftFields.motivation ?? ""}
-            rows={4}
-            minLength={10}
-            maxLength={600}
-            aria-invalid={invalid(errors?.motivation)}
-            className={cn(input, "resize-y")}
-          />
-          <FieldError errors={errors?.motivation} />
-
-          <label className="bg-ink-3/50 text-muted mt-6 flex cursor-pointer items-start gap-3 rounded-2xl p-4 text-sm leading-relaxed">
+          <label className="bg-ink-3/50 text-muted flex cursor-pointer items-start gap-3 rounded-2xl p-4 text-sm leading-relaxed">
             <input
               type="checkbox"
               name="acceptRules"
