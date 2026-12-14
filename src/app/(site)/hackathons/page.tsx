@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Compass, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { JsonLd } from "@/components/shared/json-ld";
 import { ExploreToolbar } from "@/components/explore/explore-toolbar";
 import { HackathonCard } from "@/components/explore/hackathon-card";
 import { SegmentCount, segmentItem, segmentTrack } from "@/components/explore/segmented";
@@ -19,9 +20,10 @@ import {
   matchesStatus,
   parseExploreFilters,
 } from "@/lib/explore";
+import { getProgramStatus } from "@/lib/programs";
 import { cn } from "@/lib/utils";
 import { getProgramListing } from "@/lib/api/programs";
-import { pageMetadata } from "@/lib/seo";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Live and upcoming events",
@@ -60,8 +62,23 @@ export default async function HackathonsPage({
     q: "",
   });
 
+  // The events on this page, so search and answer engines see what's on Spaces.
+  const listJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Live and upcoming events on Spaces",
+    itemListElement: all
+      .filter((p) => getProgramStatus(p, now) !== "ended")
+      .map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: absoluteUrl(`/hackathons/${p.slug}`),
+        name: p.title,
+      })),
+  };
   return (
     <section className="pt-36 pb-16 sm:pt-44">
+      <JsonLd data={listJsonLd} />
       <Container>
         <SectionHeading
           as="h1"

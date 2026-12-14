@@ -55,14 +55,3 @@ export function AboutText({ paragraphs }: { paragraphs: string[] }) {
     </>
   );
 }
-
-/** About text as plain words, for meta descriptions. */
-export function aboutPlainText(paragraphs: string[]) {
-  return paragraphs
-    .join(" ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-}

@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/config/site";
 import { posts } from "@/content/blog";
-import { getSitemapPrograms } from "@/lib/api/programs";
+import { getPublishedPrograms, getSitemapPrograms } from "@/lib/api/programs";
+import { absoluteUrl } from "@/lib/seo";
 
 type Entry = MetadataRoute.Sitemap[number];
 
@@ -28,7 +29,8 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
-  const programs = await getSitemapPrograms();
+  const [programs, published] = await Promise.all([getSitemapPrograms(), getPublishedPrograms()]);
+  const banners = new Map(published.map((p) => [p.slug, p.banner]));
 
   return [
     ...STATIC_ROUTES.map(({ path, priority, changeFrequency }) => ({
@@ -41,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.updatedAt,
       changeFrequency: "daily" as const,
       priority: 0.8,
+      ...(banners.get(p.slug) ? { images: [absoluteUrl(banners.get(p.slug)!)] } : {}),
     })),
     ...posts.map((p) => ({
       url: `${base}/blog/${p.slug}`,

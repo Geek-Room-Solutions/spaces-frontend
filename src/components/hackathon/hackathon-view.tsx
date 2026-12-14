@@ -30,6 +30,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
+import { isFree, plain, summary } from "@/lib/program-facts";
 import { formatLongRange, toDate } from "@/lib/dates";
 import { eligibilityRules } from "@/lib/eligibility";
 import {
@@ -62,11 +63,14 @@ import { Sponsors } from "./sponsors";
 
 export function eventJsonLd(program: Program) {
   const online = program.mode === "online";
-  return {
-    "@context": "https://schema.org",
+  const url = absoluteUrl(`/hackathons/${program.slug}`);
+  const free = isFree(program);
+  const event = {
     "@type": "Event",
+    "@id": `${url}#event`,
     name: program.title,
-    description: program.tagline,
+    // What the event is (Google: describe the event, not the site; no dates or place here).
+    description: [plain(program.tagline), summary(program)].filter(Boolean).join(" "),
     startDate: toDate(program.startDate).toISOString(),
     endDate: toDate(program.endDate).toISOString(),
     eventStatus: "https://schema.org/EventScheduled",
@@ -76,7 +80,7 @@ export function eventJsonLd(program: Program) {
         ? "https://schema.org/MixedEventAttendanceMode"
         : "https://schema.org/OfflineEventAttendanceMode",
     location: online
-      ? { "@type": "VirtualLocation", url: `${siteConfig.url}/hackathons/${program.slug}` }
+      ? { "@type": "VirtualLocation", url }
       : {
           "@type": "Place",
           name: program.venue && program.venue !== "Online" ? program.venue : placeLabel(program),
@@ -90,8 +94,10 @@ export function eventJsonLd(program: Program) {
               : {}),
           },
         },
-    url: absoluteUrl(`/hackathons/${program.slug}`),
+    url,
     image: [absoluteUrl(program.banner)],
+    inLanguage: "en",
+    ...(free ? { isAccessibleForFree: true } : {}),
     // Registration is free; Google needs offers to show the "Register" event panel.
     offers: {
       "@type": "Offer",
@@ -101,11 +107,39 @@ export function eventJsonLd(program: Program) {
         getProgramStatus(program) === "ended"
           ? "https://schema.org/SoldOut"
           : "https://schema.org/InStock",
-      url: absoluteUrl(`/hackathons/${program.slug}`),
+      url,
       ...(program.registrationDeadline ? { validThrough: program.registrationDeadline } : {}),
     },
-    organizer: { "@type": "Organization", name: program.organizer, url: siteConfig.mainSite },
+    organizer: {
+      "@type": "Organization",
+      name: program.organizer,
+      url: siteConfig.mainSite,
+      // The Geek Room entity on the home page, so engines connect the event to it.
+      parentOrganization: { "@id": `${siteConfig.mainSite}/#organization` },
+    },
+    ...(program.sponsors?.length
+      ? {
+          sponsor: program.sponsors.map((s) => ({
+            "@type": "Organization",
+            name: s.name,
+            ...(s.url ? { url: s.url } : {}),
+          })),
+        }
+      : {}),
   };
+  // The FAQs shown on the page, as FAQPage: answer engines quote these directly.
+  const faq = program.faqs?.length
+    ? {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: program.faqs.map((f) => ({
+          "@type": "Question",
+          name: plain(f.question),
+          acceptedAnswer: { "@type": "Answer", text: plain(f.answer) },
+        })),
+      }
+    : null;
+  return { "@context": "https://schema.org", "@graph": faq ? [event, faq] : [event] };
 }
 
 /**
