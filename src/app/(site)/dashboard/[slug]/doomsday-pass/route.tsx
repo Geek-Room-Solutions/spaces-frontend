@@ -4,6 +4,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 
 import { SLASH_PATH } from "@/components/brand/logo";
+import { PATHS as FAGI_PATHS } from "@/components/future-agi-hacks/fagi-mark";
 
 import { getEventDashboard } from "@/lib/api/registrations";
 import { getSession } from "@/lib/auth";
@@ -13,6 +14,56 @@ export const dynamic = "force-dynamic";
 
 const ASSETS = path.join(process.cwd(), "src/assets/doomsday");
 const IRON = "#c3cec8";
+// Graftcode's mark (as in components/graft-hacks/graft-mark.tsx).
+const GRAFT_PATHS = [
+  "M2.12992 14.9388C0.82939 15.5891 0.0078125 16.9189 0.0078125 18.3734V25.6001L29.8758 10.6612C31.1763 10.0106 31.9979 8.68117 31.9979 7.22671V0L2.12992 14.9388Z",
+  "M22.4029 22.6336C22.4029 24.2718 21.0753 25.6003 19.4371 25.6003H12.8058L0 32.0002H29.0265C30.6638 32.0002 31.991 30.6731 31.9923 29.0353L32.0005 15.9998L24.0429 19.9798C23.038 20.4824 22.4033 21.5096 22.4033 22.6331L22.4029 22.6336Z",
+];
+
+/** Each event's main partner, shown beside the Geek Room mark. */
+function PartnerLogo({ slug, icit }: { slug: string; icit: string }) {
+  const word = (text: string) => (
+    <div style={{ display: "flex", fontSize: 17, letterSpacing: 2, color: "#eef3ef" }}>{text}</div>
+  );
+  if (slug === "future-agi-hacks")
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <svg width="26" height="26" viewBox="0 0 47 47" fill="none">
+          {FAGI_PATHS.map((p) => (
+            <path key={p.g} d={p.d} fill="#eef3ef" />
+          ))}
+        </svg>
+        {word("FUTURE AGI")}
+      </div>
+    );
+  if (slug === "graft-hacks")
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient
+              id="g"
+              x1="6.46"
+              y1="29.33"
+              x2="25.55"
+              y2="-3.72"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stopColor="#E30B5A" />
+              <stop offset="1" stopColor="#BA1499" />
+            </linearGradient>
+          </defs>
+          {GRAFT_PATHS.map((d) => (
+            <path key={d} d={d} fill="url(#g)" />
+          ))}
+        </svg>
+        {word("GRAFTCODE")}
+      </div>
+    );
+  // eslint-disable-next-line @next/next/no-img-element -- rendered by Satori, not the browser
+  return <img src={icit} width={58} height={34} alt="" style={{ borderRadius: 4 }} />;
+}
+
 const W = 1200;
 const H = 675;
 const STUB = 150;
@@ -37,9 +88,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const event = data.hackathon.title.slice(0, 40);
   const number = doomsdayPassNumber(data.registration.id);
   const download = new URL(request.url).searchParams.get("download") === "1";
-  const [cinzel, art] = await Promise.all([
+  const [cinzel, art, icit] = await Promise.all([
     readFile(path.join(ASSETS, "Cinzel-Black.ttf")),
     readFile(path.join(ASSETS, `${slug}.jpg`)),
+    readFile(path.join(ASSETS, "icit.png")),
   ]);
   const a = theme.accent;
   const rivet = (style: Record<string, number>) => (
@@ -144,7 +196,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
           IMAGE SOURCE: MARVEL STUDIOS
         </div>
 
-        {/* Geek Room mark, top right of the main panel. */}
+        {/* Geek Room × the event's partner, top right of the main panel. */}
         <div
           style={{
             position: "absolute",
@@ -155,7 +207,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
             gap: 12,
           }}
         >
-          <svg width="58" height="40" viewBox="32 54 408 280" fill="none">
+          <svg width="42" height="29" viewBox="32 54 408 280" fill="none">
             <g stroke="#04aeb7" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round">
               <path d="M169 74 L52 192 L170 310 L170 255" />
               <path d="M303 74 L420 176 L303 277 L340 311" />
@@ -164,9 +216,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
             <circle cx="158.5" cy="185" r="27.5" fill="#fefefe" />
             <circle cx="310.5" cy="185" r="27.5" fill="#fefefe" />
           </svg>
-          <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "#eef3ef" }}>
+          <div style={{ display: "flex", fontSize: 17, letterSpacing: 2, color: "#eef3ef" }}>
             GEEK ROOM
           </div>
+          <div style={{ display: "flex", fontSize: 20, color: a, margin: "0 4px" }}>×</div>
+          <PartnerLogo slug={slug} icit={`data:image/png;base64,${icit.toString("base64")}`} />
         </div>
 
         {/* Tear-off stub. */}
@@ -216,8 +270,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
             <div
               style={{
                 display: "flex",
-                fontSize: 40,
-                letterSpacing: 10,
+                fontSize: 32,
+                letterSpacing: 9,
                 color: a,
                 textShadow: `0 0 24px ${a}`,
               }}
