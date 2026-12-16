@@ -1,3 +1,4 @@
+import { DoomsdayBar } from "@/components/doomsday/doomsday-bar";
 import { Footer } from "@/components/layout/footer";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { Navbar } from "@/components/layout/navbar";
@@ -16,6 +17,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteFrame header={<Navbar />} footer={<Footer />}>
         <main id="main">{children}</main>
       </SiteFrame>
+      <DoomsdayBar />
     </>
   );
 }

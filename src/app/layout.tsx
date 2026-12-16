@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cinzel, Geist, Geist_Mono } from "next/font/google";
 
 import { RevealObserver } from "@/components/shared/reveal-observer";
 import { siteConfig } from "@/config/site";
+import { DOOMSDAY_ENDS_AT } from "@/lib/doomsday";
 import { HOME_TITLE, ogImageUrl } from "@/lib/seo";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -15,13 +16,20 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   display: "swap",
 });
+// The Doomsday limited edition's carved display face.
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["700", "900"],
+  variable: "--font-doom",
+  display: "swap",
+});
 
 /**
  * Runs before first paint: marks JS as available (for scroll reveals) and applies a saved dark
  * choice so it never flashes light. Light is the default;
  * we deliberately ignore the OS setting until the visitor picks a theme.
  */
-const themeScript = `document.documentElement.classList.add("js");try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
+const themeScript = `document.documentElement.classList.add("js");try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}if(Date.now()<${DOOMSDAY_ENDS_AT}){document.documentElement.classList.add("doomsday")}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -70,7 +78,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={cn(geist.variable, geistMono.variable)} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={cn(geist.variable, geistMono.variable, cinzel.variable)}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

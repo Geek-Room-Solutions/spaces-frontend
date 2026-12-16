@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
   // Certificate templates and fonts are read from disk by the private download route.
   outputFileTracingIncludes: {
     "/dashboard/[slug]/certificate": ["./src/assets/certificates/**/*"],
+    "/dashboard/[slug]/doomsday-pass": ["./src/assets/doomsday/**/*"],
     "/organizer/[org]/events/[hackathon]/round-results/certificate": [
       "./src/assets/certificates/**/*",
     ],
