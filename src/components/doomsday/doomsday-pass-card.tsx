@@ -12,9 +12,13 @@ export function DoomsdayPassCard({ slug, title }: { slug: string; title: string 
   if (!active || !DOOMSDAY_PASSES[slug]) return null;
 
   const src = `/dashboard/${encodeURIComponent(slug)}/doomsday-pass`;
-  const share = `https://x.com/intent/post?text=${encodeURIComponent(
-    `Got my limited-edition Doomsday pass for ${title} on Spaces by Geek Room. Building before the clock runs out.`,
-  )}&url=${encodeURIComponent(`https://spaces.geekroom.co.in/hackathons/${slug}`)}`;
+  const page = `https://spaces.geekroom.co.in/hackathons/${slug}`;
+  const text = `Got my limited-edition Doomsday pass for ${title} on Spaces by Geek Room. Building before the clock runs out.`;
+  const share = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(page)}`;
+  // LinkedIn's composer, prefilled; it can't take the image, so the hint below says to attach it.
+  const linkedin = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(
+    `${text}\n\nGet yours before 25 December: ${page}\n\n#Doomsday #Hackathon #GeekRoom`,
+  )}`;
 
   return (
     <section className="overflow-hidden rounded-[28px] border border-[rgb(46_224_126/0.3)] bg-[rgb(5_12_8/0.6)] p-5 sm:p-6">
@@ -49,7 +53,18 @@ export function DoomsdayPassCard({ slug, title }: { slug: string; title: string 
         >
           Share on X
         </a>
+        <a
+          href={linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="text-paper border-line-strong inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold"
+        >
+          Share on LinkedIn
+        </a>
       </div>
+      <p className="text-subtle mt-3 text-xs">
+        Download your pass first, then attach the image to your post.
+      </p>
     </section>
   );
 }
