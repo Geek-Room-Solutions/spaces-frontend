@@ -48,13 +48,16 @@ export default async function HackathonPage({ params }: { params: Promise<Params
     <>
       <ViewBeacon slug={program.slug} />
       {Landing ? (
-        <Landing
-          program={program}
-          registrations={registrations}
-          more={more}
-          winners={winners}
-          people={people}
-        />
+        // Sponsor-branded landings keep their own look during themed editions.
+        <div data-doomsday-exempt="">
+          <Landing
+            program={program}
+            registrations={registrations}
+            more={more}
+            winners={winners}
+            people={people}
+          />
+        </div>
       ) : (
         <HackathonView
           program={program}
