@@ -35,6 +35,8 @@ export type AppUser = {
   /** Storage key of the resume PDF; served only through /api/resumes. */
   resumeKey: string | null;
   marketingEmails: boolean;
+  /** When the one-time onboarding (details, terms, newsletter choice) was done; null until then. */
+  onboardedAt: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

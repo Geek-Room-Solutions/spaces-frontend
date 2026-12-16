@@ -46,6 +46,9 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
 export async function requireSession(redirectTo: string) {
   const session = await getSession();
-  if (!session) redirect(`/auth?redirect=${encodeURIComponent(safeRedirect(redirectTo))}`);
+  const next = encodeURIComponent(safeRedirect(redirectTo));
+  if (!session) redirect(`/auth?redirect=${next}`);
+  // Everyone, new or existing, finishes the one-time onboarding before using signed-in pages.
+  if (!session.user.onboardedAt) redirect(`/welcome?next=${next}`);
   return session;
 }
