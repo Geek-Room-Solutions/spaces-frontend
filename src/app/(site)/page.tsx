@@ -41,7 +41,8 @@ const siteJsonLd = {
       name: siteConfig.organization,
       url: siteConfig.mainSite,
       description:
-        "Geek Room is a builder community of 150K+ developers that runs hackathons, hiring challenges, meetups and campus chapters with partner companies, and hosts events on Spaces.",
+        // Same wording as the main site's Organization, so engines see one consistent entity.
+        "Geek Room is a developer community of 150,000+ builders across 60+ countries, founded in 2023 in Delhi, India. It runs hackathons, vibe-a-thons, meetups and hiring challenges with partner companies, and hosts its events on Spaces.",
       foundingDate: "2023",
       foundingLocation: { "@type": "Place", name: "Delhi, India" },
       logo: absoluteUrl("/apple-icon.png"),
