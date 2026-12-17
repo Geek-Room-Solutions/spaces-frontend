@@ -1,4 +1,5 @@
 import { ClickableRows } from "@/components/console/clickable-rows";
+import { EmailComposer } from "@/components/console/email-composer";
 import { Download, Trophy } from "lucide-react";
 import Link from "next/link";
 
@@ -15,8 +16,11 @@ import { consolePath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { SubmissionStatus, SubmissionsPage } from "@/lib/api/console/judging";
 import { consoleGet, eventPagePath } from "@/lib/api/console/read";
-import { requireHackathonAccess } from "@/server/access";
-import { bulkSubmissionsAction } from "@/server/console/actions/submissions";
+import { can, requireHackathonAccess } from "@/server/access";
+import {
+  bulkSubmissionsAction,
+  previewSubmissionsEmailAction,
+} from "@/server/console/actions/submissions";
 
 const STATUSES = Object.keys(SUBMISSION_STATUS) as SubmissionStatus[];
 
@@ -35,7 +39,10 @@ export default async function SubmissionsPage({
   });
   const { hackathon: h, phases, all, rows } = data;
   // View-only collaborators read submissions here but can't take them off the platform.
-  const { viewOnly } = await requireHackathonAccess(org, id);
+  const hackathonAccess = await requireHackathonAccess(org, id);
+  const { viewOnly } = hackathonAccess;
+  // Emailing teams uses the participants permission, as on the Participants and Teams pages.
+  const canEmail = can(hackathonAccess, "participants");
   const active = data.active ?? undefined;
   const status = data.status ?? undefined;
   const base = consolePath(org, h.id, "submissions");
@@ -148,6 +155,19 @@ export default async function SubmissionsPage({
                 <SubmitButton name="intent" value="rejected" variant="subtle" size="sm">
                   Reject
                 </SubmitButton>
+                {canEmail ? (
+                  <>
+                    <span className="bg-line mx-1 h-5 w-px" aria-hidden="true" />
+                    <EmailComposer
+                      previewAction={previewSubmissionsEmailAction}
+                      submitName="intent"
+                      submitValue="email"
+                      selectionName="ids"
+                      triggerLabel="Email teams"
+                    />
+                    <span className="text-subtle text-xs">Reaches every member of each team</span>
+                  </>
+                ) : null}
               </div>
               <ClickableRows>
                 <Table>
