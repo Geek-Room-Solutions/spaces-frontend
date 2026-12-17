@@ -2,11 +2,11 @@ import { countryName } from "@/lib/countries";
 import { MAP_HEIGHT, MAP_WIDTH, worldShapes } from "@/lib/console/world-map";
 import { formatNumber } from "@/lib/utils";
 
-/** Five shades of the accent, lightest to strongest. */
-const SHADES = [0.18, 0.32, 0.5, 0.7, 0.92];
+/** One shade for every country with builders: the map shows reach, not which market is biggest. */
+const SHADE = 0.45;
 
 /**
- * Registrations by country as a shaded world map. Server-rendered SVG: no map library reaches the
+ * Registrations by country as a world map, every country with builders in the same colour. Server-rendered SVG: no map library reaches the
  * browser. `focus` outlines a country-specific event's country.
  */
 export function WorldMap({
@@ -18,9 +18,6 @@ export function WorldMap({
 }) {
   const byCode = new Map(counts.filter((c) => c.code).map((c) => [c.code!, c.value]));
   const max = Math.max(0, ...byCode.values());
-  // Square-root scale so one big country doesn't wash everyone else out.
-  const shade = (n: number) =>
-    SHADES[Math.min(SHADES.length - 1, Math.floor(Math.sqrt(n / max) * SHADES.length))]!;
   const shapes = worldShapes();
   const focused = focus ? shapes.filter((s) => s.code === focus) : [];
 
@@ -44,7 +41,7 @@ export function WorldMap({
               key={`${s.name}-${i}`}
               d={s.d}
               className={n ? "fill-orange stroke-ink-2" : "fill-ink-3 stroke-ink-2"}
-              fillOpacity={n ? shade(n) : 1}
+              fillOpacity={n ? SHADE : 1}
               strokeWidth={0.5}
             >
               <title>{n ? `${label}: ${formatNumber(n)}` : label}</title>
@@ -62,17 +59,8 @@ export function WorldMap({
       </svg>
       {max ? (
         <figcaption className="text-subtle mt-3 flex items-center gap-2 text-xs">
-          Fewer
-          <span className="flex">
-            {SHADES.map((o) => (
-              <span
-                key={o}
-                className="bg-orange h-2 w-6 first:rounded-l last:rounded-r"
-                style={{ opacity: o }}
-              />
-            ))}
-          </span>
-          More
+          <span className="bg-orange h-2 w-6 rounded" style={{ opacity: SHADE }} />
+          Countries with builders
           <span className="ml-auto">Hover a country for its count</span>
         </figcaption>
       ) : null}
