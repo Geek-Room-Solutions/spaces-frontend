@@ -545,3 +545,60 @@ html.doomsday body:not(:has([data-doomsday-exempt])) .logo-mono {
   filter: brightness(0) invert(1);
   opacity: 0.8;
 }
+
+/*
+ * Analytics PDF (the "Download PDF" button prints [data-report]): A4 landscape with margins,
+ * always in the light theme on white, colours kept, whatever theme the console is in on screen.
+ */
+@page report {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  [data-report] {
+    page: report;
+  }
+  html,
+  body,
+  html.doomsday body:not(:has([data-doomsday-exempt])) {
+    background: #fff !important;
+  }
+  .ambient {
+    display: none !important;
+  }
+  :root [data-console] {
+    color-scheme: light;
+    --gr-ink: #ffffff;
+    --gr-ink-2: #ffffff;
+    --gr-ink-3: #eeeef1;
+    --gr-ink-4: #e4e4e8;
+    --gr-paper: #1d1d1f;
+    --gr-muted: rgb(29 29 31 / 0.82);
+    --gr-subtle: rgb(29 29 31 / 0.66);
+    --gr-line: rgb(0 0 0 / 0.1);
+    --gr-line-strong: rgb(0 0 0 / 0.16);
+    --gr-orange: #f4511b;
+    --gr-orange-deep: #c63d0c;
+    --gr-orange-soft: rgb(244 81 27 / 0.1);
+    --gr-teal: #0a8f99;
+    --gr-teal-soft: rgb(10 143 153 / 0.1);
+    --gr-success: #18924d;
+    --gr-success-soft: rgb(24 146 77 / 0.1);
+    --viz-1: #f4511b;
+    --viz-2: #257de0;
+    --viz-3: #00b894;
+    --viz-4: #6a4ce2;
+    --viz-5: #ee7fac;
+    --viz-muted: #c9c9cf;
+    background: #fff;
+    color: var(--gr-paper);
+  }
+  [data-report],
+  [data-report] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html.doomsday [data-report] :is(h1, h2) {
+    font-family: var(--font-geist), var(--font-display);
+  }
+}
