@@ -53,7 +53,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "border-line bg-ink-2 rounded-2xl border shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]",
+        "border-line bg-ink-2 rounded-2xl border shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset] print:break-inside-avoid print:shadow-none",
         className,
       )}
     >

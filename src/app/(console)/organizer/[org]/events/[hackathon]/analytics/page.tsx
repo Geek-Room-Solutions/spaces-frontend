@@ -1,7 +1,9 @@
 import { Eye, FileText, MousePointerClick, UserRound, UsersRound } from "lucide-react";
 
+import { LogoMark } from "@/components/brand/logo";
 import { Funnel, HBars } from "@/components/console/charts";
 import { MetricTile } from "@/components/console/metric-tile";
+import { ReportPdfButton } from "@/components/console/report-pdf-button";
 import { ConsoleHeader, Panel } from "@/components/console/ui";
 import { ActivityTimeline, Columns, Donut, Timeline } from "@/components/console/viz";
 import { foldSlices } from "@/lib/console/viz";
@@ -94,10 +96,32 @@ export default async function AnalyticsPage({
   const dateShort = (day: string) =>
     new Date(`${day}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
+  const generated = new Date().toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
   return (
-    <div className="space-y-6">
+    <div data-report className="space-y-6">
+      {/* The PDF's cover line: only printed. */}
+      <div className="border-line hidden items-center justify-between gap-6 border-b pb-5 print:flex">
+        <div className="flex items-center gap-3">
+          <LogoMark className="h-8" />
+          <div>
+            <p className="text-paper text-[15px] font-semibold">Spaces by Geek Room</p>
+            <p className="text-subtle text-xs">spaces.geekroom.co.in</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-paper text-xl font-semibold tracking-[-0.02em]">{h.title}</p>
+          <p className="text-subtle text-xs">Analytics report · {generated}</p>
+        </div>
+      </div>
       <ConsoleHeader
         title="Analytics"
+        actions={<ReportPdfButton fileName={`${h.title} analytics, ${generated}`} />}
         description={
           home
             ? `Who's registering, when, and how far they get. This event is for builders in ${homeName}.`
@@ -105,7 +129,7 @@ export default async function AnalyticsPage({
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5 print:grid-cols-5">
         <MetricTile
           icon={<Eye />}
           label="Impressions"
@@ -170,7 +194,7 @@ export default async function AnalyticsPage({
         <ActivityTimeline data={activity} teams={teamEvent} />
       </Panel>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 print:grid-cols-4">
         <Panel
           title="Gender split"
           description={`All ${formatNumber(stats.participants)} participants`}
@@ -216,7 +240,7 @@ export default async function AnalyticsPage({
         </Panel>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 print:grid-cols-2">
         <Panel
           title="Graduation year"
           description={
@@ -245,7 +269,7 @@ export default async function AnalyticsPage({
             : "From the country builders give when they register"
         }
       >
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] print:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <WorldMap counts={countries} focus={home} />
           {home ? (
             <div>
@@ -270,7 +294,7 @@ export default async function AnalyticsPage({
         </div>
       </Panel>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 print:grid-cols-2">
         <Panel title="Funnel" description="Percentages are a share of registered builders">
           <Funnel steps={funnel.steps} base={1} />
           {funnel.checkedIn ? (
