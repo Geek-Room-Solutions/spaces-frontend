@@ -50,10 +50,8 @@ Run the API locally first (see the backend README). Its `SITE_URL` must be
 
 ## Deployment
 
-The public domain is served by the `spaces-frontend-preview` Cloudflare Worker.
-The production domain and public runtime settings are defined in `wrangler.jsonc`.
-Set `EDGE_PROXY_SECRET` as a Worker secret using Wrangler or the Cloudflare dashboard.
-
-From a clean checkout, set `NEXT_PUBLIC_SITE_URL` and `STORAGE_PUBLIC_URL` to the values in
-`wrangler.jsonc` before running `pnpm cf:build`, then deploy with `pnpm exec wrangler deploy`.
-GitHub Actions validates the Cloudflare build on pushes to `main` and pull requests.
+Vercel (the Geek Room team's `spaces-frontend` project) deploys every push to `main` to
+spaces.geekroom.co.in and every pull request to a preview URL. Server code runs in Mumbai
+(`bom1`, set in `vercel.json`), next to the API. Set `API_URL`, `EDGE_PROXY_SECRET`,
+`NEXT_PUBLIC_SITE_URL` and `STORAGE_PUBLIC_URL` in the project's environment variables.
+GitHub Actions runs the checks and a production build on pushes to `main` and pull requests.

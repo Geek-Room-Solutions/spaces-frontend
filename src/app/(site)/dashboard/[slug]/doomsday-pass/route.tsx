@@ -15,7 +15,7 @@ import { readPublicFile } from "@/server/public-file";
 
 export const dynamic = "force-dynamic";
 
-/** Artwork, font and logo, under public/ so the Cloudflare Worker can serve them. */
+/** Artwork, font and logo, under public/. */
 const ASSETS = "images/doomsday";
 const IRON = "#c3cec8";
 // Graftcode's mark (as in components/graft-hacks/graft-mark.tsx).
@@ -93,9 +93,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const number = doomsdayPassNumber(data.registration.id);
   const download = new URL(request.url).searchParams.get("download") === "1";
   const [cinzel, art, icit] = await Promise.all([
-    readPublicFile(`${ASSETS}/Cinzel-Black.ttf`, request),
-    readPublicFile(`${ASSETS}/${slug}.jpg`, request),
-    readPublicFile(`${ASSETS}/icit.png`, request),
+    readPublicFile(`${ASSETS}/Cinzel-Black.ttf`),
+    readPublicFile(`${ASSETS}/${slug}.jpg`),
+    readPublicFile(`${ASSETS}/icit.png`),
   ]);
   const a = theme.accent;
   const rivet = (style: Record<string, number>) => (
