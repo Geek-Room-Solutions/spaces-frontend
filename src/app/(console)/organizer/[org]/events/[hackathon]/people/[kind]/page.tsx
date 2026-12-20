@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download } from "lucide-react";
+import { PhoneInput } from "@/components/forms/phone-input";
 import { EmailComposer } from "@/components/console/email-composer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -81,13 +82,7 @@ function PersonFields({
         <Input id={id("email")} name="email" type="email" defaultValue={p?.email} />
       </Field>
       <Field label="Phone" htmlFor={id("phone")} hint="Only your team sees this.">
-        <Input
-          id={id("phone")}
-          name="phone"
-          type="tel"
-          defaultValue={p?.phone ?? ""}
-          placeholder="+91 98765 43210"
-        />
+        <PhoneInput id={id("phone")} defaultValue={p?.phone} />
       </Field>
       <Field label="Role / company" htmlFor={id("industry")}>
         <Input

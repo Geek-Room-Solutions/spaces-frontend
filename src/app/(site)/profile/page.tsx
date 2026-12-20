@@ -25,6 +25,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ComponentProps } from "react";
 
+import { PhoneInput } from "@/components/forms/phone-input";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { Checkbox, Field, Input, Select } from "@/components/console/ui";
 import { ActionForm, FormStatus, SubmitButton } from "@/components/forms/action-form";
@@ -335,13 +336,10 @@ export default async function ProfilePage() {
                     htmlFor="phone"
                     hint="Shared with organizers you register with"
                   >
-                    <Input
+                    <PhoneInput
                       id="phone"
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="+91 98765 43210"
-                      defaultValue={user.phone ?? ""}
+                      defaultValue={user.phone}
+                      defaultCountry={user.country}
                     />
                   </Field>
                   <Field label="Country" htmlFor="country" hint="Where you're based">

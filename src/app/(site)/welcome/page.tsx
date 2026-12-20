@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PhoneInput } from "@/components/forms/phone-input";
 import { Checkbox, Field, Input, Select } from "@/components/console/ui";
 import { ActionForm, FormStatus, SubmitButton } from "@/components/forms/action-form";
 import { Container } from "@/components/ui/container";
@@ -48,15 +49,7 @@ export default async function WelcomePage({
               <Input id="name" name="name" required defaultValue={u.name} autoComplete="name" />
             </Field>
             <Field label="Phone" htmlFor="phone" required hint="For event updates from organizers">
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                required
-                autoComplete="tel"
-                placeholder="+91 98765 43210"
-                defaultValue={u.phone ?? ""}
-              />
+              <PhoneInput id="phone" required defaultValue={u.phone} defaultCountry={u.country} />
             </Field>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field label="City" htmlFor="city" required>
