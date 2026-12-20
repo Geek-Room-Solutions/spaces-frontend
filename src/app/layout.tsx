@@ -1,28 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/cinzel";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 
 import { RevealObserver } from "@/components/shared/reveal-observer";
 import { siteConfig } from "@/config/site";
 import { DOOMSDAY_ENDS_AT } from "@/lib/doomsday";
 import { HOME_TITLE, ogImageUrl } from "@/lib/seo";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
 import "./globals.css";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
-// The Doomsday limited edition's carved display face.
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["700", "900"],
-  variable: "--font-doom",
-  display: "swap",
-});
 
 /**
  * Runs before first paint: marks JS as available (for scroll reveals) and applies a saved dark
@@ -78,11 +65,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={cn(geist.variable, geistMono.variable, cinzel.variable)}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
