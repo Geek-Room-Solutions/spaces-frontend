@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 
 import { DOOMSDAY_ENDS_AT, doomsdayActive } from "@/lib/doomsday";
 
+import { MY_PASSES_ANCHOR } from "./my-doomsday-passes";
+
 const HIDE_KEY = "spaces:doomsday-bar-hidden";
 
 function left(ms: number) {
@@ -46,7 +48,7 @@ export function DoomsdayBar() {
         </span>
       </p>
       <Link
-        href="/dashboard"
+        href={`/dashboard#${MY_PASSES_ANCHOR}`}
         className="shrink-0 rounded-full bg-[#2ee07e] px-3 py-1 text-[12px] font-semibold text-[#03140a]"
       >
         Get your pass
