@@ -23,6 +23,7 @@ import {
   QuestionField,
   type QuestionView,
 } from "@/components/forms/question-field";
+import { PhoneInput } from "@/components/forms/phone-input";
 import { Button } from "@/components/ui/button";
 import { COUNTRIES } from "@/lib/countries";
 import { graduationYears } from "@/lib/profile";
@@ -463,16 +464,12 @@ export function RegistrationForm({
               <label className={labelClass} htmlFor="phone">
                 Phone <Required /> <Note>for event-day updates</Note>
               </label>
-              <input
+              <PhoneInput
                 id="phone"
-                name="phone"
                 required
-                type="tel"
-                autoComplete="tel"
-                defaultValue={draftFields.phone ?? user.phone ?? ""}
-                placeholder="+91 98765 43210"
-                aria-invalid={invalid(errors?.phone)}
-                className={input}
+                defaultValue={draftFields.phone ?? user.phone}
+                defaultCountry={user.country}
+                invalid={!!invalid(errors?.phone)}
               />
               <FieldError errors={errors?.phone} />
             </div>

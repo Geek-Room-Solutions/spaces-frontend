@@ -1,3 +1,4 @@
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { z } from "zod";
 
 import { isCountryCode } from "@/lib/countries";
@@ -18,11 +19,14 @@ export const GENDERS = [
 
 export type Gender = (typeof GENDERS)[number]["value"];
 
-/** Loose on purpose: builders write numbers many ways; organizers only need to call them. */
+/**
+ * A real number for its country (libphonenumber's rules, like the API). The phone field posts
+ * the international form (+919876543210); a bare national number is read as Indian.
+ */
 export const phoneSchema = z
   .string()
   .trim()
-  .regex(/^\+?[0-9\s-]{7,16}$/, "Enter a valid phone number");
+  .refine((v) => isValidPhoneNumber(v, "IN"), "Enter a valid phone number");
 
 /** "" → undefined, "2027" → 2027; rejects anything that isn't a plausible year. */
 export const graduationYearSchema = z
