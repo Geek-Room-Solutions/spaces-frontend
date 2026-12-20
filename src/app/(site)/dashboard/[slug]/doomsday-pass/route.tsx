@@ -8,7 +8,12 @@ import { PATHS as FAGI_PATHS } from "@/components/future-agi-hacks/fagi-mark";
 
 import { getEventDashboard } from "@/lib/api/registrations";
 import { getSession } from "@/lib/auth";
-import { DOOMSDAY_PASSES, doomsdayActive, doomsdayPassNumber } from "@/lib/doomsday";
+import {
+  DOOMSDAY_PASSES,
+  doomsdayActive,
+  doomsdayPassFilename,
+  doomsdayPassNumber,
+} from "@/lib/doomsday";
 
 export const dynamic = "force-dynamic";
 
@@ -335,6 +340,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   );
   image.headers.set("Cache-Control", "private, no-store");
   if (download)
-    image.headers.set("Content-Disposition", `attachment; filename="doomsday-pass-${slug}.png"`);
+    image.headers.set(
+      "Content-Disposition",
+      `attachment; filename="${doomsdayPassFilename(data.hackathon.title, session.user.name)}"`,
+    );
   return image;
 }
