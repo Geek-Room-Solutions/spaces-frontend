@@ -62,6 +62,9 @@
 :root,
 .light {
   color-scheme: light;
+  --font-geist: "Geist Variable";
+  --font-geist-mono: "Geist Mono Variable";
+  --font-doom: "Cinzel Variable";
   --app-sans: var(--font-geist);
   --app-display: var(--font-geist);
   --app-mono: var(--font-geist-mono);

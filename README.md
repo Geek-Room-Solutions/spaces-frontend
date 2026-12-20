@@ -50,5 +50,10 @@ Run the API locally first (see the backend README). Its `SITE_URL` must be
 
 ## Deployment
 
-Vercel, on the public domain. Set the variables from `.env.example` in the project. The full,
-ordered production cutover is in the backend's `docs/CUTOVER.md`.
+The public domain is served by the `spaces-frontend-preview` Cloudflare Worker.
+The production domain and public runtime settings are defined in `wrangler.jsonc`.
+Set `EDGE_PROXY_SECRET` as a Worker secret using Wrangler or the Cloudflare dashboard.
+
+From a clean checkout, set `NEXT_PUBLIC_SITE_URL` and `STORAGE_PUBLIC_URL` to the values in
+`wrangler.jsonc` before running `pnpm cf:build`, then deploy with `pnpm exec wrangler deploy`.
+GitHub Actions validates the Cloudflare build on pushes to `main` and pull requests.
