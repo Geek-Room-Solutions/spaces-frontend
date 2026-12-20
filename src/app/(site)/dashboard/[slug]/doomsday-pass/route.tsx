@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import { ImageResponse } from "next/og";
 
 import { SLASH_PATH } from "@/components/brand/logo";
@@ -14,10 +11,12 @@ import {
   doomsdayPassFilename,
   doomsdayPassNumber,
 } from "@/lib/doomsday";
+import { readPublicFile } from "@/server/public-file";
 
 export const dynamic = "force-dynamic";
 
-const ASSETS = path.join(process.cwd(), "src/assets/doomsday");
+/** Artwork, font and logo, under public/ so the Cloudflare Worker can serve them. */
+const ASSETS = "images/doomsday";
 const IRON = "#c3cec8";
 // Graftcode's mark (as in components/graft-hacks/graft-mark.tsx).
 const GRAFT_PATHS = [
@@ -94,9 +93,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const number = doomsdayPassNumber(data.registration.id);
   const download = new URL(request.url).searchParams.get("download") === "1";
   const [cinzel, art, icit] = await Promise.all([
-    readFile(path.join(ASSETS, "Cinzel-Black.ttf")),
-    readFile(path.join(ASSETS, `${slug}.jpg`)),
-    readFile(path.join(ASSETS, "icit.png")),
+    readPublicFile(`${ASSETS}/Cinzel-Black.ttf`, request),
+    readPublicFile(`${ASSETS}/${slug}.jpg`, request),
+    readPublicFile(`${ASSETS}/icit.png`, request),
   ]);
   const a = theme.accent;
   const rivet = (style: Record<string, number>) => (

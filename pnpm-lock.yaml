@@ -22,6 +22,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 5.3.1
         version: 5.3.1
+      '@opennextjs/cloudflare':
+        specifier: 1.21.2
+        version: 1.21.2(next@15.5.31(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(wrangler@4.176.0(@types/node@20.19.43))
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -74,9 +77,6 @@ importers:
       '@next/eslint-plugin-next':
         specifier: 15.5.28
         version: 15.5.28
-      '@opennextjs/cloudflare':
-        specifier: 1.21.2
-        version: 1.21.2(next@15.5.31(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(wrangler@4.176.0(@types/node@20.19.43))
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.3
