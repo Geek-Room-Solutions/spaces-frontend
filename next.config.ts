@@ -61,7 +61,7 @@ const nextConfig: NextConfig = {
   skipMiddlewareUrlNormalize: true,
   // Prevent an unrelated ancestor lockfile from widening the standalone trace.
   outputFileTracingRoot: path.resolve(__dirname),
-  // Read from disk by the private download routes when not on Cloudflare (see server/public-file).
+  // Read from disk by the private download routes (see server/public-file).
   outputFileTracingIncludes: {
     "/dashboard/[slug]/certificate": ["./src/assets/certificates/**/*"],
     "/dashboard/[slug]/doomsday-pass": ["./public/images/doomsday/**/*"],
