@@ -144,4 +144,7 @@ export type ReferralsData = {
   links: ReferralLinkRow[];
   referrals: ReferralStat[];
   pageUrl: string;
+  /** Whether the public referral leaderboard is published, and where it lives. */
+  public?: boolean;
+  publicUrl?: string;
 };

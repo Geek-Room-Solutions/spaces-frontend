@@ -2,10 +2,12 @@ import { CopyCode } from "@/components/dashboard/copy-code";
 import { RemoveButton } from "@/components/console/remove-button";
 import {
   AddPanel,
+  Checkbox,
   ConsoleHeader,
   EmptyState,
   Field,
   Input,
+  Panel,
   Table,
   Th,
 } from "@/components/console/ui";
@@ -18,6 +20,7 @@ import {
   addReferralAction,
   removeReferralAction,
   renameReferralAction,
+  setReferralsPublicAction,
 } from "@/server/console/actions/collections";
 
 export default async function ReferralsPage({
@@ -27,10 +30,16 @@ export default async function ReferralsPage({
 }) {
   const { org, hackathon: id } = await params;
   const { hackathon: h } = await requireHackathonAccess(org, id);
-  const { links, referrals, pageUrl } = await consoleGet<ReferralsData>(
-    hackathonApiPath(h.id, "/referrals"),
-    { query: { orgId: org }, signIn: consolePath(org, id, "referrals") },
-  );
+  const {
+    links,
+    referrals,
+    pageUrl,
+    public: isPublic = false,
+    publicUrl,
+  } = await consoleGet<ReferralsData>(hackathonApiPath(h.id, "/referrals"), {
+    query: { orgId: org },
+    signIn: consolePath(org, id, "referrals"),
+  });
   const stats = new Map(referrals.map((r) => [r.code, r]));
   const regsOf = (code: string) => stats.get(code)?.registrations ?? 0;
   const totals = links.reduce(
@@ -63,6 +72,32 @@ export default async function ReferralsPage({
           <SubmitButton variant="accent">Create</SubmitButton>
         </ActionForm>
       </AddPanel>
+      <Panel
+        title="Public leaderboard"
+        description="A page anyone can open showing each link's label, registrations and clicks. No registrant details. Labels are shown as written, so only publish it if they're fine to share."
+      >
+        <ActionForm
+          action={setReferralsPublicAction}
+          hidden={{ hackathonId: h.id }}
+          className="flex flex-wrap items-center justify-between gap-4"
+        >
+          <Checkbox
+            name="public"
+            defaultChecked={isPublic}
+            label="Show a public referral leaderboard"
+            hint="Referrers can check their own numbers any time."
+          />
+          <SubmitButton variant="ghost" size="sm">
+            Save
+          </SubmitButton>
+        </ActionForm>
+        {isPublic && publicUrl ? (
+          <div className="mt-4">
+            <span className="text-subtle block truncate text-xs">{publicUrl}</span>
+            <CopyCode code="Leaderboard link" value={publicUrl} />
+          </div>
+        ) : null}
+      </Panel>
       {links.length ? (
         <Table>
           <thead>
