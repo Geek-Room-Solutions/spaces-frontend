@@ -68,11 +68,21 @@ export function CertificateSheet({ c }: { c: Certificate }) {
             <p className="text-[clamp(9px,1.1vw,12px)] opacity-70">{c.hackathon.organizer}</p>
           )}
         </div>
-        <p className="text-right font-mono text-[clamp(7px,0.9vw,10px)] leading-relaxed opacity-60">
-          Verify this certificate at
-          <br />
-          {verifyUrl}
-        </p>
+        <div className="flex items-end gap-3">
+          <p className="text-right font-mono text-[clamp(7px,0.9vw,10px)] leading-relaxed opacity-60">
+            Verify this certificate at
+            <br />
+            {verifyUrl}
+          </p>
+          {c.issued ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/api/v1/certificates/${encodeURIComponent(c.id)}/qr`}
+              alt="QR code to verify this certificate"
+              className="size-[clamp(44px,6vw,72px)] shrink-0"
+            />
+          ) : null}
+        </div>
       </footer>
     </article>
   );
