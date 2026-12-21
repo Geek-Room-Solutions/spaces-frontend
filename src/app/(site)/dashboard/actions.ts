@@ -95,3 +95,32 @@ export async function setShowcaseVisibilityAction(_: DashboardActionState, formD
   if (result.ok && typeof slug === "string") revalidatePath(`/hackathons/${slug}/projects`);
   return result;
 }
+
+// Team finder.
+
+export async function finderLookingAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/me", {
+    looking: formData.get("looking") === "on" ? "on" : "",
+    pitch: String(formData.get("pitch") ?? "").slice(0, 200),
+  });
+}
+
+export async function finderRecruitingAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/team", {
+    recruiting: formData.get("recruiting") === "on" ? "on" : "",
+    lookingFor: String(formData.get("lookingFor") ?? "").slice(0, 200),
+  });
+}
+
+export async function finderInviteAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/invite", {
+    registrationId: String(formData.get("registrationId") ?? ""),
+  });
+}
+
+export async function finderRequestAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/request", {
+    teamId: String(formData.get("teamId") ?? ""),
+    note: String(formData.get("note") ?? "").slice(0, 300),
+  });
+}

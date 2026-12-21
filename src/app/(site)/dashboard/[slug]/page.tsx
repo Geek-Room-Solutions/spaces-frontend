@@ -16,6 +16,7 @@ import { RoundResultCard } from "@/components/event-dashboard/round-result-card"
 import { RoundsPanel } from "@/components/event-dashboard/rounds-panel";
 import { StatusCard } from "@/components/event-dashboard/status-card";
 import { parseDashboardTab } from "@/components/event-dashboard/tabs";
+import { TeamFinderPanel } from "@/components/event-dashboard/team-finder-panel";
 import { TeamPanel } from "@/components/event-dashboard/team-panel";
 import { Container } from "@/components/ui/container";
 import { getRoundProgress } from "@/lib/api/forms";
@@ -142,6 +143,9 @@ export default async function EventDashboardPage({
                   tracksRevealed={data.tracksRevealed}
                   tracksLocked={data.tracksLocked}
                 />
+              ) : null}
+              {tab === "team" && h.participation === "team" ? (
+                <TeamFinderPanel slug={slug} />
               ) : null}
 
               {tab === "submissions" ? (

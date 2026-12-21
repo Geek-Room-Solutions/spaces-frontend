@@ -52,3 +52,42 @@ export const getMyShowcaseVisibility = cache(async (slug: string) => {
     `/api/v1/me/programs/${slug}/project/visibility`,
   );
 });
+
+export type TeamFinder = {
+  teamsOpen: boolean;
+  teamMax: number;
+  me: {
+    registrationId: string;
+    teamId?: string;
+    teamName?: string;
+    isLeader: boolean;
+    solo: boolean;
+    looking: boolean;
+    pitch: string;
+    recruiting: boolean;
+    lookingFor: string;
+  };
+  builders: {
+    registrationId: string;
+    name: string;
+    handle?: string;
+    headline?: string;
+    skills: string[];
+    pitch?: string;
+  }[];
+  teams: {
+    id: string;
+    name: string;
+    size: number;
+    max: number;
+    lookingFor?: string;
+    track?: string;
+    members: string[];
+  }[];
+};
+
+/** The team finder board for the signed-in participant; null when it doesn't apply. */
+export const getTeamFinder = cache(async (slug: string) => {
+  if (!SLUG.test(slug)) return null;
+  return apiOrNull<TeamFinder>(`/api/v1/me/programs/${slug}/team-finder`).catch(() => null);
+});
