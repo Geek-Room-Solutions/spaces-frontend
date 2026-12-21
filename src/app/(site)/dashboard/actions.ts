@@ -85,3 +85,42 @@ export async function chooseTrackAction(_: DashboardActionState, formData: FormD
   const trackId = String(formData.get("trackId") ?? "");
   return run(formData.get("programSlug"), "/team/track", { trackId }, "PUT");
 }
+
+/** Show or hide the builder's project in the event's public showcase (any team member). */
+export async function setShowcaseVisibilityAction(_: DashboardActionState, formData: FormData) {
+  const slug = formData.get("slug");
+  const result = await run(slug, "/project/visibility", {
+    hidden: formData.get("show") === "on" ? "" : "on",
+  });
+  if (result.ok && typeof slug === "string") revalidatePath(`/hackathons/${slug}/projects`);
+  return result;
+}
+
+// Team finder.
+
+export async function finderLookingAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/me", {
+    looking: formData.get("looking") === "on" ? "on" : "",
+    pitch: String(formData.get("pitch") ?? "").slice(0, 200),
+  });
+}
+
+export async function finderRecruitingAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/team", {
+    recruiting: formData.get("recruiting") === "on" ? "on" : "",
+    lookingFor: String(formData.get("lookingFor") ?? "").slice(0, 200),
+  });
+}
+
+export async function finderInviteAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/invite", {
+    registrationId: String(formData.get("registrationId") ?? ""),
+  });
+}
+
+export async function finderRequestAction(_: DashboardActionState, formData: FormData) {
+  return run(formData.get("slug"), "/team-finder/request", {
+    teamId: String(formData.get("teamId") ?? ""),
+    note: String(formData.get("note") ?? "").slice(0, 300),
+  });
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient, useSession } from "@/lib/auth-client";
-import { Building2, LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { Award, Building2, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -81,6 +81,13 @@ export function UserMenu({ className }: { className?: string }) {
             className="text-paper hover:bg-ink-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm"
           >
             <UserRound className="text-subtle size-4" /> Profile
+          </Link>
+          <Link
+            href="/profile#public-profile"
+            onClick={() => setOpen(false)}
+            className="text-paper hover:bg-ink-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm"
+          >
+            <Award className="text-subtle size-4" /> Public profile & badges
           </Link>
           <Link
             href="/organizer"

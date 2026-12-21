@@ -136,3 +136,26 @@ export async function updateResumeAction(_: FormState, formData: FormData): Prom
   revalidatePath("/profile");
   return { ok: true, message: result.message };
 }
+
+export async function updatePublicProfileAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const handle = z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, "Use 3–30 lower-case letters, numbers or hyphens.")
+    .safeParse(formData.get("handle"));
+  if (!handle.success) return { error: handle.error.issues[0]?.message };
+  const result = await submit("/api/v1/me/public-profile", {
+    handle: handle.data,
+    bio: String(formData.get("bio") ?? ""),
+    public: formData.get("public") === "on" ? "on" : "",
+    whatsappOptIn: formData.get("whatsappOptIn") === "on" ? "on" : "",
+  });
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/profile");
+  revalidatePath(`/builders/${handle.data}`);
+  return { ok: true, message: result.message };
+}

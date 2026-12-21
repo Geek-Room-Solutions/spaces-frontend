@@ -157,5 +157,14 @@ export async function createHackathonAction(_: FormState, formData: FormData): P
   // original order (fields, location, audience, files) before the organization check.
   const result = await withOrg(formData, "/events");
   if (result.error) return { error: result.error };
+  // New events start with the recommended reminders on (deadline nudges, incomplete teams).
+  // Best effort: the event exists either way, and organizers can add them from Automation.
+  const eventId = /\/events\/([^/?#]+)/.exec(result.data?.redirect ?? "")?.[1];
+  if (eventId) {
+    await submit(`/api/organizer/events/${encodeURIComponent(eventId)}/communications`, {
+      operation: "recommended-reminders",
+      input: {},
+    }).catch(() => null);
+  }
   redirect(result.data?.redirect ?? orgPath(field(formData, "orgId"), "events"));
 }

@@ -24,9 +24,11 @@ import { CATEGORY_LABELS } from "@/lib/programs";
 import {
   EVENT_FORMATS,
   HACKATHON_TYPES,
+  HACKATHON_TYPE_VALUES,
   type EventFormat,
   type HackathonType,
 } from "@/lib/location";
+import type { EventTemplate } from "@/lib/api/console/orgs";
 import {
   formatPrizePool,
   isPrizeCurrency,
@@ -240,14 +242,47 @@ const savedTime = (at: number) =>
  * "Save draft"), so leaving or refreshing doesn't lose it; an unfinished event is offered back
  * next time. The draft is removed once the event is created.
  */
+/** A local "YYYY-MM-DDTHH:mm" value, `days` from today at the given hour. */
+function localInput(days: number, hour: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Wizard fields pre-filled from a template; the organizer still reviews every step. */
+function fieldsFromTemplate(t: EventTemplate): Record<string, string> {
+  const hackathon = (HACKATHON_TYPE_VALUES as readonly string[]).includes(t.category);
+  // Starts tomorrow; registrations close after registrationDays, always before the end.
+  const end = 1 + Math.max(1, t.durationDays);
+  const closes = Math.min(t.registrationDays, end - 1);
+  return {
+    template: t.id,
+    tagline: t.tagline,
+    format: hackathon ? "hackathon" : t.category,
+    category: t.category,
+    mode: t.mode,
+    participation: t.participation,
+    teamMin: String(t.teamMin),
+    teamMax: String(t.teamMax),
+    approval: t.requireApproval ? "review" : "auto",
+    startDate: localInput(1, 10),
+    endDate: localInput(end, 18),
+    registrationDeadline: localInput(closes, 23),
+  };
+}
+
 export function NewHackathonWizard({
   orgId,
   userId,
   defaultEmail,
+  templates = [],
 }: {
   orgId: string;
   userId: string;
   defaultEmail: string;
+  templates?: EventTemplate[];
 }) {
   const draftKey = `${userId}:${orgId}`;
   const [found, setFound] = useState<EventDraft | null | undefined>(undefined);
@@ -268,8 +303,61 @@ export function NewHackathonWizard({
     };
   }, [draftKey]);
 
+  const chosen = templates.find((t) => t.id === draft?.fields.template);
+
   return (
     <div className="space-y-6">
+      {templates.length && !(found && !decided) ? (
+        <div className="border-line bg-ink-2 rounded-xl border p-5">
+          <p className="text-paper text-sm font-semibold">
+            {chosen ? `Template: ${chosen.name}` : "Start from a template"}
+          </p>
+          <p className="text-subtle mt-0.5 text-xs">
+            {chosen
+              ? `Rounds: ${chosen.rounds.join(" → ") || "one session"}. The wizard is pre-filled; review each step and change anything.`
+              : "Pre-fills the format, team size, dates and approval, and sets up the rounds, submission forms and FAQs. Everything stays editable."}
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {templates.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setDraft({
+                    savedAt: Date.now(),
+                    step: 0,
+                    fields: fieldsFromTemplate(t),
+                    files: {},
+                  });
+                  setFormKey((k) => k + 1);
+                  setDecided(true);
+                }}
+                className={cn(
+                  "rounded-lg border p-3 text-left transition-colors",
+                  chosen?.id === t.id
+                    ? "border-orange bg-orange-soft"
+                    : "border-line hover:border-line-strong hover:bg-ink-3",
+                )}
+              >
+                <span className="text-paper block text-sm font-medium">{t.name}</span>
+                <span className="text-subtle mt-1 block text-xs">{t.description}</span>
+              </button>
+            ))}
+          </div>
+          {chosen ? (
+            <button
+              type="button"
+              className="text-orange mt-3 text-xs font-medium hover:underline"
+              onClick={() => {
+                setDraft(null);
+                setFormKey((k) => k + 1);
+              }}
+            >
+              Start without a template
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {found && !decided ? (
         <div className="border-orange/40 bg-orange-soft flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4">
           <div>
@@ -492,6 +580,7 @@ function WizardForm({
         className="border-line bg-ink-2 rounded-xl border p-6 sm:p-8"
       >
         <input type="hidden" name="orgId" value={orgId} />
+        {d.template ? <input type="hidden" name="template" value={d.template} /> : null}
 
         <fieldset hidden={show(0)} className="space-y-5">
           <legend className="text-paper mb-2 text-base font-semibold">The basics</legend>

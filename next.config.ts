@@ -125,7 +125,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Markdown versions of event pages for AI agents (/hackathons/<slug>.md).
-    return [{ source: "/hackathons/:slug([a-z0-9-]+).md", destination: "/hackathons/:slug/md" }];
+    return [
+      { source: "/hackathons/:slug([a-z0-9-]+).md", destination: "/hackathons/:slug/md" },
+      // Builder profiles live at /@handle.
+      { source: "/@:handle([a-zA-Z0-9-]+)", destination: "/builders/:handle" },
+    ];
   },
   async redirects() {
     // Past events live on the main site (siteConfig.pastEventsUrl), not on the platform.

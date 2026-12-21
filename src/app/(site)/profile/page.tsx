@@ -27,8 +27,9 @@ import type { ComponentProps } from "react";
 
 import { PhoneInput } from "@/components/forms/phone-input";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
-import { Checkbox, Field, Input, Select } from "@/components/console/ui";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/console/ui";
 import { ActionForm, FormStatus, SubmitButton } from "@/components/forms/action-form";
+import { getPublicProfileSettings } from "@/lib/api/builders";
 import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { ProfileNav } from "@/components/profile/profile-nav";
 import { ResumeUpload } from "@/components/profile/resume-upload";
@@ -47,6 +48,7 @@ import { cn, initials } from "@/lib/utils";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
 
 import {
+  updatePublicProfileAction,
   updateAvatarAction,
   updateProfileAction,
   updateResumeAction,
@@ -61,6 +63,7 @@ const SECTIONS = [
   { id: "work", label: "Education & work" },
   { id: "expertise", label: "Skills" },
   { id: "links", label: "Links" },
+  { id: "public-profile", label: "Public profile" },
   { id: "resume", label: "Resume" },
   { id: "notifications", label: "Notifications" },
   { id: "organizations", label: "Organizations" },
@@ -136,6 +139,7 @@ export default async function ProfilePage() {
   });
   if (!profile) redirect(`/auth?redirect=${encodeURIComponent("/profile")}`);
   const { user, memberships, emailPreferences, emailEvents, resumeUrl } = profile;
+  const publicProfile = await getPublicProfileSettings().catch(() => null);
   const checklist = profileChecklist(user);
   const done = checklist.filter((item) => item.done).length;
   const complete = Math.round((done / checklist.length) * 100);
@@ -465,6 +469,69 @@ export default async function ProfilePage() {
                 <SubmitButton variant="accent">Save changes</SubmitButton>
               </div>
             </ActionForm>
+
+            {publicProfile ? (
+              <SettingsSection
+                id="public-profile"
+                icon={Globe}
+                title="Public profile"
+                description="Your proof of work: events, projects, wins, badges and certificates, built automatically. Never shows your email or phone."
+              >
+                <ActionForm action={updatePublicProfileAction} className="space-y-4">
+                  <Field
+                    label="Username"
+                    htmlFor="handle"
+                    required
+                    hint="3–30 lower-case letters, numbers or hyphens. Changing it changes your profile link."
+                  >
+                    <Input
+                      id="handle"
+                      name="handle"
+                      required
+                      minLength={3}
+                      maxLength={30}
+                      pattern="[a-z0-9][a-z0-9-]{1,28}[a-z0-9]"
+                      defaultValue={publicProfile.handle}
+                    />
+                  </Field>
+                  <Field label="Bio" htmlFor="bio" hint="Optional, up to 280 characters.">
+                    <Textarea
+                      id="bio"
+                      name="bio"
+                      rows={3}
+                      maxLength={280}
+                      defaultValue={publicProfile.bio}
+                      placeholder="What you build and what you're curious about"
+                    />
+                  </Field>
+                  <Checkbox
+                    name="public"
+                    defaultChecked={publicProfile.public}
+                    label="Show my public profile"
+                    hint="Turn off to hide it. Organizers of your events still see your registration."
+                  />
+                  <Checkbox
+                    name="whatsappOptIn"
+                    defaultChecked={publicProfile.whatsappOptIn}
+                    label="Send me event reminders on WhatsApp"
+                    hint="Optional. Coming soon: we'll use the phone number above. Turn off any time."
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    {publicProfile.public ? (
+                      <Link
+                        href={`/@${publicProfile.handle}`}
+                        className="text-orange inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                      >
+                        View my profile <ArrowUpRight className="size-3.5" />
+                      </Link>
+                    ) : (
+                      <span className="text-subtle text-sm">Your profile is hidden.</span>
+                    )}
+                    <SubmitButton variant="accent">Save public profile</SubmitButton>
+                  </div>
+                </ActionForm>
+              </SettingsSection>
+            ) : null}
 
             <SettingsSection
               id="resume"

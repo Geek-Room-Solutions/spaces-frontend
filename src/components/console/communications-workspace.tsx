@@ -241,6 +241,13 @@ export function CommunicationsWorkspace({
             data.status !== "not-configured" &&
               !(data.status === "accepted" && data.id && data.messageId),
           );
+        } else if (operation === "recommended-reminders") {
+          const added = typeof data.added === "number" ? data.added : 0;
+          setNotice(
+            added
+              ? `Added ${added} reminder${added === 1 ? "" : "s"}. They're on and listed below.`
+              : "All recommended reminders are already set up.",
+          );
         } else setNotice("Saved. Refreshing current status.");
         setRevision((v) => v + 1);
         if (
@@ -812,6 +819,18 @@ export function CommunicationsWorkspace({
       )}
       {section === "automation" && (
         <>
+          <Panel
+            title="Recommended reminders"
+            description="One click sets up the reminders most events need, for every submission round that hasn't ended: 2 days before the deadline and a last call 6 hours before to teams that haven't submitted, plus a nudge to incomplete teams when a round opens (team events). Already-added reminders are skipped."
+          >
+            <button
+              className={buttonClass}
+              disabled={busy}
+              onClick={() => void send("recommended-reminders", {})}
+            >
+              Turn on recommended reminders
+            </button>
+          </Panel>
           <Panel
             title="Automation rule"
             description="New rules are off by default. Select phase, relative offset, timezone and controlled template explicitly."

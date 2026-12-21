@@ -409,6 +409,12 @@ export function HackathonView({
                     </li>
                   ))}
                 </ol>
+                <Link
+                  href={`/hackathons/${program.slug}/projects`}
+                  className="text-orange mt-5 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                >
+                  See every project from this event →
+                </Link>
               </SectionCard>
             ) : null}
 

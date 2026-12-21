@@ -4,7 +4,7 @@ import Link from "next/link";
 import { NewHackathonWizard } from "@/components/console/new-hackathon-wizard";
 import { ConsoleHeader } from "@/components/console/ui";
 import { orgPath } from "@/lib/routes";
-import type { NewEventPage } from "@/lib/api/console/orgs";
+import type { EventTemplate, NewEventPage } from "@/lib/api/console/orgs";
 import { consoleGet, orgApiPath } from "@/lib/api/console/read";
 import { requireOrgAccess } from "@/server/access";
 
@@ -27,6 +27,10 @@ export default async function NewHackathonPage({
     orgApiPath(orgId, "/events/new"),
     { signIn: orgPath(orgId, "events/new") },
   );
+  const { templates } = await consoleGet<{ templates: EventTemplate[] }>(
+    orgApiPath(orgId, "/events/templates"),
+    { signIn: orgPath(orgId, "events/new") },
+  ).catch(() => ({ templates: [] as EventTemplate[] }));
 
   return (
     <div className="max-w-5xl">
@@ -46,7 +50,12 @@ export default async function NewHackathonPage({
         </p>
       ) : null}
       <div className="mt-8">
-        <NewHackathonWizard orgId={org.id} userId={userId} defaultEmail={defaultEmail} />
+        <NewHackathonWizard
+          orgId={org.id}
+          userId={userId}
+          defaultEmail={defaultEmail}
+          templates={templates}
+        />
       </div>
     </div>
   );
