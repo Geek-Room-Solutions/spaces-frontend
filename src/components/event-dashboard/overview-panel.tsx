@@ -1,6 +1,8 @@
 import { ArrowRight, ArrowUpRight, Award, Pin, Trophy, Upload } from "lucide-react";
 import Link from "next/link";
 
+import { ShowcaseSetting } from "@/components/event-dashboard/showcase-setting";
+
 import { LocalTime } from "@/components/ui/local-time";
 import { SectionCard } from "@/components/hackathon/section-card";
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +58,8 @@ export function OverviewPanel({ data, now }: { data: ReadyDashboard; now: Date }
           <ArrowUpRight className="text-subtle group-hover:text-orange size-4 shrink-0" />
         </Link>
       ) : null}
+
+      <ShowcaseSetting slug={slug} />
 
       <SectionCard id="announcements" eyebrow="Updates" title="Announcements" className="sm:p-8">
         {data.announcements.length ? (

@@ -81,7 +81,16 @@ function EventCard({ e }: { e: BuilderEvent }) {
         {e.project ? (
           <p className="text-muted flex items-center gap-1.5 text-sm">
             <FileCode2 className="size-4 shrink-0" />
-            <span className="truncate">{e.project}</span>
+            {e.projectId ? (
+              <Link
+                href={`/hackathons/${e.slug}/projects/${e.projectId}`}
+                className="text-paper truncate hover:underline"
+              >
+                {e.project}
+              </Link>
+            ) : (
+              <span className="truncate">{e.project}</span>
+            )}
             {e.team ? <span className="text-subtle truncate">· team {e.team}</span> : null}
           </p>
         ) : e.team ? (

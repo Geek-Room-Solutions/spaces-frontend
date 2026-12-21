@@ -13,6 +13,8 @@ export type BuilderEvent = {
   role: "participant" | "judge" | "mentor";
   team?: string;
   project?: string;
+  /** The project's showcase page id, once the event's results are out. */
+  projectId?: string;
   submitted: boolean;
   wins: string[];
   certificate?: string;

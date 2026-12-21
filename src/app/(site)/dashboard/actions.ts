@@ -85,3 +85,13 @@ export async function chooseTrackAction(_: DashboardActionState, formData: FormD
   const trackId = String(formData.get("trackId") ?? "");
   return run(formData.get("programSlug"), "/team/track", { trackId }, "PUT");
 }
+
+/** Show or hide the builder's project in the event's public showcase (any team member). */
+export async function setShowcaseVisibilityAction(_: DashboardActionState, formData: FormData) {
+  const slug = formData.get("slug");
+  const result = await run(slug, "/project/visibility", {
+    hidden: formData.get("show") === "on" ? "" : "on",
+  });
+  if (result.ok && typeof slug === "string") revalidatePath(`/hackathons/${slug}/projects`);
+  return result;
+}
