@@ -85,6 +85,23 @@ export type OrgOverview = OrgContext & {
 /** `GET /api/v1/orgs/{orgId}/events`. */
 export type OrgEvents = OrgContext & { hackathons: OrgHackathon[] };
 
+/** One ready-made event format (`GET /api/v1/orgs/{orgId}/events/templates`). */
+export type EventTemplate = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  participation: "team" | "individual";
+  teamMin: number;
+  teamMax: number;
+  mode: "online" | "offline" | "hybrid";
+  requireApproval: boolean;
+  durationDays: number;
+  registrationDays: number;
+  tagline: string;
+  rounds: string[];
+};
+
 /** `GET /api/v1/orgs/{orgId}/events/new`. */
 export type NewEventPage = { org: OrganizationRow; userId: string; defaultEmail: string };
 
