@@ -107,6 +107,13 @@ export async function renameReferralAction(_: FormState, formData: FormData): Pr
   });
 }
 
+export async function setReferralsPublicAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return hackathonAction(formData, "/referrals/visibility", { method: "PUT" });
+}
+
 export async function removeReferralAction(_: FormState, formData: FormData): Promise<FormState> {
   return hackathonAction(formData, `/referrals/${field(formData, "referralId")}`, {
     method: "DELETE",

@@ -121,3 +121,17 @@ export async function getProgramCalendar(slug: string) {
   if (!response.ok) throw new Error(`Calendar request failed (${response.status})`);
   return response.text();
 }
+
+export type ReferralLeaderboard = {
+  program: { title: string; slug: string };
+  leaderboard: { label: string; registrations: number; clicks: number }[];
+};
+
+/** An event's public referral leaderboard (refreshed every minute); null unless published. */
+export const getReferralLeaderboard = cache(async (slug: string) => {
+  if (!SLUG.test(slug)) return null;
+  return apiOrNull<ReferralLeaderboard>(`${path(slug)}/referrals`, {
+    anonymous: true,
+    next: { revalidate: 60, tags: ["programs", programTag(slug)] },
+  });
+});
