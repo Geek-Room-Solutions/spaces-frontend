@@ -2,7 +2,6 @@ import { Lock, PartyPopper } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { DoomsdayPassCard } from "@/components/doomsday/doomsday-pass-card";
 import { DashboardHeader } from "@/components/event-dashboard/dashboard-header";
 import { DashboardTabs } from "@/components/event-dashboard/dashboard-tabs";
 import { MentorsPanel } from "@/components/event-dashboard/mentors-panel";
@@ -117,9 +116,6 @@ export default async function EventDashboardPage({
               {tab === "overview" ? (
                 <div className="space-y-6">
                   {results ? <RoundResultCard slug={slug} {...results} compact /> : null}
-                  {h ? (
-                    <DoomsdayPassCard slug={slug} title={h.title} holder={session.user.name} />
-                  ) : null}
                   {progress ? <CurrentRoundCard slug={slug} progress={progress} /> : null}
                   <OverviewPanel data={data} now={now} />
                 </div>

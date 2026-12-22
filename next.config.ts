@@ -64,7 +64,6 @@ const nextConfig: NextConfig = {
   // Read from disk by the private download routes (see server/public-file).
   outputFileTracingIncludes: {
     "/dashboard/[slug]/certificate": ["./src/assets/certificates/**/*"],
-    "/dashboard/[slug]/doomsday-pass": ["./public/images/doomsday/**/*"],
     "/organizer/[org]/events/[hackathon]/round-results/certificate": [
       "./src/assets/certificates/**/*",
     ],

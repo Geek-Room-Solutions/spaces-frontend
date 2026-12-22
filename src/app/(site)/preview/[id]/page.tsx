@@ -35,7 +35,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         </Link>
       </div>
       {Landing ? (
-        <div data-doomsday-exempt="">
+        <div>
           <Landing program={program} more={[]} preview people={people} winners={winners} />
         </div>
       ) : (
