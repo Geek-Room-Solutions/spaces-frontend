@@ -6,14 +6,12 @@ import Link from "next/link";
 
 import { VerifyEmailNotice } from "@/components/auth/verify-email-notice";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
-import { MyDoomsdayPasses } from "@/components/doomsday/my-doomsday-passes";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getMyPrograms } from "@/lib/api/registrations";
 import { requireSession } from "@/lib/auth";
 import { formatLongRange } from "@/lib/dates";
-import { DOOMSDAY_PASSES } from "@/lib/doomsday";
 import { profileCompleteness, profileGaps } from "@/lib/profile";
 import { getProgramStatus } from "@/lib/programs";
 import { initials } from "@/lib/utils";
@@ -39,10 +37,6 @@ export default async function DashboardPage() {
   // Round results from events this builder submitted to without registering (form events).
   const resultsOnly = eventsWithMyResults(user.email).filter(
     (r) => !programs.some((p) => p?.slug === r.slug),
-  );
-  // Registrations that come with a Doomsday pass (the section hides itself once the edition ends).
-  const passes = programs.flatMap((p) =>
-    p && DOOMSDAY_PASSES[p.slug] ? [{ slug: p.slug, title: p.title }] : [],
   );
 
   return (
@@ -129,8 +123,6 @@ export default async function DashboardPage() {
             ) : null}
           </div>
         ) : null}
-
-        <MyDoomsdayPasses passes={passes} holder={user.name} />
 
         {resultsOnly.map((r) => (
           <Link

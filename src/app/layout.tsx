@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/cinzel";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 
 import { RevealObserver } from "@/components/shared/reveal-observer";
 import { siteConfig } from "@/config/site";
-import { DOOMSDAY_ENDS_AT } from "@/lib/doomsday";
 import { HOME_TITLE, ogImageUrl } from "@/lib/seo";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
@@ -16,7 +14,7 @@ import "./globals.css";
  * choice so it never flashes light. Light is the default;
  * we deliberately ignore the OS setting until the visitor picks a theme.
  */
-const themeScript = `document.documentElement.classList.add("js");try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}if(Date.now()<${DOOMSDAY_ENDS_AT}){document.documentElement.classList.add("doomsday")}`;
+const themeScript = `document.documentElement.classList.add("js");try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
