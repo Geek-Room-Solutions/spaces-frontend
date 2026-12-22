@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     alternates: { canonical: `/@${p.handle}` },
     openGraph: { title: `${p.name} on Spaces`, description, url: `/@${p.handle}`, type: "profile" },
+    // no images here: X then uses the profile's own card (opengraph-image.tsx), not the home card
+    twitter: { card: "summary_large_image", title: `${p.name} on Spaces`, description },
   };
 }
 
