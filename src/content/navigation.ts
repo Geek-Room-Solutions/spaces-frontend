@@ -5,6 +5,7 @@ export type NavItem = NavLink | { label: string; children: NavLink[] };
 
 export const mainNav: NavItem[] = [
   { label: "Events", href: "/hackathons" },
+  { label: "Jobs", href: "/jobs" },
   { label: "Archive", href: siteConfig.pastEventsUrl, external: true },
   {
     label: "For Companies",
@@ -77,6 +78,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Home", href: "/" },
       { label: "Events", href: "/hackathons" },
+      { label: "Jobs", href: "/jobs" },
       { label: "Past programs", href: siteConfig.pastEventsUrl, external: true },
       { label: "My Programs", href: "/dashboard" },
       { label: "Blogs", href: "/blog" },

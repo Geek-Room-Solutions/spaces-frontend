@@ -14,6 +14,7 @@ const STATIC_ROUTES: {
 }[] = [
   { path: "", priority: 1, changeFrequency: "daily" },
   { path: "/hackathons", priority: 0.9, changeFrequency: "daily" },
+  { path: "/jobs", priority: 0.8, changeFrequency: "daily" },
   { path: "/host", priority: 0.7, changeFrequency: "monthly" },
   { path: "/for-companies", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about-us", priority: 0.6, changeFrequency: "monthly" },
