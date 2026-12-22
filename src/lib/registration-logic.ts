@@ -90,3 +90,34 @@ export function visibleQuestions(
   };
   return new Set(questions.filter((q) => visible(q.id)).map((q) => q.id));
 }
+
+export type ProfileLinks = {
+  github?: string | null;
+  linkedin?: string | null;
+  twitter?: string | null;
+  portfolio?: string | null;
+};
+
+/**
+ * The builder's saved profile link for a link question, so "LinkedIn profile" or "GitHub" comes
+ * filled in. Matched by the site the organizer requires (options hold allowed hosts) or the label.
+ */
+export function profileLinkFor(
+  q: { type: QuestionType; label: string; options?: string[] | null },
+  links: ProfileLinks,
+): string | undefined {
+  if (q.type !== "url") return undefined;
+  const hosts = (q.options ?? []).join(" ").toLowerCase();
+  const label = q.label.toLowerCase();
+  const asks = (...keys: string[]) => keys.some((k) => hosts.includes(k) || label.includes(k));
+  const pick = asks("linkedin")
+    ? links.linkedin
+    : asks("github")
+      ? links.github
+      : asks("x.com", "twitter")
+        ? links.twitter
+        : asks("portfolio", "website")
+          ? links.portfolio
+          : null;
+  return pick || undefined;
+}

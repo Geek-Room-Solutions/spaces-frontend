@@ -27,7 +27,7 @@ import { PhoneInput } from "@/components/forms/phone-input";
 import { Button } from "@/components/ui/button";
 import { COUNTRIES } from "@/lib/countries";
 import { graduationYears } from "@/lib/profile";
-import { visibleQuestions } from "@/lib/registration-logic";
+import { profileLinkFor, visibleQuestions, type ProfileLinks } from "@/lib/registration-logic";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { cn } from "@/lib/utils";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
@@ -135,6 +135,8 @@ export function RegistrationForm({
     graduationYear?: number | null;
     jobTitle?: string | null;
     experienceYears?: number | null;
+    /** Saved profile links, filled into matching link questions. */
+    links?: ProfileLinks;
   };
 }) {
   const roleOptions = PARTICIPANT_ROLES.filter((r) => !roles || roles.includes(r.value));
@@ -596,7 +598,11 @@ export function RegistrationForm({
                   >
                     <QuestionField
                       question={q}
-                      defaultValue={answers[q.id] ?? draftFields[`q_${q.id}`]}
+                      defaultValue={
+                        answers[q.id] ??
+                        draftFields[`q_${q.id}`] ??
+                        profileLinkFor(q, user.links ?? {})
+                      }
                       onAnswer={answer(q.id)}
                     />
                   </div>
