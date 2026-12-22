@@ -1,12 +1,21 @@
 import { Briefcase, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { SegmentCount, segmentItem, segmentTrack } from "@/components/explore/segmented";
 import { JobCard } from "@/components/jobs/job-card";
+import { JobsTeaser } from "@/components/jobs/jobs-teaser";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getJobs, JOB_CATEGORIES, JOB_LEVELS, type JobFilters } from "@/lib/api/jobs";
+import {
+  getJobs,
+  getJobSummary,
+  JOB_CATEGORIES,
+  JOB_LEVELS,
+  type JobFilters,
+} from "@/lib/api/jobs";
+import { getSession } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +55,30 @@ export default async function JobsPage({
     where: one(sp.where),
     q: one(sp.q).slice(0, 60),
   };
+  const session = await getSession();
+  const heading = (
+    <SectionHeading
+      as="h1"
+      align="center"
+      eyebrow="Jobs"
+      title="Roles worth"
+      highlight="applying to."
+      description="Hand-picked roles in India and remote from top startups and tech companies, straight from their own job boards. Refreshed every 6 hours; closed roles disappear on their own."
+    />
+  );
+  // The board is for Spaces builders: signed-out visitors get a teaser, and everyone signed in
+  // finishes the one-time onboarding first, like other signed-in pages.
+  if (!session) {
+    return (
+      <section className="pt-36 pb-16 sm:pt-44">
+        <Container>
+          {heading}
+          <JobsTeaser summary={await getJobSummary()} />
+        </Container>
+      </section>
+    );
+  }
+  if (!session.user.onboardedAt) redirect("/welcome?next=%2Fjobs");
   const board = await getJobs(f);
   const jobs = board?.jobs ?? [];
   const counts = board?.counts ?? { category: {}, level: {}, where: {} };
@@ -55,14 +88,7 @@ export default async function JobsPage({
   return (
     <section className="pt-36 pb-16 sm:pt-44">
       <Container>
-        <SectionHeading
-          as="h1"
-          align="center"
-          eyebrow="Jobs"
-          title="Roles worth"
-          highlight="applying to."
-          description="Hand-picked roles in India and remote from top startups and tech companies, straight from their own job boards. Refreshed every 6 hours; closed roles disappear on their own."
-        />
+        {heading}
 
         <div className="glass-strong relative z-30 mt-12 flex flex-col gap-2 rounded-[28px] p-2 sm:sticky sm:top-20">
           <nav aria-label="Role" className={segmentTrack}>

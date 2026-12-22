@@ -57,12 +57,19 @@ export const JOB_LEVELS: { value: JobLevel; label: string }[] = [
 
 export type JobFilters = { category?: string; level?: string; where?: string; q?: string };
 
-/** The job board for some filters, refreshed every 5 minutes (the board itself every 6 hours). */
+/** The job board for some filters, for the signed-in builder (the API refuses anyone else). */
 export async function getJobs(f: JobFilters) {
   const query: Record<string, string> = {};
   for (const [k, v] of Object.entries(f)) if (v) query[k] = v;
   const qs = new URLSearchParams(query).toString();
-  return apiOrNull<JobBoard>(`/api/v1/jobs${qs ? `?${qs}` : ""}`, {
+  return apiOrNull<JobBoard>(`/api/v1/jobs${qs ? `?${qs}` : ""}`);
+}
+
+export type JobSummary = Omit<JobBoard, "jobs"> & { companies: number };
+
+/** What the board holds (totals only), for the signed-out teaser; refreshed every 5 minutes. */
+export async function getJobSummary() {
+  return apiOrNull<JobSummary>("/api/v1/jobs/summary", {
     anonymous: true,
     next: { revalidate: 300, tags: ["jobs"] },
   });
