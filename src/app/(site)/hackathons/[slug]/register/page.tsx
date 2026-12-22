@@ -234,6 +234,12 @@ export default async function RegisterPage({
                 graduationYear: user.graduationYear,
                 jobTitle: user.jobTitle,
                 experienceYears: user.experienceYears,
+                links: {
+                  github: user.githubUrl,
+                  linkedin: user.linkedinUrl,
+                  twitter: user.twitterUrl,
+                  portfolio: user.portfolioUrl,
+                },
               }}
             />
           </div>
