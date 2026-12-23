@@ -3,6 +3,7 @@
 import { AlertTriangle } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Checkbox, ConsoleHeader, Field, Input, Panel, Select, Table, Textarea, Th } from "./ui";
+import { FormatToolbar } from "./format-toolbar";
 
 type Filters = Record<string, string>;
 type Selection = {
@@ -138,6 +139,7 @@ export function CommunicationsWorkspace({
     selection: { mode: "all-filtered", expansion: "individual" },
   });
   const [preview, setPreview] = useState<Preview | null>(null);
+  const messageArea = useRef<HTMLTextAreaElement>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
@@ -627,7 +629,9 @@ export function CommunicationsWorkspace({
                     />
                   </Field>
                   <Field label="Message">
+                    <FormatToolbar target={messageArea} hackathonId={eventId} />
                     <Textarea
+                      ref={messageArea}
                       aria-label="Message"
                       rows={7}
                       value={draft.message || ""}

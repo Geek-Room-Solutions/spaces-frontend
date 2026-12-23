@@ -28,7 +28,7 @@ export default async function PageContentPage({
       >
         <Panel
           title="About"
-          description="Line breaks are kept; an empty line starts a new paragraph. **Bold**, [link text](https://…) for links, and images on their own line."
+          description="Use the toolbar for bold, italic, headings, lists, links and images. Line breaks are kept; an empty line starts a new paragraph."
         >
           <AboutEditor hackathonId={h.id} defaultValue={serializeParagraphs(h.content.overview)} />
         </Panel>

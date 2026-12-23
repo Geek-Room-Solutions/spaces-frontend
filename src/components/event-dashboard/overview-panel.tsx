@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShowcaseSetting } from "@/components/event-dashboard/showcase-setting";
 
 import { LocalTime } from "@/components/ui/local-time";
+import { AboutText } from "@/components/hackathon/about-text";
 import { SectionCard } from "@/components/hackathon/section-card";
 import { Badge } from "@/components/ui/badge";
 import type { ReadyDashboard } from "@/lib/api/registrations";
@@ -81,9 +82,9 @@ export function OverviewPanel({ data, now }: { data: ReadyDashboard; now: Date }
                   <LocalTime iso={a.createdAt.toISOString()} />
                 </p>
                 <p className="text-paper mt-1.5 font-semibold tracking-tight">{a.title}</p>
-                <p className="text-muted mt-1.5 text-sm leading-relaxed whitespace-pre-line">
-                  {a.body}
-                </p>
+                <div className="text-muted mt-1.5 space-y-2 text-sm leading-relaxed">
+                  <AboutText paragraphs={a.body.split(/\n\s*\n/)} />
+                </div>
               </li>
             ))}
           </ul>

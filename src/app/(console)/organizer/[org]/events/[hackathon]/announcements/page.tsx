@@ -1,5 +1,6 @@
 import { Pin, PinOff } from "lucide-react";
 import { AnnouncementPublish } from "@/components/console/announcement-publish";
+import { FormattedTextarea } from "@/components/console/format-toolbar";
 import { ItemRow } from "@/components/console/item-row";
 import { RemoveButton } from "@/components/console/remove-button";
 import {
@@ -10,7 +11,6 @@ import {
   Input,
   Panel,
   Select,
-  Textarea,
 } from "@/components/console/ui";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -38,12 +38,14 @@ const AUDIENCE = {
 type Announcement = AnnouncementRow;
 
 function AnnouncementFields({
+  hackathonId,
   idPrefix,
   a,
   tracks,
   rounds,
   sizes,
 }: {
+  hackathonId: string;
   idPrefix: string;
   a?: Announcement;
   tracks: { id: string; title: string }[];
@@ -62,8 +64,20 @@ function AnnouncementFields({
           placeholder="Problem statements are live"
         />
       </Field>
-      <Field label="Message" htmlFor={id("body")} required hint="Plain text; line breaks are kept.">
-        <Textarea id={id("body")} name="body" rows={6} maxLength={5000} defaultValue={a?.body} />
+      <Field
+        label="Message"
+        htmlFor={id("body")}
+        required
+        hint="Bold, headings, lists, links and images show on dashboards and in the email."
+      >
+        <FormattedTextarea
+          hackathonId={hackathonId}
+          id={id("body")}
+          name="body"
+          rows={6}
+          maxLength={5000}
+          defaultValue={a?.body}
+        />
       </Field>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Who sees it" htmlFor={id("audience")}>
@@ -149,7 +163,13 @@ export default async function AnnouncementsPage({
             resetOnSuccess
             className="space-y-4"
           >
-            <AnnouncementFields idPrefix="new" tracks={tracks} rounds={rounds} sizes={sizes} />
+            <AnnouncementFields
+              hackathonId={h.id}
+              idPrefix="new"
+              tracks={tracks}
+              rounds={rounds}
+              sizes={sizes}
+            />
             <AnnouncementPublish sizes={sizes} />
           </ActionForm>
         </Panel>
@@ -171,6 +191,7 @@ export default async function AnnouncementsPage({
                       className="space-y-4"
                     >
                       <AnnouncementFields
+                        hackathonId={h.id}
                         idPrefix={a.id}
                         a={a}
                         tracks={tracks}
