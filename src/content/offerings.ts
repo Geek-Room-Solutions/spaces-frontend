@@ -16,8 +16,8 @@ export interface OfferingFeature {
   eyebrow: string;
   title: string;
   points: string[];
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface Offering {
@@ -182,8 +182,6 @@ export const offerings: Offering[] = [
           "Tracks designed around your SDK, API or developer tool",
           "Builders adopt your tools natively while they hack",
         ],
-        image: "/images/programs/global-ai-hackathon/overview.webp",
-        imageAlt: "Global AI Hackathon",
       },
       {
         eyebrow: "Vibe-a-thons",
