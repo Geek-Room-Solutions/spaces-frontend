@@ -1,4 +1,5 @@
 import type { RichText } from "@/types/program";
+import { asset } from "@/lib/asset";
 
 export const BLOG_CATEGORIES = ["Hackathons", "Community", "Featured"] as const;
 export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
@@ -29,7 +30,7 @@ export const posts: BlogPost[] = [
     title: "Code Cubicle 6.0: 3,700+ builders and our biggest edition yet",
     excerpt:
       "Registrations closed with 3,700+ builders across 1,631 teams from 180+ colleges, before the finale at the Paytm office in Noida.",
-    cover: "/images/events/code-cubicle-6.webp",
+    cover: asset("/images/events/code-cubicle-6.webp"),
     date: "2026-10-14",
     category: "Hackathons",
     author: "Geek Room Team",
@@ -66,7 +67,7 @@ export const posts: BlogPost[] = [
     title: "HackBLR 2026: 1,500+ people, one room in Bengaluru",
     excerpt:
       "551 teams registered for our national-level AI hackathon; the top 50 built production-ready AI apps at the offline finale.",
-    cover: "/images/events/hackblr.png",
+    cover: asset("/images/events/hackblr.png"),
     date: "2026-05-02",
     category: "Hackathons",
     author: "Geek Room Team",
@@ -108,7 +109,7 @@ export const posts: BlogPost[] = [
     title: "Code Kshetra 2.0: 14,500+ applications for 150 spots",
     excerpt:
       "How a 36-hour hackathon at JIMS Rohini became one of North India's biggest, with under 5% of applicants accepted.",
-    cover: "/images/events/code-kshetra-2.jpg",
+    cover: asset("/images/events/code-kshetra-2.jpg"),
     date: "2025-02-20",
     category: "Featured",
     author: "Geek Room Team",
@@ -145,7 +146,7 @@ export const posts: BlogPost[] = [
     title: "Vibe-a-thon: the online coding jam where the only rule is vibe",
     excerpt:
       "Surprise problem statements, any AI tool you like and a music-driven room: how Vibe-a-thon brought builders worldwide together.",
-    cover: "/images/events/vibe-a-thon-2.jpg",
+    cover: asset("/images/events/vibe-a-thon-2.jpg"),
     date: "2025-07-05",
     category: "Community",
     author: "Geek Room Team",
@@ -176,7 +177,7 @@ export const posts: BlogPost[] = [
     title: "From a WhatsApp group to 150K+ builders",
     excerpt:
       "Geek Room started at MSIT in 2023. Here's how it grew into a global builder community with 80+ partners and builders from 500+ companies and 1000+ colleges.",
-    cover: "/images/home/network.jpg",
+    cover: asset("/images/home/network.jpg"),
     date: "2026-09-01",
     category: "Community",
     author: "Geek Room Team",

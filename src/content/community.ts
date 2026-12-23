@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 export type TeamMember = {
   name: string;
   photo: string;
@@ -8,60 +9,60 @@ export type TeamMember = {
 export const team: TeamMember[] = [
   {
     name: "Manas Chopra",
-    photo: "/images/team/manas.jpg",
+    photo: asset("/images/team/manas.jpg"),
     linkedin: "https://www.linkedin.com/in/themanasai/",
     x: "https://x.com/themanasai",
   },
   {
     name: "Deepti Rawat",
-    photo: "/images/team/deepti.jpg",
+    photo: asset("/images/team/deepti.jpg"),
     linkedin: "https://www.linkedin.com/in/the-deepti/",
   },
   {
     name: "Akshay Kumar Sharma",
-    photo: "/images/team/akshay.jpg",
+    photo: asset("/images/team/akshay.jpg"),
     linkedin: "https://www.linkedin.com/in/akshay-kumar-sharma-devvoyager/",
     x: "https://x.com/cappybaradeploy",
   },
   {
     name: "Jagriti Rai",
-    photo: "/images/team/jagriti.jpg",
+    photo: asset("/images/team/jagriti.jpg"),
     linkedin: "https://www.linkedin.com/in/jagriti-rai-379452335/",
     x: "https://x.com/jagritiwth",
   },
   {
     name: "Naman Dadhich",
-    photo: "/images/team/naman.jpg",
+    photo: asset("/images/team/naman.jpg"),
     linkedin: "https://www.linkedin.com/in/namannn04/",
     x: "https://x.com/namannn04",
   },
   {
     name: "Sanidhya Vats",
-    photo: "/images/team/sandy.jpg",
+    photo: asset("/images/team/sandy.jpg"),
     linkedin: "https://www.linkedin.com/in/sanidhya-vats",
     x: "https://x.com/vats_sanidhya",
   },
   {
     name: "Nevin Bali",
-    photo: "/images/team/bali.jpg",
+    photo: asset("/images/team/bali.jpg"),
     linkedin: "https://www.linkedin.com/in/nevinbali1012",
     x: "https://x.com/nevvv_devvv",
   },
   {
     name: "Tushar Teotia",
-    photo: "/images/team/tushar.jpg",
+    photo: asset("/images/team/tushar.jpg"),
     linkedin: "https://www.linkedin.com/in/tusharteotia/",
     x: "https://x.com/DegenerateUSER_",
   },
   {
     name: "Arpit Singh",
-    photo: "/images/team/arpit.jpg",
+    photo: asset("/images/team/arpit.jpg"),
     linkedin: "https://www.linkedin.com/in/arpit-singh08/",
     x: "https://x.com/Arpit_singh08",
   },
   {
     name: "Ishaan Vats",
-    photo: "/images/team/ishaan.jpg",
+    photo: asset("/images/team/ishaan.jpg"),
     linkedin: "https://www.linkedin.com/in/ishaanvats74/",
     x: "https://x.com/IshaanVats74",
   },
@@ -71,20 +72,24 @@ export const speakers = [
   {
     name: "Samyam Bhutani",
     role: "Partner Engineer @ Meta",
-    photo: "/images/speakers/samyam-bhutani.png",
+    photo: asset("/images/speakers/samyam-bhutani.png"),
   },
   {
     name: "Nishchay Dhankar",
     role: "Founding Engineer @ Nace AI",
-    photo: "/images/speakers/nishchay-dhankar.jpg",
+    photo: asset("/images/speakers/nishchay-dhankar.jpg"),
   },
   {
     name: "Ayon Roy",
     role: "Executive Data Scientist @ NielsenIQ",
-    photo: "/images/speakers/ayon-roy.jpg",
+    photo: asset("/images/speakers/ayon-roy.jpg"),
   },
-  { name: "Manav Gupta", role: "aka TensorBoy", photo: "/images/speakers/manav-gupta.jpeg" },
-  { name: "Sonu Kumar", role: "Founder @ AI Anytime", photo: "/images/speakers/sonu-kumar.png" },
+  { name: "Manav Gupta", role: "aka TensorBoy", photo: asset("/images/speakers/manav-gupta.jpeg") },
+  {
+    name: "Sonu Kumar",
+    role: "Founder @ AI Anytime",
+    photo: asset("/images/speakers/sonu-kumar.png"),
+  },
 ];
 
 export const milestones = [

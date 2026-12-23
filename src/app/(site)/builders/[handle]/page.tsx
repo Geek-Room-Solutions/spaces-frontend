@@ -19,6 +19,7 @@ import { siteConfig } from "@/config/site";
 import { getBuilder, type BuilderEvent } from "@/lib/api/builders";
 import { countryName } from "@/lib/countries";
 import { formatNumber } from "@/lib/utils";
+import { asset } from "@/lib/asset";
 
 export const revalidate = 120;
 
@@ -58,7 +59,9 @@ const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 
 function EventCard({ e }: { e: BuilderEvent }) {
-  const banner = e.banner.startsWith("http") ? e.banner : e.banner || "/images/home/network.jpg";
+  const banner = e.banner.startsWith("http")
+    ? e.banner
+    : e.banner || asset("/images/home/network.jpg");
   return (
     <li className="surface overflow-hidden rounded-[24px]">
       <Link href={`/hackathons/${e.slug}`} className="block">

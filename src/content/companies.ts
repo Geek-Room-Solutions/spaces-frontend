@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 /**
  * "For Companies": the formats Geek Room runs, how a program runs from brief to report, and the
  * proof. Numbers come from Geek Room's own event pages and case studies (geekroom.co.in).
@@ -38,7 +39,7 @@ export const formats: Format[] = [
         name: "Infer-a-thon",
         partner: "Superlinked",
         where: "Online · worldwide",
-        image: "/images/programs/infer-a-thon-superlinked/banner.webp",
+        image: asset("/images/programs/infer-a-thon-superlinked/banner.webp"),
         stats: [
           { value: "1,267", label: "Registrations" },
           { value: "175", label: "Projects submitted" },
@@ -48,7 +49,7 @@ export const formats: Format[] = [
         name: "Global AI Hackathon",
         partner: "Bifrost by Maxim AI",
         where: "Online · worldwide",
-        image: "/images/events/global-ai-hackathon.webp",
+        image: asset("/images/events/global-ai-hackathon.webp"),
         stats: [
           { value: "$11.5K", label: "Prize pool" },
           { value: "Worldwide", label: "Any country, teams of 1–4" },
@@ -58,7 +59,7 @@ export const formats: Format[] = [
         name: "Pears Global Hackathon",
         partner: "Pears Technology",
         where: "Online · worldwide",
-        image: "/images/events/pears-global-hackathon.jpg",
+        image: asset("/images/events/pears-global-hackathon.jpg"),
         stats: [
           { value: "$5,000", label: "Prize pool" },
           { value: "Free", label: "Open to anyone" },
@@ -81,7 +82,7 @@ export const formats: Format[] = [
         name: "Code Kshetra 2.0",
         partner: "Groq · Pathway",
         where: "Delhi · Feb 2025",
-        image: "/images/events/code-kshetra-2.jpg",
+        image: asset("/images/events/code-kshetra-2.jpg"),
         stats: [
           { value: "14,500+", label: "Applications" },
           { value: "150", label: "Spots in the room" },
@@ -91,7 +92,7 @@ export const formats: Format[] = [
         name: "HackBLR",
         partner: "Vapi · Qdrant · MLH",
         where: "Bengaluru · Apr 2026",
-        image: "/images/events/hackblr.png",
+        image: asset("/images/events/hackblr.png"),
         stats: [
           { value: "1,500+", label: "People in one room" },
           { value: "100+", label: "Companies" },
@@ -114,7 +115,7 @@ export const formats: Format[] = [
         name: "AI Race Month",
         partner: "GrandPrix at Paytm",
         where: "Online → Noida · Aug 2026",
-        image: "/images/events/grand-prix.jpg",
+        image: asset("/images/events/grand-prix.jpg"),
         stats: [
           { value: "500+", label: "Teams" },
           { value: "175+", label: "Colleges" },
@@ -124,7 +125,7 @@ export const formats: Format[] = [
         name: "Vibe-a-thon 2.0",
         partner: "OmniDimension",
         where: "Online · Jun 2025",
-        image: "/images/events/vibe-a-thon-2.jpg",
+        image: asset("/images/events/vibe-a-thon-2.jpg"),
         stats: [
           { value: "10 h", label: "Live vibe-coding jam" },
           { value: "Online", label: "Open to builders anywhere" },
@@ -147,7 +148,7 @@ export const formats: Format[] = [
         name: "Code Cubicle 3.0",
         partner: "Mastercard",
         where: "Gurugram · Sep 2024",
-        image: "/images/events/code-cubicle-3.jpg",
+        image: asset("/images/events/code-cubicle-3.jpg"),
         stats: [
           { value: "1st", label: "Exclusive hackathon" },
           { value: "On site", label: "At the Mastercard office" },
@@ -157,7 +158,7 @@ export const formats: Format[] = [
         name: "Code Cubicle 6.0",
         partner: "Finale at Paytm",
         where: "Noida · Oct 2026",
-        image: "/images/events/code-cubicle-6.webp",
+        image: asset("/images/events/code-cubicle-6.webp"),
         stats: [
           { value: "3,700+", label: "Builders registered" },
           { value: "1,631", label: "Teams formed" },
@@ -180,7 +181,7 @@ export const formats: Format[] = [
         name: "HackSmart",
         partner: "Battery Smart",
         where: "Gurugram · 2 editions",
-        image: "/images/events/hacksmart.png",
+        image: asset("/images/events/hacksmart.png"),
         stats: [
           { value: "2", label: "Editions" },
           { value: "PPIs", label: "Pre-placement interviews" },
@@ -190,7 +191,7 @@ export const formats: Format[] = [
         name: "Hire-A-Thon",
         partner: "InvoLead",
         where: "Gurugram · Nov 2024",
-        image: "/images/events/hire-a-thon.jpg",
+        image: asset("/images/events/hire-a-thon.jpg"),
         stats: [
           { value: "1st", label: "Hiring hackathon" },
           { value: "On site", label: "Real problem statements" },
@@ -213,7 +214,7 @@ export const formats: Format[] = [
         name: "Geek Room Meetups",
         partner: "Three editions",
         where: "Noida · Gurugram",
-        image: "/images/events/meetup-3.jpg",
+        image: asset("/images/events/meetup-3.jpg"),
         stats: [
           { value: "3", label: "Meetups" },
           { value: "35+", label: "Speakers and mentors" },
@@ -223,7 +224,7 @@ export const formats: Format[] = [
         name: "Speaker sessions",
         partner: "Engineers, founders, data scientists",
         where: "Online and in person",
-        image: "/images/events/meetup-1.jpg",
+        image: asset("/images/events/meetup-1.jpg"),
         stats: [
           { value: "35+", label: "Speakers so far" },
           { value: "150K+", label: "Builders to reach" },

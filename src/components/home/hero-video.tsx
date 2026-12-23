@@ -2,6 +2,7 @@
 
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
 
 const controlClass =
   "grid size-10 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:ring-4 focus-visible:ring-white/30 focus-visible:outline-none";
@@ -42,8 +43,8 @@ export function HeroVideo() {
         <video
           ref={video}
           className="aspect-video w-full object-cover"
-          src="/videos/spaces.mp4"
-          poster="/videos/spaces-poster.jpg"
+          src={asset("/videos/spaces.mp4")}
+          poster={asset("/videos/spaces-poster.jpg")}
           muted
           loop
           playsInline

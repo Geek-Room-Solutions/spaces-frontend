@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 export type Testimonial = {
   quote: string;
   /** Phrase inside the quote rendered in the accent colour. */
@@ -16,7 +17,7 @@ export const partnerTestimonials: Testimonial[] = [
     name: "Ankur Arora",
     role: "Vice President",
     company: "Mastercard AI Garage",
-    avatar: "/images/testimonials/ankur-arora.jpg",
+    avatar: asset("/images/testimonials/ankur-arora.jpg"),
   },
   {
     quote:
@@ -25,7 +26,7 @@ export const partnerTestimonials: Testimonial[] = [
     name: "Siddharth Chugh",
     role: "Azure Engineer",
     company: "Microsoft",
-    avatar: "/images/testimonials/siddharth-chugh.jpg",
+    avatar: asset("/images/testimonials/siddharth-chugh.jpg"),
   },
   {
     quote:
@@ -34,7 +35,7 @@ export const partnerTestimonials: Testimonial[] = [
     name: "Abhijit Kar",
     role: "Professor",
     company: "PhysicsWallah",
-    avatar: "/images/testimonials/abhijit-kar.jpg",
+    avatar: asset("/images/testimonials/abhijit-kar.jpg"),
   },
 ];
 
