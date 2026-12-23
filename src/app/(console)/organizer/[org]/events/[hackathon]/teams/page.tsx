@@ -220,6 +220,7 @@ export default async function TeamsPage({
             </div>
             <div className="border-line flex flex-wrap items-center gap-2 border-t pt-3">
               <EmailComposer
+                hackathonId={h.id}
                 previewAction={previewTeamsEmailAction}
                 submitName="intent"
                 submitValue="email"

@@ -159,6 +159,7 @@ export default async function SubmissionsPage({
                   <>
                     <span className="bg-line mx-1 h-5 w-px" aria-hidden="true" />
                     <EmailComposer
+                      hackathonId={h.id}
                       previewAction={previewSubmissionsEmailAction}
                       submitName="intent"
                       submitValue="email"

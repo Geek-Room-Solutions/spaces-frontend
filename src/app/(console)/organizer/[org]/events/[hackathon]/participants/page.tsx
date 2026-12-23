@@ -542,6 +542,7 @@ export default async function ParticipantsPage({
                 )}
                 <div className="border-line mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
                   <EmailComposer
+                    hackathonId={h.id}
                     previewAction={previewParticipantsEmailAction}
                     submitName="intent"
                     submitValue="email"

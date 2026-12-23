@@ -220,7 +220,11 @@ export default async function PeoplePage({
               </div>
             </fieldset>
             <div className="flex flex-wrap gap-2">
-              <EmailComposer previewAction={previewPeopleEmailAction} selectionName="personIds" />
+              <EmailComposer
+                hackathonId={h.id}
+                previewAction={previewPeopleEmailAction}
+                selectionName="personIds"
+              />
             </div>
           </ActionForm>
         </Panel>

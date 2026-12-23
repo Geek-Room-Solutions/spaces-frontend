@@ -3,6 +3,7 @@
 import { Eye, Mail, PencilLine, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { FormatToolbar } from "@/components/console/format-toolbar";
 import { Field, Input, Textarea } from "@/components/console/ui";
 import {
   FormStatus,
@@ -36,6 +37,7 @@ const dialogClass =
  * inside the caller's form and never nests one; its fields only post while it is open.
  */
 export function EmailComposer({
+  hackathonId,
   previewAction,
   submitName,
   submitValue,
@@ -43,6 +45,8 @@ export function EmailComposer({
   selectionName,
   triggerLabel = "Email selected",
 }: {
+  /** For image uploads from the formatting toolbar. */
+  hackathonId: string;
   previewAction: Action;
   submitName?: string;
   submitValue?: string;
@@ -54,6 +58,7 @@ export function EmailComposer({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLDialogElement>(null);
+  const messageArea = useRef<HTMLTextAreaElement>(null);
   const confirmer = useRef<HTMLDialogElement>(null);
   const revision = useRef(0);
   const sending = useRef(false);
@@ -263,8 +268,10 @@ export function EmailComposer({
                     }}
                   />
                 </Field>
-                <Field label="Message (plain text)" htmlFor="email-message">
+                <Field label="Message" htmlFor="email-message">
+                  <FormatToolbar target={messageArea} hackathonId={hackathonId} />
                   <Textarea
+                    ref={messageArea}
                     id="email-message"
                     rows={9}
                     maxLength={5000}
