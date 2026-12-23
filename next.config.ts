@@ -133,7 +133,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Past events live on the main site (siteConfig.pastEventsUrl), not on the platform.
     const pastEvents = "https://www.geekroom.co.in/event";
+    // Static artwork and video moved to S3 behind CloudFront (src/lib/asset.ts); old links,
+    // cached previews and emails that still point here follow it.
+    const assets = "https://d4808twzxm8g1.cloudfront.net/site/spaces";
     return [
+      { source: "/images/:path*", destination: `${assets}/images/:path*`, permanent: true },
+      { source: "/videos/:path*", destination: `${assets}/videos/:path*`, permanent: true },
       { source: "/programs", destination: pastEvents, permanent: false },
       { source: "/event", destination: pastEvents, permanent: false },
       { source: "/our-clientele", destination: "/our-partners", permanent: true },

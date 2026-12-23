@@ -67,6 +67,7 @@ import { RouteMap } from "./route-map";
 import { StationNav } from "./station-nav";
 
 import "./bombay-hacks.css";
+import { asset } from "@/lib/asset";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -262,7 +263,7 @@ export function BombayHacksView({
               </span>
               <span className="bh-mono text-[#ffd400]">×</span>
               <Image
-                src="/images/programs/bombay-hacks/icit.png"
+                src={asset("/images/programs/bombay-hacks/icit.png")}
                 alt="ICIT India"
                 width={1303}
                 height={753}
@@ -666,7 +667,7 @@ export function BombayHacksView({
               <div className="border-2 border-dashed border-[#ffd400]/40 p-6 sm:p-7">
                 <div className="flex items-center gap-5">
                   <Image
-                    src="/images/programs/bombay-hacks/icit.png"
+                    src={asset("/images/programs/bombay-hacks/icit.png")}
                     alt="ICIT India"
                     width={1303}
                     height={753}

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 export type OfferingIcon =
   | "trophy"
   | "briefcase"
@@ -66,7 +67,7 @@ export const offerings: Offering[] = [
           "Schedule, tracks, prizes and rules on one Geek Room program page",
           "Registrations, teams and invite codes handled on the platform",
         ],
-        image: "/images/events/code-cubicle-6.webp",
+        image: asset("/images/events/code-cubicle-6.webp"),
         imageAlt: "Code Cubicle 6.0 banner",
       },
       {
@@ -76,7 +77,7 @@ export const offerings: Offering[] = [
           "Tap into a global network of developers, founders and engineers",
           "Targeted outreach across 1000+ colleges and 10+ media channels",
         ],
-        image: "/images/home/developers.jpg",
+        image: asset("/images/home/developers.jpg"),
         imageAlt: "Developers at a Geek Room hackathon",
       },
       {
@@ -86,7 +87,7 @@ export const offerings: Offering[] = [
           "We've hosted finales at Microsoft, Mastercard and Paytm offices",
           "Your engineers mentor and judge, your brand owns the room",
         ],
-        image: "/images/events/code-cubicle-3.jpg",
+        image: asset("/images/events/code-cubicle-3.jpg"),
         imageAlt: "Code Cubicle 3.0 finale at Mastercard",
       },
       {
@@ -96,7 +97,7 @@ export const offerings: Offering[] = [
           "Registrations, shortlists, submissions and reach, round by round",
           "A recap report plus content your brand team can reuse",
         ],
-        image: "/images/events/grand-prix.jpg",
+        image: asset("/images/events/grand-prix.jpg"),
         imageAlt: "AI Race Month GrandPrix finale",
       },
     ],
@@ -129,7 +130,7 @@ export const offerings: Offering[] = [
           "Candidates prove themselves on real-world problem statements",
           "Your tech panel judges projects and gives direct feedback",
         ],
-        image: "/images/events/hacksmart.png",
+        image: asset("/images/events/hacksmart.png"),
         imageAlt: "HackSmart 2026",
       },
       {
@@ -139,7 +140,7 @@ export const offerings: Offering[] = [
           "Reach final-year students and working professionals in one program",
           "Profile-based shortlisting so only serious builders make the cut",
         ],
-        image: "/images/events/hire-a-thon.jpg",
+        image: asset("/images/events/hire-a-thon.jpg"),
         imageAlt: "Hire-A-Thon with InvoLead",
       },
       {
@@ -149,7 +150,7 @@ export const offerings: Offering[] = [
           "Your mentors, your problems and your culture, in front of the community",
           "Content and campaigns that keep your brand top of mind after the event",
         ],
-        image: "/images/home/network.jpg",
+        image: asset("/images/home/network.jpg"),
         imageAlt: "Builders networking at a Geek Room event",
       },
     ],
@@ -190,7 +191,7 @@ export const offerings: Offering[] = [
           "Surprise problem statements revealed live",
           "Solo builds with any AI tool, in a music-driven room",
         ],
-        image: "/images/events/vibe-a-thon-2.jpg",
+        image: asset("/images/events/vibe-a-thon-2.jpg"),
         imageAlt: "Vibe-a-thon 2.0",
       },
       {
@@ -200,7 +201,7 @@ export const offerings: Offering[] = [
           "Online submission rounds with clear judging criteria",
           "Expert mentorship and support on Discord throughout",
         ],
-        image: "/images/events/pears-global-hackathon.jpg",
+        image: asset("/images/events/pears-global-hackathon.jpg"),
         imageAlt: "Pears Global Hackathon",
       },
     ],
@@ -233,7 +234,7 @@ export const offerings: Offering[] = [
           "Workshops and tech talks at hackathons, meetups and campuses",
           "Hackers try your tools on the spot and keep using them",
         ],
-        image: "/images/events/meetup-3.jpg",
+        image: asset("/images/events/meetup-3.jpg"),
         imageAlt: "Geek Room Meetup #3",
       },
       {
@@ -243,7 +244,7 @@ export const offerings: Offering[] = [
           "Showcase your open-source projects to contributors",
           "Recordings and content that live on across our channels",
         ],
-        image: "/images/home/safe-space.jpg",
+        image: asset("/images/home/safe-space.jpg"),
         imageAlt: "Builders learning at a Geek Room session",
       },
     ],
@@ -276,7 +277,7 @@ export const offerings: Offering[] = [
           "Tech talks, product showcases and networking at your office",
           "Developers, designers, students and founders in one room",
         ],
-        image: "/images/events/meetup-2.jpg",
+        image: asset("/images/events/meetup-2.jpg"),
         imageAlt: "Geek Room Meetup #2",
       },
       {
@@ -286,7 +287,7 @@ export const offerings: Offering[] = [
           "Newsletters, socials and community channels reaching 150K+ builders",
           "Roadshows that take your brand campus to campus",
         ],
-        image: "/images/events/meetup-1.jpg",
+        image: asset("/images/events/meetup-1.jpg"),
         imageAlt: "Geek Room Meetup #1",
       },
     ],
@@ -319,7 +320,7 @@ export const offerings: Offering[] = [
           "MSIT, JIMS, GTBIT, ADGIPS, BVIMR, Plaksha, KIET, SRMIST and more",
           "Each chapter runs its own hackathons, workshops and talks",
         ],
-        image: "/images/events/code-kshetra-1.jpg",
+        image: asset("/images/events/code-kshetra-1.jpg"),
         imageAlt: "Code Kshetra 1.0 at JIMS",
       },
       {
@@ -329,7 +330,7 @@ export const offerings: Offering[] = [
           "Code Kshetra 2.0 drew 14,500+ applications for 150 spots",
           "Bring your brand to campus with workshops and tracks",
         ],
-        image: "/images/events/code-kshetra-2.jpg",
+        image: asset("/images/events/code-kshetra-2.jpg"),
         imageAlt: "Code Kshetra 2.0",
       },
     ],
