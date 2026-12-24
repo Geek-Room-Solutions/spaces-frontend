@@ -51,8 +51,10 @@ type RuleInput = {
   expectedVersion?: number;
   enabled: boolean;
   phaseId: string;
-  trigger: "phase-start" | "phase-end";
+  trigger: "phase-start" | "phase-end" | "repeat";
   offsetMinutes: number;
+  /** For "repeat": every N days after the rule is turned on, until the phase ends. */
+  everyDays?: number;
   timezone: string;
   templateId: string;
   filters: Filters;
@@ -128,6 +130,7 @@ export function CommunicationsWorkspace({
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
   const [replies, setReplies] = useState<Reply[]>([]);
+  const [nudge, setNudge] = useState({ phaseId: "", everyDays: 2 });
   const [rule, setRule] = useState<RuleInput>({
     enabled: false,
     phaseId: "",
@@ -836,6 +839,67 @@ export function CommunicationsWorkspace({
             </button>
           </Panel>
           <Panel
+            title="Submission reminders"
+            description="Off until you turn them on, usually when the problem statements go live. Every few days until the round's deadline, only the teams that haven't submitted get a reminder. Editing or turning a reminder back on restarts its count."
+          >
+            <div className="grid gap-4 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
+              <Field label="Round">
+                <Select
+                  aria-label="Submission round"
+                  value={nudge.phaseId}
+                  onChange={(e) => setNudge({ ...nudge, phaseId: e.target.value })}
+                >
+                  <option value="">Choose round</option>
+                  {meta.phases.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Every (days)">
+                <Input
+                  aria-label="Every how many days"
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={nudge.everyDays}
+                  onChange={(e) => setNudge({ ...nudge, everyDays: Number(e.target.value) })}
+                />
+              </Field>
+              <button
+                className={buttonClass}
+                disabled={
+                  busy ||
+                  !nudge.phaseId ||
+                  !Number.isInteger(nudge.everyDays) ||
+                  nudge.everyDays < 1 ||
+                  nudge.everyDays > 30
+                }
+                onClick={() =>
+                  void send("save-rule", {
+                    enabled: true,
+                    phaseId: nudge.phaseId,
+                    trigger: "repeat",
+                    everyDays: nudge.everyDays,
+                    offsetMinutes: 0,
+                    timezone: "Asia/Kolkata",
+                    templateId: "submission-reminder",
+                    filters: {},
+                    selection: { mode: "all-filtered", expansion: "individual" },
+                  })
+                }
+              >
+                Turn on reminders
+              </button>
+            </div>
+            <p className="text-subtle mt-3 text-sm">
+              The first reminder goes out {nudge.everyDays || "N"} day
+              {nudge.everyDays === 1 ? "" : "s"} after you turn it on. Turn it off any time under
+              Saved rules.
+            </p>
+          </Panel>
+          <Panel
             title="Automation rule"
             description="New rules are off by default. Select phase, relative offset, timezone and controlled template explicitly."
           >
@@ -869,8 +933,21 @@ export function CommunicationsWorkspace({
                 >
                   <option value="phase-start">Phase start</option>
                   <option value="phase-end">Phase end</option>
+                  <option value="repeat">Repeat every N days</option>
                 </Select>
               </Field>
+              {rule.trigger === "repeat" && (
+                <Field label="Every (days)">
+                  <Input
+                    aria-label="Repeat every days"
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={rule.everyDays ?? 2}
+                    onChange={(e) => setRule({ ...rule, everyDays: Number(e.target.value) })}
+                  />
+                </Field>
+              )}
               <Field label="Offset in minutes" hint="Negative = before; positive = after.">
                 <Input
                   aria-label="Offset in minutes"
@@ -1010,8 +1087,11 @@ export function CommunicationsWorkspace({
             {rules.map((r) => (
               <article className="border-line mb-3 rounded-lg border p-3" key={r.id}>
                 <p>
-                  {r.input.templateId} · {r.input.trigger} {r.input.offsetMinutes} min ·{" "}
-                  {r.input.timezone} · {r.enabled ? "Enabled" : "Off"}
+                  {r.input.templateId} ·{" "}
+                  {r.input.trigger === "repeat"
+                    ? `every ${r.input.everyDays} day${r.input.everyDays === 1 ? "" : "s"}`
+                    : `${r.input.trigger} ${r.input.offsetMinutes} min`}{" "}
+                  · {r.input.timezone} · {r.enabled ? "Enabled" : "Off"}
                 </p>
                 <button
                   className={buttonClass}
