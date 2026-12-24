@@ -153,7 +153,6 @@ export function RegistrationForm({
   const [draftReady, setDraftReady] = useState(false);
   const [draftRevision, setDraftRevision] = useState(0);
   const [draftStatus, setDraftStatus] = useState("Loading saved draft…");
-  const [remind, setRemind] = useState(false);
   const draftUrl = `/api/v1/programs/${encodeURIComponent(programSlug)}/registration-draft`;
   // Answers to the organisers' questions, so conditional ones appear as soon as they apply.
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -174,7 +173,6 @@ export function RegistrationForm({
         const { draft } = await response.json();
         if (draft) {
           setDraftFields(draft.fields);
-          setRemind(Boolean(draft.reminderPermission));
           setAnswers(
             Object.fromEntries(
               Object.entries(draft.fields as Record<string, string>)
@@ -226,7 +224,7 @@ export function RegistrationForm({
         )
           fields[key] = value;
       }
-      const body = JSON.stringify({ fields, reminderPermission: remind });
+      const body = JSON.stringify({ fields, reminderPermission: false });
       if (new TextEncoder().encode(body).byteLength > 16384) {
         setDraftStatus("Draft is too large to save. You can still complete registration.");
         return;
@@ -255,7 +253,7 @@ export function RegistrationForm({
       active = false;
       clearTimeout(timer);
     };
-  }, [draftReady, draftRevision, draftUrl, pending, remind, role, teamMode]);
+  }, [draftReady, draftRevision, draftUrl, pending, role, teamMode]);
 
   const errors = state.fieldErrors;
   // Steps are numbered in the order they appear, so skipped ones leave no gap.
@@ -287,17 +285,6 @@ export function RegistrationForm({
         Drafts are saved to your account for 30 days. Team invite codes and the agreement checkbox
         are not saved in drafts.
       </p>
-      <label className="text-muted flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-        {/* Not named: it never posts with the registration, only with the draft. */}
-        <input
-          type="checkbox"
-          checked={remind}
-          disabled={!draftReady}
-          onChange={(e) => setRemind(e.target.checked)}
-          className="accent-orange mt-0.5 size-[18px] shrink-0 cursor-pointer"
-        />
-        <span>Email me a weekly reminder to finish if I leave before registering.</span>
-      </label>
       <fieldset key={draftReady ? "ready" : "loading"} disabled={!draftReady} className="contents">
         <input type="hidden" name="programSlug" value={programSlug} />
         <input type="hidden" name="teamMode" value={teamMode} />
