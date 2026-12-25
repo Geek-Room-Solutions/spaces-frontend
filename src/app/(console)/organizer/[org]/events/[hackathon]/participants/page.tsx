@@ -30,25 +30,28 @@ import {
 } from "@/server/console/actions/participants";
 import type { ParticipantsData } from "@/lib/api/console/participants";
 import { consoleGetOrRestricted, hackathonApiPath } from "@/lib/api/console/read";
-import { SORTS, TEAM_STATES } from "@/lib/console/participants";
+import { SORTS, TEAM_STATES, isIncomplete } from "@/lib/console/participants";
 
 const REVIEW_TONE = {
   approved: "success",
   pending: "teal",
   waitlisted: "teal",
   rejected: "neutral",
+  incomplete: "neutral",
 } as const;
 const REVIEW_LABEL = {
   approved: "Selected",
   pending: "Pending",
   waitlisted: "Waitlisted",
   rejected: "Rejected",
+  incomplete: "Incomplete",
 } as const;
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Selected" },
   { value: "waitlisted", label: "Waitlisted" },
   { value: "rejected", label: "Rejected" },
+  { value: "incomplete", label: "Incomplete" },
   { value: "withdrawn", label: "Withdrawn" },
 ];
 const GENDER_OPTIONS = [
@@ -428,6 +431,16 @@ export default async function ParticipantsPage({
                   count: counts[r] ?? 0,
                   href: `${base}${query({ review: r, page: undefined })}`,
                 })),
+                ...(counts.incomplete
+                  ? [
+                      {
+                        value: "incomplete",
+                        label: "Incomplete",
+                        count: counts.incomplete,
+                        href: `${base}${query({ review: "incomplete", page: undefined })}`,
+                      },
+                    ]
+                  : []),
                 ...(counts.withdrawn
                   ? [
                       {
@@ -658,6 +671,13 @@ export default async function ParticipantsPage({
                         <td className="space-y-1.5">
                           {r.status === "withdrawn" ? (
                             <Badge>Withdrawn</Badge>
+                          ) : isIncomplete(r) ? (
+                            <>
+                              <Badge>Incomplete</Badge>
+                              <span className="text-subtle block text-[11px]">
+                                {r.status === "draft" ? "Didn't finish the form" : "On Unstop"}
+                              </span>
+                            </>
                           ) : (
                             <Badge tone={REVIEW_TONE[r.review]}>{REVIEW_LABEL[r.review]}</Badge>
                           )}

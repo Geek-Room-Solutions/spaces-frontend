@@ -6,6 +6,11 @@
 
 export const PAGE_SIZE = 30;
 
+/** Unfinished: a draft row, or a registration imported as incomplete (Unstop "Reg. Status"). */
+export const isIncomplete = (r: { review: string; answers: Record<string, unknown> }) =>
+  r.review === "incomplete" ||
+  (r.answers._import as { status?: string } | undefined)?.status === "Incomplete";
+
 export const PROGRESS_STATES = [
   { value: "submitted", label: "Submitted" },
   { value: "not_submitted", label: "Not submitted" },
@@ -37,7 +42,7 @@ type Values<T extends readonly { value: string }[]> = T[number]["value"];
 
 export type ParticipantFilters = {
   q?: string;
-  review?: "pending" | "approved" | "waitlisted" | "rejected" | "withdrawn";
+  review?: "pending" | "approved" | "waitlisted" | "rejected" | "withdrawn" | "incomplete";
   /** Round view: approved builders who cleared every earlier round. */
   round?: string;
   /** Submission state, in one round (`progressPhase`) or any. */

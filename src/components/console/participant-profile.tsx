@@ -7,6 +7,7 @@ import type { ParticipantRow } from "@/lib/api/console/participants";
 import type { RegistrationQuestionRow } from "@/lib/api/console/types";
 import { countryName } from "@/lib/countries";
 import { formatStamp } from "@/lib/dates";
+import { isIncomplete } from "@/lib/console/participants";
 import { splitChoices } from "@/lib/registration-logic";
 import { GENDERS, PARTICIPANT_ROLES } from "@/lib/validation/registration";
 
@@ -21,6 +22,7 @@ const REVIEW = {
   pending: { label: "Pending", tone: "teal" },
   waitlisted: { label: "Waitlisted", tone: "teal" },
   rejected: { label: "Rejected", tone: "neutral" },
+  incomplete: { label: "Incomplete", tone: "neutral" },
 } as const;
 
 const SAFE_URL = /^https?:\/\/[^\s<>"']+$/i;
@@ -138,7 +140,7 @@ export function ParticipantProfile({
   questions: RegistrationQuestionRow[];
   hackathonId: string;
 }) {
-  const review = REVIEW[r.review];
+  const review = REVIEW[isIncomplete(r) ? "incomplete" : r.review];
   const links = [
     r.githubUrl ? { href: r.githubUrl, label: "GitHub", Icon: Github } : null,
     r.linkedinUrl ? { href: r.linkedinUrl, label: "LinkedIn", Icon: Linkedin } : null,
