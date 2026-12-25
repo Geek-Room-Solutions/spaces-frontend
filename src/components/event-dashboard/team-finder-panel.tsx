@@ -1,7 +1,9 @@
-import { Search, UserPlus, Users } from "lucide-react";
+import { Inbox, Mail, Search, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 
 import {
+  finderAcceptAction,
+  finderDeclineAction,
   finderInviteAction,
   finderLookingAction,
   finderRecruitingAction,
@@ -15,16 +17,77 @@ import { getTeamFinder } from "@/lib/api/showcase";
 /**
  * The team finder on the Team tab: solo builders list themselves with a pitch, team leaders list
  * their team as recruiting, and each side can invite or ask to join in one click. Only this
- * event's participants see it; emails are never shown.
+ * event's participants see it. Emails stay hidden, except a requester's, which they agree to
+ * share with the leader of the team they ask to join.
  */
-export async function TeamFinderPanel({ slug }: { slug: string }) {
+export async function TeamFinderPanel({ slug, request }: { slug: string; request?: string }) {
   const board = await getTeamFinder(slug);
   if (!board) return null;
-  const { me, builders, teams, teamsOpen } = board;
+  const { me, builders, teams, teamsOpen, requests = [], requested = [] } = board;
   const canInvite = me.isLeader && !!me.teamId && teamsOpen;
 
   return (
     <SectionCard id="team-finder" eyebrow="Team finder" title="Find teammates" className="sm:p-8">
+      {requests.length ? (
+        <div className="mb-6" id="join-requests">
+          <h3 className="text-paper flex items-center gap-2 text-sm font-semibold">
+            <Inbox className="size-4" /> Requests to join {me.teamName ?? "your team"} (
+            {requests.length})
+          </h3>
+          <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {requests.map((q) => (
+              <li
+                key={q.id}
+                className={`bg-ink-3/50 space-y-2 rounded-[22px] p-5 ${
+                  q.id === request ? "ring-orange ring-2" : ""
+                }`}
+              >
+                <p className="text-paper font-semibold">
+                  {q.handle ? (
+                    <Link href={`/@${q.handle}`} className="hover:underline">
+                      {q.name}
+                    </Link>
+                  ) : (
+                    q.name
+                  )}
+                </p>
+                <a
+                  href={`mailto:${q.email}`}
+                  className="text-orange inline-flex items-center gap-1.5 text-sm hover:underline"
+                >
+                  <Mail className="size-3.5" /> {q.email}
+                </a>
+                {q.note ? <p className="text-muted text-sm">“{q.note}”</p> : null}
+                {teamsOpen ? (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <ActionForm
+                      action={finderAcceptAction}
+                      hidden={{ slug, requestId: q.id }}
+                      inlineStatus
+                    >
+                      <SubmitButton variant="accent" size="sm">
+                        Accept
+                      </SubmitButton>
+                    </ActionForm>
+                    <ActionForm
+                      action={finderDeclineAction}
+                      hidden={{ slug, requestId: q.id }}
+                      inlineStatus
+                    >
+                      <SubmitButton variant="ghost" size="sm">
+                        Decline
+                      </SubmitButton>
+                    </ActionForm>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="text-subtle mt-2 text-xs">
+            Accepting adds them to your team and emails them your address and the team code.
+          </p>
+        </div>
+      ) : null}
       {!teamsOpen ? (
         <p className="text-muted text-sm">Teams are locked for this event.</p>
       ) : (
@@ -102,21 +165,35 @@ export async function TeamFinderPanel({ slug }: { slug: string }) {
                   <p className="text-subtle text-xs">{t.members.join(", ")}</p>
                 ) : null}
                 {me.solo && teamsOpen ? (
-                  <ActionForm
-                    action={finderRequestAction}
-                    hidden={{ slug, teamId: t.id }}
-                    className="flex gap-2 pt-1"
-                  >
-                    <Input
-                      name="note"
-                      maxLength={300}
-                      aria-label="Note to the team"
-                      placeholder="Add a note (optional)"
-                    />
-                    <SubmitButton variant="accent" size="sm">
-                      Ask to join
-                    </SubmitButton>
-                  </ActionForm>
+                  requested.includes(t.id) ? (
+                    <p className="text-subtle pt-1 text-xs">
+                      Request sent. The leader has your email and will get back to you.
+                    </p>
+                  ) : (
+                    <ActionForm
+                      action={finderRequestAction}
+                      hidden={{ slug, teamId: t.id }}
+                      className="space-y-2 pt-1"
+                    >
+                      <div className="flex gap-2">
+                        <Input
+                          name="note"
+                          maxLength={300}
+                          aria-label="Note to the team"
+                          placeholder="Add a note (optional)"
+                        />
+                        <SubmitButton variant="accent" size="sm">
+                          Ask to join
+                        </SubmitButton>
+                      </div>
+                      <Checkbox
+                        name="shareEmail"
+                        required
+                        label="Share my email with this team's leader"
+                        hint="So they can reach you. Only this team's leader sees it."
+                      />
+                    </ActionForm>
+                  )
                 ) : null}
               </li>
             ))}

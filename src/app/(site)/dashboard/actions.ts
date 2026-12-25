@@ -122,5 +122,23 @@ export async function finderRequestAction(_: DashboardActionState, formData: For
   return run(formData.get("slug"), "/team-finder/request", {
     teamId: String(formData.get("teamId") ?? ""),
     note: String(formData.get("note") ?? "").slice(0, 300),
+    shareEmail: formData.get("shareEmail") === "on" ? "on" : "",
   });
+}
+
+const REQUEST_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Accept or decline a request to join the leader's team. */
+async function answerRequest(formData: FormData, answer: "accept" | "decline") {
+  const id = String(formData.get("requestId") ?? "");
+  if (!REQUEST_ID.test(id)) return { error: "Unknown request." };
+  return run(formData.get("slug"), `/team-finder/requests/${id}/${answer}`, {});
+}
+
+export async function finderAcceptAction(_: DashboardActionState, formData: FormData) {
+  return answerRequest(formData, "accept");
+}
+
+export async function finderDeclineAction(_: DashboardActionState, formData: FormData) {
+  return answerRequest(formData, "decline");
 }

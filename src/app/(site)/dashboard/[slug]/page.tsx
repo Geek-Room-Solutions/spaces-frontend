@@ -51,10 +51,10 @@ export default async function EventDashboardPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string; registered?: string; code?: string }>;
+  searchParams: Promise<{ tab?: string; registered?: string; code?: string; request?: string }>;
 }) {
   const { slug } = await params;
-  const { tab: rawTab, registered, code } = await searchParams;
+  const { tab: rawTab, registered, code, request } = await searchParams;
   const session = await requireSession(`/dashboard/${slug}`);
   const tab = parseDashboardTab(rawTab);
   const data = await getEventDashboard(slug, tab);
@@ -141,7 +141,7 @@ export default async function EventDashboardPage({
                 />
               ) : null}
               {tab === "team" && h.participation === "team" ? (
-                <TeamFinderPanel slug={slug} />
+                <TeamFinderPanel slug={slug} request={request} />
               ) : null}
 
               {tab === "submissions" ? (
