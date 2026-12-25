@@ -11,7 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:partner-assets": "node --test scripts/partner-assets.test.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test:partner-assets"
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test:partner-assets",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
@@ -36,6 +38,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@next/eslint-plugin-next": "15.5.28",
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "^4",
     "@types/d3-geo": "3.1.0",
     "@types/geojson": "7946.0.16",
@@ -51,7 +54,8 @@
     "prettier": "3.6.2",
     "prettier-plugin-tailwindcss": "0.6.14",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=22"

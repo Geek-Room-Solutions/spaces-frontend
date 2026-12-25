@@ -1,0 +1,13 @@
+{
+  "name": "Spaces by Geek Room",
+  "short_name": "Spaces",
+  "description": "Spaces is Geek Room's home for hackathons, meetups, workshops, sessions and hiring challenges. Find your next event and join a community of 150K+ developers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

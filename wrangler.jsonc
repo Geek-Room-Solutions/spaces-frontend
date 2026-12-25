@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "spaces-performance-preview",
+  "account_id": "6886b0743d72d6cfc45d6053f2a971f5",
+  "main": "cloudflare-worker.ts",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "version_metadata": { "binding": "PREVIEW_VERSION" },
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "f0a72946f787449fb90e34493132f514" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "spaces-performance-preview" }],
+  "vars": {
+    "API_URL": "https://api.spaces.geekroom.co.in",
+    "NEXT_PUBLIC_SITE_URL": "https://spaces-performance-preview.team-geekroom.workers.dev",
+    "STORAGE_PUBLIC_URL": "https://d4808twzxm8g1.cloudfront.net",
+  },
+}
