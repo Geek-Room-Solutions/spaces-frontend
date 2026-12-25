@@ -47,6 +47,8 @@ export async function registerAction(
     };
   }
 
+  // Attributed now; later sign-ins shouldn't keep returning to this event.
+  (await cookies()).delete(referralCookie(slug));
   revalidatePath(`/hackathons/${slug}`);
   revalidatePath("/dashboard");
   redirect(`/dashboard/${encodeURIComponent(slug)}?registered=1`);
