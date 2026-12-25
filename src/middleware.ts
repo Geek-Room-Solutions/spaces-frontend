@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { edgeProxyHeaders } from "./lib/api/edge-proxy-headers.mjs";
+
 /**
  * Same-origin gateway to the API. The browser only ever talks to this site, so session
  * cookies stay first-party and host-only; requests under these prefixes are forwarded to the
@@ -30,17 +32,7 @@ export default function middleware(request: NextRequest) {
       { status: 503 },
     );
 
-  const headers = new Headers(request.headers);
-  // Never let a browser supply these; only this server sets them.
-  headers.delete("x-gr-edge-key");
-  headers.delete("x-gr-client-ip");
-  const key = process.env.EDGE_PROXY_SECRET;
-  if (key) headers.set("x-gr-edge-key", key);
-  const ip =
-    request.headers.get("x-real-ip")?.trim() ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip) headers.set("x-gr-client-ip", ip);
-
+  const headers = edgeProxyHeaders(request.headers, process.env.EDGE_PROXY_SECRET);
   return NextResponse.rewrite(new URL(pathname + search, api), { request: { headers } });
 }
 

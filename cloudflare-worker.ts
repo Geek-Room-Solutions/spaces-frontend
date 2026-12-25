@@ -1,4 +1,10 @@
-type PreviewEnv = { PREVIEW_VERSION: { id: string } };
+import { edgeProxyHeaders } from "./src/lib/api/edge-proxy-headers.mjs";
+
+type PreviewEnv = {
+  API_URL: string;
+  EDGE_PROXY_SECRET?: string;
+  PREVIEW_VERSION: { id: string };
+};
 type WorkerContext = { waitUntil(promise: Promise<unknown>): void };
 
 const ttlSeconds = 60;
@@ -62,9 +68,32 @@ async function render(request: Request, env: PreviewEnv, context: WorkerContext)
   return next.fetch(request, env, context) as Promise<Response>;
 }
 
+const googleCallbackPath = "/api/auth/callback/google";
+
+export function googleCallbackRequest(request: Request, apiUrl: string, edgeKey?: string) {
+  const upstream = new URL(googleCallbackPath, apiUrl);
+  upstream.search = new URL(request.url).search;
+  const headers = edgeProxyHeaders(request.headers, edgeKey);
+  headers.delete("host");
+  headers.delete("x-forwarded-host");
+  return new Request(new Request(upstream, request), { headers, redirect: "manual" });
+}
+
 const worker = {
   async fetch(request: Request, env: PreviewEnv, context: WorkerContext) {
     const url = new URL(request.url);
+    if (
+      url.pathname === googleCallbackPath &&
+      (request.method === "GET" || request.method === "POST")
+    ) {
+      // The browser needs the upstream redirect and its Set-Cookie headers.
+      const upstream = await fetch(
+        googleCallbackRequest(request, env.API_URL, env.EDGE_PROXY_SECRET),
+      );
+      const response = previewResponse(upstream, "BYPASS");
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
     if (!cacheableRequest(request, url)) {
       return previewResponse(await render(request, env, context), "BYPASS");
     }
