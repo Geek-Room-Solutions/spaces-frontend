@@ -4,6 +4,7 @@ import { authClient, useSession } from "@/lib/auth-client";
 import { Award, Building2, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -21,6 +22,7 @@ function initials(name: string) {
 /** Sign-in button for guests, avatar dropdown for signed-in builders. */
 export function UserMenu({ className }: { className?: string }) {
   const { data: session, isPending } = useSession();
+  const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
 
   const [open, setOpen] = useState(false);
@@ -38,7 +40,16 @@ export function UserMenu({ className }: { className?: string }) {
 
   if (!session) {
     return (
-      <ButtonLink href="/auth" variant="primary" size="sm" className={className}>
+      <ButtonLink
+        href={
+          pathname && pathname !== "/" && !pathname.startsWith("/auth")
+            ? `/auth?redirect=${encodeURIComponent(pathname)}`
+            : "/auth"
+        }
+        variant="primary"
+        size="sm"
+        className={className}
+      >
         Sign in
       </ButtonLink>
     );
