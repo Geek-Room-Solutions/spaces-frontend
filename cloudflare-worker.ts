@@ -65,7 +65,6 @@ function previewResponse(response: Response, state: string) {
 }
 
 async function render(request: Request, env: PreviewEnv, context: WorkerContext) {
-  // @ts-expect-error OpenNext generates this JavaScript entry point during the Cloudflare build.
   const { default: next } = await import("./.open-next/worker.js");
   return next.fetch(request, env, context) as Promise<Response>;
 }
