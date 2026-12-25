@@ -65,7 +65,7 @@ export default async function RegisterPage({
   const { slug } = await params;
   const { code } = await searchParams;
   // Published program plus this builder's state for it (registered, rejected, questions…).
-  const [form] = await Promise.all([getRegistrationForm(slug), getSession()]);
+  const [form, session] = await Promise.all([getRegistrationForm(slug), getSession()]);
   if (!form) notFound();
   const { program } = form;
 
@@ -73,7 +73,7 @@ export default async function RegisterPage({
   const here = `/hackathons/${slug}/register${code ? `?code=${encodeURIComponent(code)}` : ""}`;
   // Closed programs don't need an account to explain why, but a registered builder
   // landing here late should still end up on their dashboard.
-  const session = target.kind === "platform" ? await requireSession(here) : await getSession();
+  if (target.kind === "platform") await requireSession(here);
   if (session && form.registered) {
     // Already registered: an invite link still lands them on the join form.
     const invite = code && /^[A-Za-z0-9]{6}$/.test(code) ? code.toUpperCase() : null;

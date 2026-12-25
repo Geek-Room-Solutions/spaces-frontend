@@ -51,14 +51,14 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
   // statically rendered (ISR) pages into dynamic rendering, and their answer is the same
   // for every visitor anyway.
   if (!options.anonymous) {
-    const incoming = await headers();
+    const [incoming, jar] = await Promise.all([headers(), cookies()]);
     const ip = visitorIp(incoming);
     if (ip) out.set("X-GR-Client-IP", ip);
     const requestId = incoming.get("x-request-id") ?? incoming.get("x-vercel-id");
     if (requestId) out.set("X-Request-ID", requestId.slice(0, 64));
     const userAgent = incoming.get("user-agent");
     if (userAgent) out.set("User-Agent", userAgent);
-    const cookie = (await cookies()).toString();
+    const cookie = jar.toString();
     if (cookie) out.set("Cookie", cookie);
   }
 

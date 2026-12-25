@@ -128,6 +128,7 @@ export default async function DashboardPage() {
           <Link
             key={r.slug}
             href={`/dashboard/${r.slug}`}
+            prefetch={false}
             className="group border-orange/40 bg-orange/10 hover:border-orange mt-10 flex items-center justify-between gap-4 rounded-2xl border p-5 transition-colors"
           >
             <div>
@@ -152,6 +153,7 @@ export default async function DashboardPage() {
                 <li key={reg.id}>
                   <Link
                     href={`/dashboard/${program.slug}`}
+                    prefetch={false}
                     className="group border-line bg-ink-2 hover:border-orange/50 grid grid-cols-1 overflow-hidden rounded-2xl border transition-colors sm:grid-cols-[220px_1fr]"
                   >
                     <span className="bg-ink-3 relative block aspect-video sm:aspect-auto">

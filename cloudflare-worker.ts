@@ -10,7 +10,22 @@ type WorkerContext = { waitUntil(promise: Promise<unknown>): void };
 const ttlSeconds = 60;
 const publicPath =
   /^\/(?:hackathons(?:\/[a-z0-9-]+)?|about-us|for-companies|our-partners|blog|legal\/(?:privacy-policy|terms-and-conditions))?$/;
-const staticAssetPath = /^\/(?:_next\/static|images|videos)\//;
+const staticAssetPath = /^\/_next\/static\//;
+const legacyMediaPath = /^\/(?:images|videos)(?:\/.*)?$/;
+const sharedEventPage = /^\/hackathons\/[a-z0-9-]+$/;
+const catalogStatuses = new Set(["all", "open", "live", "upcoming"]);
+
+function cacheableQuery(url: URL) {
+  if (!url.search) return true;
+  if (url.pathname !== "/hackathons") return false;
+  const entries = [...url.searchParams];
+  return (
+    entries.length === 1 &&
+    entries[0][0] === "status" &&
+    catalogStatuses.has(entries[0][1]) &&
+    url.search === `?status=${entries[0][1]}`
+  );
+}
 const varyHeaders = new Set([
   "accept-encoding",
   "rsc",
@@ -24,10 +39,10 @@ export function cacheableRequest(request: Request, url: URL) {
   const { headers } = request;
   return (
     request.method === "GET" &&
-    !url.search &&
+    cacheableQuery(url) &&
     publicPath.test(url.pathname) &&
     headers.get("accept")?.includes("text/html") &&
-    !headers.has("cookie") &&
+    (!headers.has("cookie") || sharedEventPage.test(url.pathname)) &&
     !headers.has("authorization") &&
     !headers.has("range") &&
     !headers.has("if-none-match") &&
@@ -71,6 +86,7 @@ async function render(request: Request, env: PreviewEnv, context: WorkerContext)
 
 const googleCallbackPath = "/api/auth/callback/google";
 const sessionPath = "/api/auth/get-session";
+const registrationStatePath = /^\/api\/v1\/programs\/[a-z0-9-]+\/me$/;
 
 export function isDirectAuthRequest(path: string, method: string) {
   return (
@@ -79,12 +95,22 @@ export function isDirectAuthRequest(path: string, method: string) {
   );
 }
 
+export function isDirectReadRequest(path: string, method: string) {
+  return method === "GET" && registrationStatePath.test(path);
+}
+
 export function authUpstreamRequest(request: Request, apiUrl: string, edgeKey?: string) {
   const url = new URL(request.url);
   const upstream = new URL(apiUrl);
   upstream.pathname = url.pathname;
   upstream.search = url.search;
-  const headers = edgeProxyHeaders(request.headers, edgeKey);
+  const incoming = new Headers(request.headers);
+  // Only Cloudflare supplies this address. Ignore visitor-provided proxy headers.
+  incoming.delete("x-forwarded-for");
+  incoming.delete("x-real-ip");
+  const ip = incoming.get("cf-connecting-ip");
+  if (ip) incoming.set("x-real-ip", ip);
+  const headers = edgeProxyHeaders(incoming, edgeKey);
   headers.delete("host");
   headers.delete("x-forwarded-host");
   return new Request(new Request(upstream, request), { headers, redirect: "manual" });
@@ -93,14 +119,23 @@ export function authUpstreamRequest(request: Request, apiUrl: string, edgeKey?: 
 const worker = {
   async fetch(request: Request, env: PreviewEnv, context: WorkerContext) {
     const url = new URL(request.url);
-    if (isDirectAuthRequest(url.pathname, request.method)) {
-      // Keep session reads out of Next.js and let the browser handle OAuth redirects and cookies.
+    if (
+      isDirectAuthRequest(url.pathname, request.method) ||
+      isDirectReadRequest(url.pathname, request.method)
+    ) {
+      // These API calls need no Next.js rendering. Preserve OAuth redirects and cookies.
       const upstream = await fetch(
         authUpstreamRequest(request, env.API_URL, env.EDGE_PROXY_SECRET),
       );
       const response = previewResponse(upstream, "BYPASS");
       response.headers.set("Cache-Control", "private, no-store");
       return response;
+    }
+    if (legacyMediaPath.test(url.pathname) && ["GET", "HEAD"].includes(request.method)) {
+      const target = new URL("https://d4808twzxm8g1.cloudfront.net/site/spaces");
+      target.pathname += url.pathname;
+      target.search = url.search;
+      return previewResponse(Response.redirect(target, 308), "BYPASS");
     }
     if (
       staticAssetPath.test(url.pathname) &&
@@ -119,7 +154,7 @@ const worker = {
     const cached = await cache.match(key.href);
     if (cached) return previewResponse(cached, "HIT");
 
-    // Cache exactly one anonymous HTML representation per page and deployment.
+    // Render allowlisted shared HTML without credentials. Personalized UI loads separately.
     const canonical = new Request(url, {
       headers: { Accept: "text/html" },
       signal: request.signal,

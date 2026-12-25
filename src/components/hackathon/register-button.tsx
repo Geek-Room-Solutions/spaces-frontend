@@ -49,7 +49,13 @@ export function RegisterButton({
 
   if (!review && hasResult) {
     return (
-      <ButtonLink href={`/dashboard/${slug}`} variant="accent" size={size} className={base}>
+      <ButtonLink
+        href={`/dashboard/${slug}`}
+        prefetch={false}
+        variant="accent"
+        size={size}
+        className={base}
+      >
         <LayoutDashboard className="size-4" /> See your results
       </ButtonLink>
     );
@@ -57,7 +63,13 @@ export function RegisterButton({
 
   if (review) {
     return (
-      <ButtonLink href={`/dashboard/${slug}`} variant="accent" size={size} className={base}>
+      <ButtonLink
+        href={`/dashboard/${slug}`}
+        prefetch={false}
+        variant="accent"
+        size={size}
+        className={base}
+      >
         <LayoutDashboard className="size-4" /> {DASHBOARD_LABEL[review]}
       </ButtonLink>
     );
@@ -86,6 +98,7 @@ export function RegisterButton({
   return (
     <ButtonLink
       href={href}
+      prefetch={false}
       external={target.kind === "external"}
       variant="accent"
       size={size}

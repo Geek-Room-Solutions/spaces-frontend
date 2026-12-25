@@ -32,6 +32,7 @@ export function DashboardTabs({ slug, active }: { slug: string; active: Dashboar
           <li key={id} className="shrink-0">
             <Link
               href={`/dashboard/${slug}?tab=${id}`}
+              prefetch={false}
               scroll={false}
               aria-current={active === id ? "page" : undefined}
               className={cn(

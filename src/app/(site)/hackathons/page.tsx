@@ -105,6 +105,7 @@ export default async function HackathonsPage({
                 <Link
                   key={s.value}
                   href={exploreHref(filters, { status: s.value })}
+                  prefetch={false}
                   scroll={false}
                   aria-current={on ? "page" : undefined}
                   className={segmentItem(on)}

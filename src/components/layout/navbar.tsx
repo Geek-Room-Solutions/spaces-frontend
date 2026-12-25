@@ -173,7 +173,9 @@ function MobilePanel({ pathname }: { pathname: string }) {
         <ButtonLink href="/host" variant="ghost">
           <Plus className="size-4" /> Host
         </ButtonLink>
-        <ButtonLink href="/dashboard">My Programs</ButtonLink>
+        <ButtonLink href="/dashboard" prefetch={false}>
+          My Programs
+        </ButtonLink>
       </div>
     </div>
   );

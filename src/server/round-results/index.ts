@@ -4,8 +4,6 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fillTeamCertificate } from "@/lib/certificates/fill-team-certificate";
-
 import { inferathonRound2 } from "./infer-a-thon-round-2";
 import type { PrivateRoundResults, PrivateTeamResult } from "./types";
 
@@ -52,7 +50,8 @@ const toArrayBuffer = (b: Buffer) =>
 export async function certificateResponse(round: PrivateRoundResults, row: PrivateTeamResult) {
   if (!row.rank) return new Response("Not found.", { status: 404 });
   const spec = round.certificate;
-  const [template, display, mono] = await Promise.all([
+  const [{ fillTeamCertificate }, template, display, mono] = await Promise.all([
+    import("@/lib/certificates/fill-team-certificate"),
     readFile(path.join(ASSETS, spec.template)),
     readFile(path.join(ASSETS, "fonts/inter-semibold.ttf")),
     readFile(path.join(ASSETS, "fonts/jetbrains-mono-medium.ttf")),

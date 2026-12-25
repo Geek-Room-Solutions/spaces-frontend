@@ -7,6 +7,7 @@ import {
   cacheableRequest,
   cacheableResponse,
   isDirectAuthRequest,
+  isDirectReadRequest,
   authUpstreamRequest,
 } from "../cloudflare-worker.ts";
 
@@ -18,13 +19,21 @@ function request(path, headers, method) {
   );
 }
 
-test("only anonymous public HTML navigations can use the cache", () => {
+test("only allowlisted public HTML navigations can use the cache", () => {
   assert.ok(request("/"));
   assert.ok(request("/hackathons"));
   assert.ok(request("/for-companies"));
   assert.ok(!request("/for-companies", { cookie: "test" }));
   assert.ok(request("/hackathons/bombay-hacks"));
-  assert.ok(!request("/hackathons?status=upcoming"));
+  assert.ok(request("/hackathons/bombay-hacks", { cookie: "session=test" }));
+  assert.ok(!request("/hackathons/bombay-hacks", { authorization: "Bearer test" }));
+  assert.ok(!request("/hackathons/bombay-hacks?ref=test", { cookie: "session=test" }));
+  assert.ok(request("/hackathons?status=upcoming"));
+  assert.ok(!request("/hackathons?status=upcoming", { cookie: "session=test" }));
+  assert.ok(!request("/hackathons?status=invalid"));
+  assert.ok(!request("/hackathons?status=open&status=live"));
+  assert.ok(!request("/hackathons?status=open&q=Bombay"));
+  assert.ok(!request("/hackathons?status=%6fpen"));
   assert.ok(!request("/hackathons/bombay-hacks/register"));
   assert.ok(!request("/api/auth/get-session"));
   assert.ok(!request("/dashboard/bombay-hacks"));
@@ -89,4 +98,23 @@ test("a missing hashed static asset is a cheap empty 404", async () => {
   const response = await worker.fetch(request, {}, {});
   assert.equal(response.status, 404);
   assert.equal(await response.text(), "");
+});
+
+test("only the live registration-state read bypasses Next for program APIs", () => {
+  assert.ok(isDirectReadRequest("/api/v1/programs/bombay-hacks/me", "GET"));
+  assert.ok(!isDirectReadRequest("/api/v1/programs/bombay-hacks/me", "POST"));
+  assert.ok(!isDirectReadRequest("/api/v1/programs/bombay-hacks/registration-form", "GET"));
+});
+
+test("legacy media keeps its CloudFront redirect", async () => {
+  const response = await worker.fetch(
+    new Request("https://preview.example/videos/event.mp4?version=2"),
+    {},
+    {},
+  );
+  assert.equal(response.status, 308);
+  assert.equal(
+    response.headers.get("location"),
+    "https://d4808twzxm8g1.cloudfront.net/site/spaces/videos/event.mp4?version=2",
+  );
 });

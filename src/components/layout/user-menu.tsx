@@ -81,6 +81,7 @@ export function UserMenu({ className }: { className?: string }) {
           </div>
           <Link
             href="/dashboard"
+            prefetch={false}
             onClick={() => setOpen(false)}
             className="text-paper hover:bg-ink-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm"
           >
