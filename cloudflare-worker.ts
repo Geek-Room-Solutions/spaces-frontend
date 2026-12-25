@@ -8,7 +8,9 @@ type PreviewEnv = {
 type WorkerContext = { waitUntil(promise: Promise<unknown>): void };
 
 const ttlSeconds = 60;
-const publicPath = /^\/(?:hackathons(?:\/[a-z0-9-]+)?)?$/;
+const publicPath =
+  /^\/(?:hackathons(?:\/[a-z0-9-]+)?|about-us|for-companies|our-partners|blog|legal\/(?:privacy-policy|terms-and-conditions))?$/;
+const staticAssetPath = /^\/(?:_next\/static|images|videos)\//;
 const varyHeaders = new Set([
   "accept-encoding",
   "rsc",
@@ -69,10 +71,20 @@ async function render(request: Request, env: PreviewEnv, context: WorkerContext)
 }
 
 const googleCallbackPath = "/api/auth/callback/google";
+const sessionPath = "/api/auth/get-session";
 
-export function googleCallbackRequest(request: Request, apiUrl: string, edgeKey?: string) {
-  const upstream = new URL(googleCallbackPath, apiUrl);
-  upstream.search = new URL(request.url).search;
+export function isDirectAuthRequest(path: string, method: string) {
+  return (
+    (path === googleCallbackPath && (method === "GET" || method === "POST")) ||
+    (path === sessionPath && method === "GET")
+  );
+}
+
+export function authUpstreamRequest(request: Request, apiUrl: string, edgeKey?: string) {
+  const url = new URL(request.url);
+  const upstream = new URL(apiUrl);
+  upstream.pathname = url.pathname;
+  upstream.search = url.search;
   const headers = edgeProxyHeaders(request.headers, edgeKey);
   headers.delete("host");
   headers.delete("x-forwarded-host");
@@ -82,17 +94,21 @@ export function googleCallbackRequest(request: Request, apiUrl: string, edgeKey?
 const worker = {
   async fetch(request: Request, env: PreviewEnv, context: WorkerContext) {
     const url = new URL(request.url);
-    if (
-      url.pathname === googleCallbackPath &&
-      (request.method === "GET" || request.method === "POST")
-    ) {
-      // The browser needs the upstream redirect and its Set-Cookie headers.
+    if (isDirectAuthRequest(url.pathname, request.method)) {
+      // Keep session reads out of Next.js and let the browser handle OAuth redirects and cookies.
       const upstream = await fetch(
-        googleCallbackRequest(request, env.API_URL, env.EDGE_PROXY_SECRET),
+        authUpstreamRequest(request, env.API_URL, env.EDGE_PROXY_SECRET),
       );
       const response = previewResponse(upstream, "BYPASS");
       response.headers.set("Cache-Control", "private, no-store");
       return response;
+    }
+    if (
+      staticAssetPath.test(url.pathname) &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      // The Workers asset router already looked for a matching file.
+      return previewResponse(new Response(null, { status: 404 }), "BYPASS");
     }
     if (!cacheableRequest(request, url)) {
       return previewResponse(await render(request, env, context), "BYPASS");

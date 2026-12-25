@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import worker from "../cloudflare-worker.ts";
+
 import {
   cacheableRequest,
   cacheableResponse,
-  googleCallbackRequest,
+  isDirectAuthRequest,
+  authUpstreamRequest,
 } from "../cloudflare-worker.ts";
 
 function request(path, headers, method) {
@@ -18,6 +21,8 @@ function request(path, headers, method) {
 test("only anonymous public HTML navigations can use the cache", () => {
   assert.ok(request("/"));
   assert.ok(request("/hackathons"));
+  assert.ok(request("/for-companies"));
+  assert.ok(!request("/for-companies", { cookie: "test" }));
   assert.ok(request("/hackathons/bombay-hacks"));
   assert.ok(!request("/hackathons?status=upcoming"));
   assert.ok(!request("/hackathons/bombay-hacks/register"));
@@ -54,10 +59,34 @@ test("the OAuth callback goes to the API and returns redirects to the browser", 
       "x-forwarded-host": "untrusted.example",
     },
   });
-  const upstream = googleCallbackRequest(request, "https://api.example.com");
+  const upstream = authUpstreamRequest(request, "https://api.example.com");
   assert.equal(upstream.url, "https://api.example.com/api/auth/callback/google?state=test");
   assert.equal(upstream.redirect, "manual");
   assert.equal(upstream.headers.get("cookie"), "session=test");
   assert.ok(!upstream.headers.has("x-gr-edge-key"));
   assert.ok(!upstream.headers.has("x-forwarded-host"));
+});
+
+test("the direct session gateway is limited to the read endpoint", () => {
+  assert.ok(isDirectAuthRequest("/api/auth/get-session", "GET"));
+  assert.ok(!isDirectAuthRequest("/api/auth/get-session", "POST"));
+  assert.ok(!isDirectAuthRequest("/api/auth/sign-out", "POST"));
+  const upstream = authUpstreamRequest(
+    new Request("https://preview.example/api/auth/get-session?disableCookieCache=true", {
+      headers: { cookie: "session=test" },
+    }),
+    "https://api.example.com",
+  );
+  assert.equal(
+    upstream.url,
+    "https://api.example.com/api/auth/get-session?disableCookieCache=true",
+  );
+  assert.equal(upstream.headers.get("cookie"), "session=test");
+});
+
+test("a missing hashed static asset is a cheap empty 404", async () => {
+  const request = new Request("https://preview.example/_next/static/chunks/missing.js");
+  const response = await worker.fetch(request, {}, {});
+  assert.equal(response.status, 404);
+  assert.equal(await response.text(), "");
 });
