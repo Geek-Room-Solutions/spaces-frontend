@@ -28,8 +28,10 @@ export type ParticipantRow = {
   role: ParticipantRole;
   gender: string | null;
   phone: string | null;
-  review: ReviewState;
-  status: "registered" | "withdrawn";
+  /** "incomplete": an unfinished registration (a draft row, or imported as incomplete). */
+  review: ReviewState | "incomplete";
+  /** "draft": started registering but never finished; the id is `draft:<userId>`. */
+  status: "registered" | "withdrawn" | "draft";
   referral: string | null;
   /** Question id → answer text; `_import` holds an imported registration's details. */
   answers: Record<string, unknown>;
@@ -75,7 +77,7 @@ export type ParticipantsData = {
   pageSize: number;
   tracks: { id: string; title: string }[];
   questions: RegistrationQuestionRow[];
-  counts: Partial<Record<ReviewState, number>> & { all: number; withdrawn: number };
+  counts: Partial<Record<ReviewState | "incomplete", number>> & { all: number; withdrawn: number };
   results: Record<
     | "not_submitted"
     | "eligible"
