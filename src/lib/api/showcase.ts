@@ -84,6 +84,17 @@ export type TeamFinder = {
     track?: string;
     members: string[];
   }[];
+  /** Pending requests to join the caller's team (leaders only); requesters agreed to share their email. */
+  requests: {
+    id: string;
+    name: string;
+    email: string;
+    handle?: string;
+    note?: string;
+    createdAt: string;
+  }[];
+  /** Teams the caller has asked to join and not heard back from. */
+  requested: string[];
 };
 
 /** The team finder board for the signed-in participant; null when it doesn't apply. */
